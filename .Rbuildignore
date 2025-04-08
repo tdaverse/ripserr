@@ -13,8 +13,8 @@
 ^ignore$
 ^README\.Rmd$
 ^cran-comments\.md$
-^NEWS\.md$
 ^CONTRIBUTING\.md$
 ^CODE_OF_CONDUCT\.md$
 ^doc$
 ^Meta$
+^revdep$

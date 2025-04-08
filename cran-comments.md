@@ -1,3 +1,90 @@
+## Submission comments for version 0.3.0 (2025 April 6)
+
+This is a minor version in anticipation of an upcoming major version. The goal is to incorporate, stabilize, and make available a variety of contributions made over several years before introducing fundamental changes that will need to be reconciled with the rest of the package.
+Comments from previous submissions are retained below for reference.
+
+### Test environments
+
+The submission version is being tested using the following tools:
+
+* Local OS X installs, R v4.2.3 and v4.4.2
+  * `devtools::check()`
+  * `devtools::check(env_vars = c('_R_CHECK_SUGGESTS_ONLY_' = "true"))`
+  * `devtools::check(env_vars = c('_R_CHECK_DEPENDS_ONLY_' = "true"), vignettes = FALSE)`
+  * `devtools::check(remote = TRUE, manual = TRUE)`
+* Win-Builder
+  * `devtools::check_win_oldrelease()`
+  * `devtools::check_win_release()`
+  * `devtools::check_win_devel()`
+
+The results are as follows.
+Alerts (ERRORs, WARNINGs, or NOTEs) that appeared in previous checks are not mentioned in the results of subsequent checks.
+Only tests that produced alerts not produced by previous alerts are reported and discussed.
+
+#### Local OS X install, R v4.2.3
+
+Some checks produced no alerts.
+
+The `R_CHECK_DEPENDS_ONLY_` check produced the following NOTE:
+
+```
+── R CMD check results ────────────────────────────────────── ripserr 0.3.0 ────
+Duration: 36.2s
+
+❯ checking for future file timestamps ... NOTE
+  unable to verify current time
+
+0 errors ✔ | 0 warnings ✔ | 1 note ✖
+```
+
+This was likely due to a weak Internet connection.
+
+The `remote = TRUE` check was not completed on this machine due to GitHub authentication problems.
+
+#### Local OS X install, R v4.4.2
+
+All checks produced no ERRORs or WARNINGs.
+
+The last check, `devtools::check(remote = TRUE, manual = TRUE)`, produced the following NOTE, reflecting the transfer of maintenance:
+
+```
+❯ checking CRAN incoming feasibility ... [4s/18s] NOTE
+  Maintainer: ‘Jason Cory Brunson <cornelioid@gmail.com>’
+  
+  New maintainer:
+    Jason Cory Brunson <cornelioid@gmail.com>
+  Old maintainer(s):
+    Raoul Wadhwa <raoulwadhwa@gmail.com>
+```
+
+It also produced many notes regarding the HTML manual, beginning with the following:
+
+```
+❯ checking HTML version of manual ... NOTE
+  Found the following HTML validation problems:
+  PHom.html:15:44 (PHom.Rd:5): Error: <main> is not recognized!
+  PHom.html:15:44 (PHom.Rd:5): Warning: discarding unexpected <main>
+```
+
+I don't know how to resolve these.
+They do not arise from the Win-Builder checks and are not flagged for the previous CRAN version, so i presume that they do not pose a problem for CRAN.
+
+#### Win-Builder
+
+Some Win-Builder checks produced no additional alerts.
+
+The current release check produced the following extra component to the "incoming feasibility" NOTE:
+
+```
+Found the following (possibly) invalid URLs:
+  URL: https://www.ibge.gov.br/geociencias/organizacao-do-territorio/estrutura-territorial/15761-areas-dos-municipios.html?edicao=30133&t=acesso-ao-produto
+    From: inst/doc/modeling-disease-using-PH.html
+    Status: Error
+    Message: Timeout was reached [www.ibge.gov.br]: Operation timed out after 60008 milliseconds with 0 bytes received
+```
+
+This URL is valid; it is in fact an update to a previous URL that became invalid since we acquired the data from it. See the discussion i initiated here: <https://stat.ethz.ch/pipermail/r-package-devel/2025q2/011578.html>
+
 ## Submission comments for archived package
 
 ### From fourth resubmission (15 Oct 2020)
