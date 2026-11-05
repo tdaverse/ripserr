@@ -25,10 +25,18 @@ Furthermore, whereas `data_dim` previously defaulted to `2`, it now defaults to 
 The CubicalRipser C++ library has been replaced with a more recent version.
 This deprecates `cubical(method)`, which now triggers a warning when passed, since only the link join method is supported.
 
-### threshold default
+#### threshold default
 
 `cubical(threshold)` now defaults to `.Machine$double.xmax` (no effective cutoff).
 Features with death at the threshold are filtered from the return value.
+
+#### new arguments
+
+The new `cubical(filtration)` parameter takes `"V"` (the default) or `"T"`.
+The new `cubical(max_dim)` parameter caps the homology dimensions computed.
+The new `cubical(top_dim)` and `cubical(embedded)` parameters control
+Alexander-duality top-dimension computation and the embedded construction,
+respectively.
 
 ### functionality for 1-dimensional arrays
 

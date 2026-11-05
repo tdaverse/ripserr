@@ -13,6 +13,10 @@ cubical(dataset, ...)
   dataset,
   threshold = .Machine$double.xmax,
   method = "lj",
+  filtration = "V",
+  max_dim = 3L,
+  top_dim = FALSE,
+  embedded = FALSE,
   sublevel = TRUE,
   ...
 )
@@ -26,13 +30,26 @@ cubical(dataset, ...)
 
 \item{...}{other relevant parameters}
 
-\item{threshold}{maximum filtration value to consider}
+\item{threshold}{Numeric; maximum filtration value to consider.}
 
-\item{method}{deprecated; the C++ backend uses Link Join only and
-this argument is ignored}
+\item{method}{Deprecated and ignored; the upgraded C++ backend uses Link Join
+only.}
 
-\item{sublevel}{logical; whether to take the sublevel set filtration or else
-the superlevel set filtration}
+\item{filtration}{Character, case-insensitive; whether to use the \code{"V"}
+(vertex; default) or \code{"T"} (top-dimensional) construction.}
+
+\item{max_dim}{Integer; the maximum homology dimension to compute. Values
+greater than the dimension of the complex minus one are ignored (no error);
+a negative value is an error.}
+
+\item{top_dim}{Logical; whether to compute only the top homology dimension
+using Alexander duality; incompatible with \code{max_dim}.}
+
+\item{embedded}{Logical; whether to use the embedded construction for
+Alexander duality.}
+
+\item{sublevel}{Logical; whether to take the sublevel set filtration or else
+the superlevel set filtration.}
 }
 \value{
 \code{PHom} object

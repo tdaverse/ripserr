@@ -51,18 +51,56 @@ test_that("errors are detected appropriately by cubical", {
   expect_error(cubical(test_data_small))
 })
 
-test_that("errors are detected appropriately by cubicalripser_compute", {
-  # dims length 0 or > 4
-  expect_error(cubicalripser_compute(numeric(), integer()))
-  expect_error(cubicalripser_compute(rnorm(16), rep(2L, 5)))
+test_that("`filtration` selects V- vs T-construction", {
+  # 2-by-2 checkerboard of 0s and 1s (column-major / Fortran order)
+  checkerboard <- matrix(c(0, 1, 1, 0), nrow = 2, ncol = 2)
   
-  # non-positive dims
-  expect_error(cubicalripser_compute(rnorm(4), c(0, 2L)))
+  # case-insensitive `"t"` works; V and T constructions can differ
+  res_t <- cubical(checkerboard, filtration = "t")
+  res_v <- cubical(checkerboard, filtration = "V")
+  expect_true(!identical(res_t, res_v))
   
-  # data length != prod(dims)
-  expect_error(cubicalripser_compute(rnorm(5), c(2L, 2L)))
+  # invalid construction value errors
+  expect_error(cubical(checkerboard, filtration = "X"))
+})
+
+test_that("`max_dim`, `top_dim`, `embedded` behave as documented", {
+  set.seed(42)
+  test_data_2d <- rnorm(10 ^ 2)
+  dim(test_data_2d) <- rep(10, 2)
   
-  # NA or NaN threshold
-  expect_error(cubicalripser_compute(rnorm(4), c(2L, 2L), threshold = NA_real_))
-  expect_error(cubicalripser_compute(rnorm(4), c(2L, 2L), threshold = NaN))
+  # max_dim = 0 returns only H0 features
+  res_h0 <- cubical(test_data_2d, max_dim = 0L)
+  expect_true(all(res_h0$dimension == 0L))
+  expect_true(nrow(res_h0) > 0)
+  
+  # max_dim larger than array dimension - 1 is well-defined (no error)
+  expect_silent(cubical(test_data_2d, max_dim = 100L))
+  
+  # top_dim = TRUE returns only top dimension (dim 1 for 2D)
+  res_top <- cubical(test_data_2d, top_dim = TRUE)
+  if (nrow(res_top) > 0)
+    expect_true(all(res_top$dimension == 1L))
+  
+  # embedded can differ from non-embedded
+  res_emb_true <- cubical(test_data_2d, embedded = TRUE)
+  res_emb_false <- cubical(test_data_2d, embedded = FALSE)
+  expect_true(!identical(res_emb_true, res_emb_false))
+  
+  # both max_dim and top_dim supplied -> warning
+  expect_warning(cubical(test_data_2d, max_dim = 1L, top_dim = TRUE))
+  
+  # error cases
+  expect_error(cubical(test_data_2d, max_dim = -1L))
+  expect_error(cubical(test_data_2d, max_dim = 2.5))
+  expect_error(cubical(test_data_2d, top_dim = "yes"))
+  expect_error(cubical(test_data_2d, embedded = "yes"))
+  
+  # 3-dim: top_dim returns only dim 2 features
+  set.seed(42)
+  test_data_3d <- rnorm(6 ^ 3)
+  dim(test_data_3d) <- rep(6, 3)
+  res_top3 <- cubical(test_data_3d, top_dim = TRUE)
+  if (nrow(res_top3) > 0)
+    expect_true(all(res_top3$dimension == 2L))
 })

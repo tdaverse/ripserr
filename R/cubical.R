@@ -56,17 +56,30 @@ cubical <- function(dataset, ...) {
 }
 
 #' @rdname cubical
-#' @param threshold maximum filtration value to consider
-#' @param method deprecated; the C++ backend uses Link Join only and
-#'   this argument is ignored
-#' @param sublevel logical; whether to take the sublevel set filtration or else
-#'   the superlevel set filtration
+#' @param threshold Numeric; maximum filtration value to consider.
+#' @param method Deprecated and ignored; the upgraded C++ backend uses Link Join
+#'   only.
+#' @param filtration Character, case-insensitive; whether to use the `"V"`
+#'   (vertex; default) or `"T"` (top-dimensional) construction.
+#' @param max_dim Integer; the maximum homology dimension to compute. Values
+#'   greater than the dimension of the complex minus one are ignored (no error);
+#'   a negative value is an error.
+#' @param top_dim Logical; whether to compute only the top homology dimension
+#'   using Alexander duality; incompatible with `max_dim`.
+#' @param embedded Logical; whether to use the embedded construction for
+#'   Alexander duality.
+#' @param sublevel Logical; whether to take the sublevel set filtration or else
+#'   the superlevel set filtration.
 #' @export cubical.array
 #' @export
 cubical.array <- function(
     dataset,
     threshold = .Machine$double.xmax,
     method = "lj",
+    filtration = "V",
+    max_dim = 3L,
+    top_dim = FALSE,
+    embedded = FALSE,
     sublevel = TRUE,
     ...
 ) {
@@ -82,12 +95,39 @@ cubical.array <- function(
             immediate. = TRUE, call. = TRUE)
   }
   
+  # warn if both max_dim and top_dim are supplied (max_dim is ignored then)
+  call <- match.call()
+  max_dim_passed <- "max_dim" %in% names(call)
+  top_dim_passed <- "top_dim" %in% names(call)
+  if (max_dim_passed && top_dim_passed) {
+    warning("both `max_dim` and `top_dim` supplied; ",
+            "`top_dim = TRUE` forces `max_dim` to the complex dimension minus one.",
+            immediate. = TRUE, call. = TRUE)
+  }
+  
+  # validate and normalize `filtration` (mirrors cubicalripserq's API)
+  filtration <- match.arg(toupper(filtration), c("V", "T"))
+  tconstruction <- identical(filtration, "T")
+  
   # ensure valid arguments passed
   validate_params_cub(threshold = threshold)
   validate_arr_cub(dataset)
   
+  # surly checks for max_dim
+  error_integer(max_dim, "max_dim")
+  if (max_dim < 0)
+    stop("`max_dim` must be nonnegative, passed value =", max_dim)
+  
+  stopifnot(is.logical(top_dim) && !is.na(top_dim))
+  stopifnot(is.logical(embedded) && !is.na(embedded))
+  
   # calculate persistent homology using the updated CubicalRipser binding
-  ans <- cubicalripser_cpp_compute(as.vector(dataset), dim(dataset), threshold = threshold)
+  ans <- cubicalripser_cpp_compute(as.vector(dataset), dim(dataset),
+                                   maxdim = max_dim,
+                                   top_dim = top_dim,
+                                   tconstruction = tconstruction,
+                                   embedded = embedded,
+                                   threshold = threshold)
   
   # remove never-dying features (death at threshold)
   remove_row <- which(ans[, 3L] == threshold)

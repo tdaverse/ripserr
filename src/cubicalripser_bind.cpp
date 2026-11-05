@@ -12,10 +12,15 @@
 #include "persistence.h"
 #include "write_pairs.h"
 
+//' @param tconstruction A logical value indicating whether to use the
+//'   T-construction (values on top-dimensional cells) instead of the default
+//'   V-construction (values on vertices).
+//' @param embedded A logical value indicating whether to use the embedded
+//'   construction for Alexander duality.
 // [[Rcpp::export]]
 Rcpp::NumericMatrix cubicalripser_cpp_compute(
     Rcpp::NumericVector data, Rcpp::IntegerVector dims, int maxdim = 3,
-    bool top_dim = false, bool embedded = false,
+    bool top_dim = false, bool tconstruction = false, bool embedded = false,
     double threshold = 1.7976931348623157e+308) {
   const R_xlen_t nd = dims.size();
   if (nd < 1 || nd > 4) {
@@ -57,9 +62,15 @@ Rcpp::NumericMatrix cubicalripser_cpp_compute(
   }
 
   const uint8_t ndim = static_cast<uint8_t>(nd);
-  std::unique_ptr<DenseCubicalGrids> dcg =
-      std::make_unique<DenseCubicalGrids>(config, ndim, shape[0], shape[1],
-                                          shape[2], shape[3]);
+  std::unique_ptr<DenseCubicalGrids> dcg;
+  if (tconstruction) {
+    dcg = std::make_unique<DenseCubicalGrids>(
+        config, ndim, shape[0], shape[1], shape[2], shape[3],
+        TConstructionTag{});
+  } else {
+    dcg = std::make_unique<DenseCubicalGrids>(config, ndim, shape[0], shape[1],
+                                              shape[2], shape[3]);
+  }
   config.maxdim = std::max(0, std::min(maxdim, static_cast<int>(dcg->dim) - 1));
 
   const Persistence persistence =
