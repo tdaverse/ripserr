@@ -56,16 +56,17 @@ cubical <- function(dataset, ...) {
 }
 
 #' @rdname cubical
-#' @param threshold maximum simplicial complex diameter to explore
-#' @param method either `"lj"` (for Link Join) or `"cp"` (for Compute Pairs);
-#'   see Kaji et al. (2020) <https://arxiv.org/abs/2005.12692> for details
+#' @param threshold maximum filtration value to consider
+#' @param method deprecated; the C++ backend uses Link Join only and
+#'   this argument is ignored
 #' @param sublevel logical; whether to take the sublevel set filtration or else
 #'   the superlevel set filtration
 #' @export cubical.array
 #' @export
 cubical.array <- function(
     dataset,
-    threshold = 9999, method = "lj",
+    threshold = .Machine$double.xmax,
+    method = "lj",
     sublevel = TRUE,
     ...
 ) {
@@ -74,31 +75,29 @@ cubical.array <- function(
     stop("`sublevel` must be `TRUE` or `FALSE`.")
   if (! sublevel) dataset <- -dataset
   
+  # handle deprecated `method` argument
+  if (!missing(method)) {
+    warning("`method` parameter has been deprecated; ",
+            "ignoring `method`; the C++ backend uses Link Join only.",
+            immediate. = TRUE, call. = TRUE)
+  }
+  
   # ensure valid arguments passed
-  validate_params_cub(threshold = threshold,
-                      method = method)
+  validate_params_cub(threshold = threshold)
   validate_arr_cub(dataset)
   
-  # transform method parameter for C++ function
-  method_int <- switch(method,
-                       lj = 0,
-                       cp = 1)
+  # calculate persistent homology using the updated CubicalRipser binding
+  ans <- cubicalripser_cpp_compute(as.vector(dataset), dim(dataset), threshold = threshold)
   
-  # calculate persistent homology based on dimension of dataset
-  ans <- cubical_compute(as.vector(dataset), dim(dataset), threshold=threshold)
-  
-  # INEFFICIENT COPYING STEP, TRY TO FIND A WAY AROUND THIS, IF POSSIBLE
-  # remove unnecessary feature (dim = -1, birth = min value, death = threshold)
-  # changing this removal step based on updated cubicalripser
-  remove_row <- which(close_numeric(ans[, 2L], min(dataset)) &
-            close_numeric(ans[, 3L], threshold))
-  if (is.integer(remove_row) & length(remove_row) == 1L)
+  # remove never-dying features (death at threshold)
+  remove_row <- which(ans[, 3L] == threshold)
+  if (length(remove_row) > 0L)
     ans <- ans[-remove_row, , drop = FALSE]
   
   if (! sublevel) ans[, c(2L, 3L)] <- -ans[, c(2L, 3L)]
   
-  # properly format persistent homology output
-  ans <- as.data.frame(ans)
+  # keep only dimension, birth, death columns (drop coordinates)
+  ans <- as.data.frame(ans[, c(1L, 2L, 3L), drop = FALSE])
   colnames(ans) <- c("dimension", "birth", "death")
   ans$dimension <- as.integer(ans$dimension)
   

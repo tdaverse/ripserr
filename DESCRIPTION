@@ -72,6 +72,8 @@ Description: Ports the Ripser <doi:10.48550/arXiv.1908.02518>
     pipelines.
 License: GPL-3
 Encoding: UTF-8
+NeedsCompilation: yes
+SystemRequirements: C++17
 LazyData: true
 Roxygen: list(markdown = TRUE)
 URL: https://github.com/tdaverse/ripserr/
@@ -89,4 +91,4 @@ Suggests:
     testthat (>= 2.3),
     lmtest
 VignetteBuilder: knitr
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.0

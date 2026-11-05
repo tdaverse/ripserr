@@ -1,9 +1,5 @@
 # next version
 
-## source code
-
-The outdated Cubical Ripser C++ library is reploced with a more recent version.
-
 ## Vietoris-Rips PH
 
 ### float to double
@@ -23,6 +19,16 @@ An additional unexported embedding function has been written to handle multivari
 Furthermore, whereas `data_dim` previously defaulted to `2`, it now defaults to the number of observations per time unit of a time series as recovered by `tsp()`. (The behavior for unclassed numeric vectors remains unchanged.)
 
 ## cubical PH
+
+### source code upgrade
+
+The CubicalRipser C++ library has been replaced with a more recent version.
+This deprecates `cubical(method)`, which now triggers a warning when passed, since only the link join method is supported.
+
+### threshold default
+
+`cubical(threshold)` now defaults to `.Machine$double.xmax` (no effective cutoff).
+Features with death at the threshold are filtered from the return value.
 
 ### functionality for 1-dimensional arrays
 

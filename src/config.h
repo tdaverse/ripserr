@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <string>
 
-enum calculation_method { LINKFIND, COMPUTEPAIRS, ALEXANDER};
+enum calculation_method { LINKFIND, ALEXANDER};
 enum output_location { LOC_NONE, LOC_YES};
 enum file_format { DIPHA, PERSEUS, NUMPY, CSV };
 
@@ -25,10 +25,14 @@ struct Config {
 	int min_recursion_to_cache = 0; // num of minimum recursions for a reduced column to be cached
 	uint32_t cache_size = 1 << 31; // the maximum number of reduced columns to be cached
 	int maxiter = 1000000; // maximum number of iterations for each column (for debug)
-	bool coface_table = true; // use table-driven coboundary enumeration
 	bool vector_working_column = false; // use sorted-vector working columns even for 4D H1
 	bool explicit_clearing = true; // compress pivots to a bitset before clearing next-dim columns
 	bool representatives = false; // direct homology reduction is requested by the Python API
+	// Worker threads for the parallelisable phases (grid scans and sorts).
+	// 1 = sequential (default: identical to the historical code path and safe to
+	// nest inside a caller that already parallelises over images).
+	// 0 = auto (hardware concurrency, or CRIPSER_NUM_THREADS).
+	int num_threads = 1;
 };
 
 #endif

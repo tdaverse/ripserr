@@ -9,7 +9,13 @@
 \usage{
 cubical(dataset, ...)
 
-\method{cubical}{array}(dataset, threshold = 9999, method = "lj", sublevel = TRUE, ...)
+\method{cubical}{array}(
+  dataset,
+  threshold = .Machine$double.xmax,
+  method = "lj",
+  sublevel = TRUE,
+  ...
+)
 
 \method{cubical}{matrix}(dataset, ...)
 
@@ -20,10 +26,10 @@ cubical(dataset, ...)
 
 \item{...}{other relevant parameters}
 
-\item{threshold}{maximum simplicial complex diameter to explore}
+\item{threshold}{maximum filtration value to consider}
 
-\item{method}{either \code{"lj"} (for Link Join) or \code{"cp"} (for Compute Pairs);
-see Kaji et al. (2020) \url{https://arxiv.org/abs/2005.12692} for details}
+\item{method}{deprecated; the C++ backend uses Link Join only and
+this argument is ignored}
 
 \item{sublevel}{logical; whether to take the sublevel set filtration or else
 the superlevel set filtration}

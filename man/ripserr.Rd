@@ -29,6 +29,7 @@ Authors:
   \item Alice Zhang \email{aliscezhang@gmail.com} (\href{https://orcid.org/0009-0001-3584-5869}{ORCID})
   \item Kent Phipps
   \item Sean Hershkowitz \email{Sea7777.hers@gmail.com}
+  \item Veronica Igwe
 }
 
 Other contributors:

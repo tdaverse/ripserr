@@ -15,6 +15,9 @@ with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <cstdint>
 #include "dense_cubical_grids.h"
 
+// Grid coordinate of the missing destroyer of a class that never dies.
+constexpr uint32_t NO_VOXEL = UINT32_MAX;
+
 class WritePairs
 {
 public:
@@ -37,8 +40,11 @@ public:
         death_z = _death_z;
         death_w = _death_w;
         if (print == true) {
-            // cubicalripserq: Rcpp streams
+#ifdef CRIPSER_R_PACKAGE
             Rcpp::Rcout << "[" << birth << "," << death << ")" << " birth loc. (" << birth_x << "," << birth_y << "," << birth_z << "," << birth_w << "), " << " death loc. (" << death_x << "," << death_y << "," << death_z << "," << death_w << ")" << std::endl;
+#else
+            std::cout << "[" << birth << "," << death << ")" << " birth loc. (" << birth_x << "," << birth_y << "," << birth_z << "," << birth_w << "), " << " death loc. (" << death_x << "," << death_y << "," << death_z << "," << death_w << ")" << std::endl;
+#endif
         }
     }
     WritePairs(uint8_t _dim, Cube _birthC, Cube _deathC, DenseCubicalGrids* _dcg, bool print = false){
@@ -46,7 +52,7 @@ public:
         birth = _birthC.birth;
         death = _deathC.birth;
         auto b =  _dcg->ParentVoxel(dim, _birthC);
-        auto d =  _dcg->ParentVoxel(dim, _deathC);
+        auto d =  _dcg->ParentVoxel(dim + 1, _deathC);
         birth_x=b[0];
         birth_y=b[1];
         birth_z=b[2];
@@ -58,12 +64,19 @@ public:
         if (print == true) {
             //_birthC.print();
             //_deathC.print();
-            if (_dcg->dim < 4)
-                // cubicalripserq: Rcpp streams
+            if (_dcg->dim < 4) {
+#ifdef CRIPSER_R_PACKAGE
                 Rcpp::Rcout << "[" << birth << "," << death << ")" << " birth loc. (" << birth_x << "," << birth_y << "," << birth_z << "), " << " death loc. (" << death_x << "," << death_y << "," << death_z << ")" << std::endl;
-            else
-                // cubicalripserq: Rcpp streams
+#else
+                std::cout << "[" << birth << "," << death << ")" << " birth loc. (" << birth_x << "," << birth_y << "," << birth_z << "), " << " death loc. (" << death_x << "," << death_y << "," << death_z << ")" << std::endl;
+#endif
+            } else {
+#ifdef CRIPSER_R_PACKAGE
                 Rcpp::Rcout << "[" << birth << "," << death << ")" << " birth loc. (" << birth_x << "," << birth_y << "," << birth_z << "," << birth_w << "), " << " death loc. (" << death_x << "," << death_y << "," << death_z << "," << death_w << ")" << std::endl;
+#else
+                std::cout << "[" << birth << "," << death << ")" << " birth loc. (" << birth_x << "," << birth_y << "," << birth_z << "," << birth_w << "), " << " death loc. (" << death_x << "," << death_y << "," << death_z << "," << death_w << ")" << std::endl;
+#endif
+            }
         }
     }
 

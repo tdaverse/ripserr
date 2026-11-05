@@ -16,6 +16,7 @@ with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "cube.h"
 #include <cstddef>
 #include <limits>
+#include <queue>
 #include <unordered_map>
 #include <vector>
 
@@ -44,6 +45,8 @@ public:
 
   void reserve(size_t n) { this->c.reserve(n); }
   void clear() { this->c.clear(); }
+  // The underlying storage, for draining the whole heap at once.
+  vector<Cube> &container() { return this->c; }
 };
 
 class DensePivotTable {
@@ -125,13 +128,8 @@ private:
 public:
   ComputePairs(DenseCubicalGrids *_dcg, vector<WritePairs> &_wp, Config &);
   void compute_pairs_main(vector<Cube> &ctr);
+  template <typename Column>
+  void reduce_columns(vector<Cube> &ctr, size_t ctl_size,
+                      int &num_apparent_pairs);
   void assemble_columns_to_reduce(vector<Cube> &ctr, uint8_t _dim);
-  void add_cache(uint32_t i, CachedColumn &wc,
-                 unordered_map<uint32_t, CachedColumn> &recorded_wc);
-  void add_cache(uint32_t i, CubeQue &wc,
-                 unordered_map<uint32_t, CachedColumn> &recorded_wc);
-  Cube pop_pivot(vector<Cube> &column);
-  Cube get_pivot(vector<Cube> &column);
-  Cube pop_pivot(CubeQue &column);
-  Cube get_pivot(CubeQue &column);
 };

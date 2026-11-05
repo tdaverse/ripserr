@@ -10,9 +10,9 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
-// cubical_compute
-Rcpp::NumericMatrix cubical_compute(Rcpp::NumericVector data, Rcpp::IntegerVector dims, int maxdim, bool top_dim, bool embedded, double threshold);
-RcppExport SEXP _ripserr_cubical_compute(SEXP dataSEXP, SEXP dimsSEXP, SEXP maxdimSEXP, SEXP top_dimSEXP, SEXP embeddedSEXP, SEXP thresholdSEXP) {
+// cubicalripser_cpp_compute
+Rcpp::NumericMatrix cubicalripser_cpp_compute(Rcpp::NumericVector data, Rcpp::IntegerVector dims, int maxdim, bool top_dim, bool embedded, double threshold);
+RcppExport SEXP _ripserr_cubicalripser_cpp_compute(SEXP dataSEXP, SEXP dimsSEXP, SEXP maxdimSEXP, SEXP top_dimSEXP, SEXP embeddedSEXP, SEXP thresholdSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -22,7 +22,7 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< bool >::type top_dim(top_dimSEXP);
     Rcpp::traits::input_parameter< bool >::type embedded(embeddedSEXP);
     Rcpp::traits::input_parameter< double >::type threshold(thresholdSEXP);
-    rcpp_result_gen = Rcpp::wrap(cubical_compute(data, dims, maxdim, top_dim, embedded, threshold));
+    rcpp_result_gen = Rcpp::wrap(cubicalripser_cpp_compute(data, dims, maxdim, top_dim, embedded, threshold));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -43,7 +43,7 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_ripserr_cubical_compute", (DL_FUNC) &_ripserr_cubical_compute, 6},
+    {"_ripserr_cubicalripser_cpp_compute", (DL_FUNC) &_ripserr_cubicalripser_cpp_compute, 6},
     {"_ripserr_ripser_cpp_dist", (DL_FUNC) &_ripserr_ripser_cpp_dist, 5},
     {NULL, NULL, 0}
 };

@@ -15,11 +15,8 @@ test_that("errors are detected appropriately by cubical", {
   # non-numeric matrix dataset
   expect_error(cubical(as.character(test_data)))
   
-  # invalid numeric method
-  expect_error(cubical(test_data, method = 2))
-  
-  # invalid method class
-  expect_error(cubical(test_data, method = "0"))
+  # `method` is deprecated and ignored, no error
+  expect_warning(cubical(test_data, method = "cp"))
   
   skip_on_cran()
   
@@ -52,4 +49,20 @@ test_that("errors are detected appropriately by cubical", {
   test_data_small <- numeric()
   dim(test_data_small) <- c(0, 0)
   expect_error(cubical(test_data_small))
+})
+
+test_that("errors are detected appropriately by cubicalripser_compute", {
+  # dims length 0 or > 4
+  expect_error(cubicalripser_compute(numeric(), integer()))
+  expect_error(cubicalripser_compute(rnorm(16), rep(2L, 5)))
+  
+  # non-positive dims
+  expect_error(cubicalripser_compute(rnorm(4), c(0, 2L)))
+  
+  # data length != prod(dims)
+  expect_error(cubicalripser_compute(rnorm(5), c(2L, 2L)))
+  
+  # NA or NaN threshold
+  expect_error(cubicalripser_compute(rnorm(4), c(2L, 2L), threshold = NA_real_))
+  expect_error(cubicalripser_compute(rnorm(4), c(2L, 2L), threshold = NaN))
 })

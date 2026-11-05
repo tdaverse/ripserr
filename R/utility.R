@@ -105,15 +105,9 @@ validate_params_ts_vr <- function(vec_len,
 }
 
 # make sure parameters for cubical make sense
-validate_params_cub <- function(threshold, method) {
+validate_params_cub <- function(threshold) {
   # stuff for threshold
   error_class(threshold, "threshold", c("numeric", "integer"))
-  
-  # stuff for method
-  if (!(method %in% c("lj", "cp"))) {
-    stop(paste("method parameter must be either \"lj\" or \"cp\", passed",
-               "value =", method))
-  }
 }
 
 # make sure valid dataset is used for cubical
