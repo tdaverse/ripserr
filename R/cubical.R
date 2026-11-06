@@ -70,6 +70,11 @@ cubical <- function(dataset, ...) {
 #'   Alexander duality.
 #' @param sublevel Logical; whether to take the sublevel set filtration or else
 #'   the superlevel set filtration.
+#' @section Limits:
+#'   The planar fast path is used for 1-D and 2-D arrays unless Alexander
+#'   duality (`top_dim = TRUE`) is applied to an array with at least two
+#'   dimensions greater than 1. Otherwise, the 15-bit C++ coordinate encoding
+#'   bounds each dimension to 32760.
 #' @export cubical.array
 #' @export
 cubical.array <- function(
@@ -111,7 +116,7 @@ cubical.array <- function(
   
   # ensure valid arguments passed
   validate_params_cub(threshold = threshold)
-  validate_arr_cub(dataset)
+  validate_arr_cub(dataset, top_dim = top_dim)
   
   # surly checks for max_dim
   error_integer(max_dim, "max_dim")

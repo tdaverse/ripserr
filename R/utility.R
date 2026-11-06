@@ -111,14 +111,16 @@ validate_params_cub <- function(threshold) {
 }
 
 # make sure valid dataset is used for cubical
-validate_arr_cub <- function(dataset) {
+validate_arr_cub <- function(dataset, top_dim = FALSE) {
+  dims <- dim(dataset)
+  
   # make sure correct class (in case generic method manually called)
   error_class(dataset, "dataset", "array")
   
   # dataset should have 1, 2, 3, or 4 dimensions (only ones supported)
-  if (!(length(dim(dataset)) %in% seq(4))) {
+  if (!(length(dims) %in% seq(4))) {
     stop(paste("dataset parameter must have at most 4 dimensions,",
-               "passed argument has", length(dim(dataset)), "dimensions"))
+               "passed argument has", length(dims), "dimensions"))
   }
   
   # ensure array contains numeric values
@@ -128,33 +130,25 @@ validate_arr_cub <- function(dataset) {
   }
   
   # make sure dataset contains at least 1 value
-  if (prod(dim(dataset)) == 0) {
+  if (prod(dims) == 0) {
     stop(paste("dataset parameter must contain at least 1 value"))
   }
   
-  # make sure dataset is not too large
-  if (length(dim(dataset)) == 1L) {
-    if (dim(dataset) > 2000) {
-      stop(paste("Max size for dim 1 = 2000; passed size =", dim(dataset)))
-    }
-  } else if (length(dim(dataset)) == 2) {
-    if (dim(dataset)[1] > 2000 |
-        dim(dataset)[2] > 1000) {
-      stop(paste("Max size for dim 2 = 2000 x 1000; passed size =",
-                 dim(dataset)[1], "x", dim(dataset)[2]))
-    }
-  } else if (length(dim(dataset)) == 3) {
-    if (sum(dim(dataset) < 512) < 3) {
-      stop(paste("Max size for dim 3 = 512 x 512 x 512; passed size =",
-                 dim(dataset)[1], "x", dim(dataset)[2], "x", dim(dataset)[3]))
-    }
-  } else if (length(dim(dataset)) == 4) {
-    if (sum(dim(dataset) < 64) < 4) {
-      stop(paste("Max size for dim 4 = 64 x 64 x 64 x 64; passed size =",
-                 dim(dataset)[1], "x", dim(dataset)[2], "x", dim(dataset)[3],
-                 "x", dim(dataset)[4]))
-    }
-  }
+  # # make sure dataset is not too large (when planar fast path is not used):
+  # # reject axes the C++ 15-bit coordinate encoding cannot represent
+  # CUBE_MAX_AXIS <- 32760L
+  # ndim <- length(dims)
+  # full_dims <- c(dims, rep(1L, 4L - ndim))
+  # alexander <- isTRUE(top_dim) && ndim > 1L && all(dims > 1L)
+  # planar_fast <- ndim <= 2L && ! alexander
+  # if (! planar_fast) {
+  #   too_long <- which(full_dims > CUBE_MAX_AXIS)
+  #   if (length(too_long) > 0L) {
+  #     axis <- too_long[1L]
+  #     stop("input axis ", axis, " of length ", full_dims[axis],
+  #          " exceeds the maximum ", CUBE_MAX_AXIS, " supported")
+  #   }
+  # }
   
   # no missing values
   if (!all(stats::complete.cases(dataset))) {

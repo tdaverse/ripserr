@@ -74,6 +74,14 @@ and persistent homology is then calculated using \code{cubical.array}.
 Note that the superlevel set filtration (\code{sublevel = FALSE}) will yield a
 persistence diagram in which \code{death} precedes \code{birth}.
 }
+\section{Limits}{
+
+The planar fast path is used for 1-D and 2-D arrays unless Alexander
+duality (\code{top_dim = TRUE}) is applied to a grid with at least two axes
+longer than 1. When the planar fast path is not used, the 15-bit C++
+coordinate encoding bounds each array dimension to 32760.
+}
+
 \examples{
 
 # 1-dim example
