@@ -77,9 +77,9 @@ persistence diagram in which \code{death} precedes \code{birth}.
 \section{Limits}{
 
 The planar fast path is used for 1-D and 2-D arrays unless Alexander
-duality (\code{top_dim = TRUE}) is applied to a grid with at least two axes
-longer than 1. When the planar fast path is not used, the 15-bit C++
-coordinate encoding bounds each array dimension to 32760.
+duality (\code{top_dim = TRUE}) is applied to an array with at least two
+dimensions greater than 1. Otherwise, the 15-bit C++ coordinate encoding
+bounds each dimension to 32760.
 }
 
 \examples{
