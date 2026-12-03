@@ -79,7 +79,7 @@ cubical <- function(dataset, ...) {
 #' @export
 cubical.array <- function(
     dataset,
-    threshold = .Machine$double.xmax,
+    threshold = NULL,
     method = "lj",
     filtration = "V",
     max_dim = 3L,
@@ -91,7 +91,12 @@ cubical.array <- function(
   # do this before checks since it modifies `dataset`
   if (! is.logical(sublevel) || is.na(sublevel))
     stop("`sublevel` must be `TRUE` or `FALSE`.")
-  if (! sublevel) dataset <- -dataset
+  if (! sublevel) {
+    dataset <- -dataset
+    if (! is.null(threshold)) threshold <- -threshold
+  }
+  # +Inf for operation; essential features are deleted afterward (for now)
+  if (is.null(threshold)) threshold <- .Machine$double.xmax
   
   # handle deprecated `method` argument
   if (!missing(method)) {
@@ -139,7 +144,9 @@ cubical.array <- function(
   if (length(remove_row) > 0L)
     ans <- ans[-remove_row, , drop = FALSE]
   
-  if (! sublevel) ans[, c(2L, 3L)] <- -ans[, c(2L, 3L)]
+  if (! sublevel) {
+    ans[, c(2L, 3L)] <- -ans[, c(2L, 3L)]
+  }
   
   # keep only dimension, birth, death columns (drop coordinates)
   ans <- as.data.frame(ans[, c(1L, 2L, 3L), drop = FALSE])

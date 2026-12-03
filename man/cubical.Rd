@@ -11,7 +11,7 @@ cubical(dataset, ...)
 
 \method{cubical}{array}(
   dataset,
-  threshold = .Machine$double.xmax,
+  threshold = NULL,
   method = "lj",
   filtration = "V",
   max_dim = 3L,
