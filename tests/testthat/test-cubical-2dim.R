@@ -37,7 +37,7 @@ test_that("2-dim cubical returns same values as validated tests", {
   output_data <- readRDS("output_2dim.rds")
   
   # re-calculate output w/ ripserr
-  THRESH <- 9999
+  THRESH <- .Machine$double.xmax
   test_output <- cubical(input_data, threshold = THRESH)
   
   # filter out threshold value features to avoid spurious differences in equality

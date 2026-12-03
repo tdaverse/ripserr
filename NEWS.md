@@ -1,25 +1,61 @@
 # next version
 
-## Vietoris-Rips PH
+## Ripser bindings (Vietoris-Rips PH)
+
+### float to double
+
+Ripser (the C++ library) stores values of the `value_t` type and `ratio` as floats. This is not incompatible with R, but R users are likely to expect numeric values to be handled as doubles. The C++ code in ripserr now stores and handles both values as doubles.
+
+### censored death values
+
+This version addresses #39 by encoding deaths that exceed the threshold as undefined (`NaN`) rather than infinite (`Inf`) then converting these values to missing (`NA_REAL`) while populating the `Rcpp::NumericMatrix` returned to R.
+A single infinite degree-0 feature for the connected component is associated with the point of first index.
 
 ### sliding window embeddings of multivariable time series (breaking change)
 
 Previously only univariable time series could be passed to `vietoris_rips()` via the sliding window embedding (used for quasi-attractor detection).
-An additional unexported embedding function has been written to handle multivariable time series. (It underperforms the original function on univariable time series, which therefore continue to rely on the original.)
+An additional unexported embedding function has been written to handle multivariable time series, dispatched via `vietoris_rips.mts()`. (It underperforms the original function on univariable time series, which therefore continue to rely on the original.)
 
-Furthermore, whereas `data_dim` previously defaulted to `2`, it now defaults to the number of observations per time unit of a time series as recovered by `tsp()`. (The behavior for unclassed numeric vectors remains unchanged.)
+Furthermore, whereas `data_dim` previously defaulted to `2`, it now defaults to the number of observations per time unit of a time series as recovered by `tsp()`, if at least `2`. (The behavior for unclassed numeric vectors remains unchanged.)
 
-## cubical PH
+## CubicalRipser bindings (cubical PH)
+
+### source code upgrade
+
+The CubicalRipser C++ library has been replaced with a more recent version.
+This deprecates `cubical(method)`, which now triggers a warning when passed, since only the link join method is supported.
+
+#### threshold default
+
+`cubical(threshold)` now defaults to `NULL`, in which case it internally resets to `.Machine$double.xmax` (no effective cutoff) and features with death at the threshold are filtered from the return value.
+
+#### new arguments
+
+The new `cubical(filtration)` parameter takes `"V"` (the default) or `"T"`.
+The new `cubical(max_dim)` parameter caps the homology dimensions computed.
+The new `cubical(top_dim)` and `cubical(embedded)` parameters control
+Alexander-duality top-dimension computation and the embedded construction,
+respectively.
 
 ### functionality for 1-dimensional arrays
 
-`cubical()` can now handle 1-dimensional arrays (for which no dedicated source code exists) by treating them as 2-dimensional (with an expanse of 1 in the second dimension).
+`cubical()` can now handle 1-dimensional arrays (for which no dedicated source code previously existed) by treating them as 2-dimensional (with an expanse of 1 in the second dimension).
 This enables the new method `cubical.numeric()` to accept vectors.
+
+### array size limits
+
+Previous caps on array sizes have been relaxed following the source code upgrade.
 
 ### deaths before births and superlevel set filtrations
 
-A logical argument `sublevel` has been added to `cubical` that, when `FALSE`, will pre- and post-transform raster data in order to obtain superlevel set persistent homology.
+A logical argument `sublevel` has been added to `cubical` that, when `FALSE`, will pre- and post-transform `dataset` (and `thershold`) in order to obtain superlevel set persistent homology.
 Enabling this, an assertion that all `birth < death` has been removed from checks of persistence data.
+
+## additional changes
+
+The `print()` method for the `PHom` class is more concise, printing only feature counts and the parameter range.
+
+The **lattice** package is imported for likelihood ratio tests in a vignette.
 
 # ripserr 1.0.0
 

@@ -9,7 +9,17 @@
 \usage{
 cubical(dataset, ...)
 
-\method{cubical}{array}(dataset, threshold = 9999, method = "lj", sublevel = TRUE, ...)
+\method{cubical}{array}(
+  dataset,
+  threshold = NULL,
+  method = "lj",
+  filtration = "V",
+  max_dim = 3L,
+  top_dim = FALSE,
+  embedded = FALSE,
+  sublevel = TRUE,
+  ...
+)
 
 \method{cubical}{matrix}(dataset, ...)
 
@@ -20,13 +30,26 @@ cubical(dataset, ...)
 
 \item{...}{other relevant parameters}
 
-\item{threshold}{maximum simplicial complex diameter to explore}
+\item{threshold}{Numeric; maximum filtration value to consider.}
 
-\item{method}{either \code{"lj"} (for Link Join) or \code{"cp"} (for Compute Pairs);
-see Kaji et al. (2020) \url{https://arxiv.org/abs/2005.12692} for details}
+\item{method}{Deprecated and ignored; the upgraded C++ backend uses Link Join
+only.}
 
-\item{sublevel}{logical; whether to take the sublevel set filtration or else
-the superlevel set filtration}
+\item{filtration}{Character, case-insensitive; whether to use the \code{"V"}
+(vertex; default) or \code{"T"} (top-dimensional) construction.}
+
+\item{max_dim}{Integer; the maximum homology dimension to compute. Values
+greater than the dimension of the complex minus one are ignored (no error);
+a negative value is an error.}
+
+\item{top_dim}{Logical; whether to compute only the top homology dimension
+using Alexander duality; incompatible with \code{max_dim}.}
+
+\item{embedded}{Logical; whether to use the embedded construction for
+Alexander duality.}
+
+\item{sublevel}{Logical; whether to take the sublevel set filtration or else
+the superlevel set filtration.}
 }
 \value{
 \code{PHom} object
@@ -51,6 +74,14 @@ and persistent homology is then calculated using \code{cubical.array}.
 Note that the superlevel set filtration (\code{sublevel = FALSE}) will yield a
 persistence diagram in which \code{death} precedes \code{birth}.
 }
+\section{Limits}{
+
+The planar fast path is used for 1-D and 2-D arrays unless Alexander
+duality (\code{top_dim = TRUE}) is applied to an array with at least two
+dimensions greater than 1. Otherwise, the 15-bit C++ coordinate encoding
+bounds each dimension to 32760.
+}
+
 \examples{
 
 # 1-dim example
