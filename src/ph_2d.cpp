@@ -23,6 +23,7 @@
 #include <cstring>
 #include <limits>
 #include <numeric>
+#include <stdexcept>
 #include <thread>
 #include <type_traits>
 #include <utility>
@@ -61,7 +62,7 @@ struct EdgeRec {
 
 // 16-byte (t, idx) sort key. We sort this array instead of the edge
 // records to keep the sort working set small (~32 MB for 2 M edges
-// rather than ~64 MB).
+// rather than ~48 MB).
 struct SortKey {
     double t;
     uint32_t idx;
@@ -236,28 +237,56 @@ void sort_keys_by_t(std::vector<SortKey>& keys, unsigned workers) {
     radix_sort_by_t(keys, workers);
 }
 
-} // namespace
+// Square id of the outside on the far side of a cylinder (the near side, and
+// the whole outside of a grid without periodic axes, is INVALID_ID).
+constexpr uint32_t OUTSIDE_FAR = INVALID_ID - 1u;
 
-bool compute_PH_2d(DenseCubicalGrids* dcg,
-                   std::vector<WritePairs>& writepairs,
-                   const Config& config) {
-    if (dcg->dim == 0 || dcg->dim >= 3) return false;
-    if (dcg->az != 1 || dcg->aw != 1) return false;
-    if (config.method != LINKFIND) return false;
-
+// The computation.  Periodic is for a 2D grid with a periodic axis, along
+// which there are as many vertices as squares and the last of each is
+// adjacent to the first.  H_1 is then dual to H_0 of the squares on the torus
+// the periodic axes form, times the other axis.  On a cylinder the outside
+// has two components, one on each side; where they meet, a class is born that
+// never dies.  On the torus there is no outside: the two classes that never
+// die are born where the cycles of squares first span one more dimension of
+// H_1 of the torus over F_2, and the class of the 2-torus is born when its
+// last square enters.
+template <bool Periodic>
+void compute_PH_2d_impl(DenseCubicalGrids* dcg,
+                        std::vector<WritePairs>& writepairs,
+                        const Config& config) {
     const bool one_dim = (dcg->dim == 1);
     const bool tcon = config.tconstruction;
     const double threshold = dcg->threshold;
-    const bool print = config.print;
+    const bool px = Periodic && (config.periodic & 1u) != 0;
+    const bool py = Periodic && (config.periodic & 2u) != 0;
 
-    const uint32_t IH = tcon ? (dcg->ax - 1u) : dcg->ax;
-    const uint32_t IW = one_dim ? 1u : (tcon ? (dcg->ay - 1u) : dcg->ay);
-    if (IH == 0 || IW == 0) return false;
+    const uint32_t IH = (tcon && !px) ? (dcg->ax - 1u) : dcg->ax;
+    const uint32_t IW = one_dim ? 1u : ((tcon && !py) ? (dcg->ay - 1u) : dcg->ay);
 
-    const uint32_t VH = tcon ? (IH + 1u) : IH;
-    const uint32_t VW = one_dim ? 1u : (tcon ? (IW + 1u) : IW);
-    const uint32_t SH = one_dim ? 0u : (tcon ? IH : (IH > 0 ? IH - 1u : 0u));
-    const uint32_t SW = one_dim ? 0u : (tcon ? IW : (IW > 0 ? IW - 1u : 0u));
+    const uint32_t VH = (tcon && !px) ? (IH + 1u) : IH;
+    const uint32_t VW = one_dim ? 1u : ((tcon && !py) ? (IW + 1u) : IW);
+    const uint32_t SH = one_dim ? 0u : ((tcon || px) ? IH : (IH > 0 ? IH - 1u : 0u));
+    const uint32_t SW = one_dim ? 0u : ((tcon || py) ? IW : (IW > 0 ? IW - 1u : 0u));
+
+    // The pixel, vertex or square coordinate after or before c on axis x or
+    // y.  On a periodic axis, where the three counts are equal, it wraps past
+    // the ends; on the others it is never asked past them.
+    auto next_x = [&](uint32_t c) -> uint32_t {
+        if constexpr (Periodic) { if (px && c + 1u == IH) return 0u; }
+        return c + 1u;
+    };
+    auto next_y = [&](uint32_t c) -> uint32_t {
+        if constexpr (Periodic) { if (py && c + 1u == IW) return 0u; }
+        return c + 1u;
+    };
+    auto prev_x = [&](uint32_t c) -> uint32_t {
+        if constexpr (Periodic) { if (px && c == 0u) return IH - 1u; }
+        return c - 1u;
+    };
+    auto prev_y = [&](uint32_t c) -> uint32_t {
+        if constexpr (Periodic) { if (py && c == 0u) return IW - 1u; }
+        return c - 1u;
+    };
 
     // One worker count for the whole routine, sized from the pixel count.  All
     // threaded phases below are index-disjoint writes or a stable sort whose
@@ -294,6 +323,11 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
     };
 
     const size_t nvert = static_cast<size_t>(VH) * VW;
+    // Edges (at most 2 per vertex), vertices and squares are numbered in 32
+    // bits, with the top two values reserved (INVALID_ID, OUTSIDE_FAR).
+    if (nvert > (static_cast<size_t>(INVALID_ID) - 2u) / 2u) {
+        throw std::length_error("input too large for the 1D/2D computation (at most 2^31 - 2 vertices)");
+    }
     std::vector<double> v_birth(nvert);
     if (one_dim) {
         for (uint32_t vx = 0; vx < VH; ++vx) {
@@ -310,9 +344,11 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
         for (uint32_t vy = 0; vy < VW; ++vy) {
             for (uint32_t vx = 0; vx < VH; ++vx) {
                 double m = threshold;
-                if (vx > 0 && vy > 0) m = std::min(m, pix_at(vx - 1, vy - 1));
-                if (vx < IH && vy > 0) m = std::min(m, pix_at(vx, vy - 1));
-                if (vx > 0 && vy < IW) m = std::min(m, pix_at(vx - 1, vy));
+                const bool left = px || vx > 0;
+                const bool up = py || vy > 0;
+                if (left && up) m = std::min(m, pix_at(prev_x(vx), prev_y(vy)));
+                if (vx < IH && up) m = std::min(m, pix_at(vx, prev_y(vy)));
+                if (left && vy < IW) m = std::min(m, pix_at(prev_x(vx), vy));
                 if (vx < IH && vy < IW) m = std::min(m, pix_at(vx, vy));
                 v_birth[vx_lin(vx, vy)] = m;
             }
@@ -325,8 +361,14 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
         }
     }
 
+    // Components of the outside: one around a grid without periodic axes, one
+    // on each side of a cylinder, none around the torus.  They follow the
+    // squares in the numbering, with births above every value.
+    const bool torus = px && py;
+    const uint32_t n_outside = !Periodic ? 1u : (torus ? 0u : 2u);
     const size_t nsq = static_cast<size_t>(SH) * SW;
-    std::vector<double> sq_birth(nsq);
+    std::vector<double> sq_birth(nsq + n_outside,
+                                 std::numeric_limits<double>::infinity());
     std::vector<uint32_t> sq_maxx;
     std::vector<uint32_t> sq_maxy;
     if (!one_dim && tcon) {
@@ -340,16 +382,18 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
         sq_maxy.assign(nsq, 0u);
         for (uint32_t sy = 0; sy < SW; ++sy) {
             for (uint32_t sx = 0; sx < SH; ++sx) {
+                const uint32_t sx1 = next_x(sx);
+                const uint32_t sy1 = next_y(sy);
                 const double p00 = pix_at(sx, sy);
-                const double p10 = pix_at(sx + 1, sy);
-                const double p11 = pix_at(sx + 1, sy + 1);
-                const double p01 = pix_at(sx, sy + 1);
+                const double p10 = pix_at(sx1, sy);
+                const double p11 = pix_at(sx1, sy1);
+                const double p01 = pix_at(sx, sy1);
                 double mv = p00;
                 uint32_t mx = sx;
                 uint32_t my = sy;
-                if (p10 > mv) { mv = p10; mx = sx + 1; my = sy; }
-                if (p11 > mv) { mv = p11; mx = sx + 1; my = sy + 1; }
-                if (p01 > mv) { mv = p01; mx = sx; my = sy + 1; }
+                if (p10 > mv) { mv = p10; mx = sx1; my = sy; }
+                if (p11 > mv) { mv = p11; mx = sx1; my = sy1; }
+                if (p01 > mv) { mv = p01; mx = sx; my = sy1; }
                 const uint32_t lin = sq_lin(sx, sy);
                 sq_birth[lin] = mv;
                 sq_maxx[lin] = mx;
@@ -357,6 +401,17 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
             }
         }
     }
+
+    // The pixel of square s whose value is its birth.
+    auto square_pixel = [&](size_t s, uint32_t& bx, uint32_t& by) {
+        if (tcon) {
+            bx = static_cast<uint32_t>(s % SH);
+            by = static_cast<uint32_t>(s / SH);
+        } else {
+            bx = sq_maxx[s];
+            by = sq_maxy[s];
+        }
+    };
 
     const uint32_t EX_RANGE_X = one_dim ? (tcon ? IH : (IH > 0 ? IH - 1u : 0u)) : SH;
     const uint32_t EX_RANGE_Y = one_dim ? 1u : (tcon ? VW : IW);
@@ -410,14 +465,16 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
             ecoord.push_back(pack_edge_coord(0u, ex, 0u));
             return;
         }
-        const bool has_above = (ey >= 1);
+        // In a V-construction image one pixel high or wide, an edge has no
+        // square on either side.  It still joins two vertices (H_0); with the
+        // outside on both sides it gives no H_1 pair.
+        const bool has_above = py || (ey >= 1);
         const bool has_below = (ey < SW);
-        if (!has_above && !has_below) return;
-        uint32_t s_a = INVALID_ID, s_b = INVALID_ID;
+        uint32_t s_a = INVALID_ID, s_b = Periodic ? OUTSIDE_FAR : INVALID_ID;
         double pa = threshold, pb = threshold;
         if (has_above) {
-            s_a = sq_lin(ex, ey - 1);
-            pa = tcon ? pix_at(ex, ey - 1) : sq_birth[s_a];
+            s_a = sq_lin(ex, prev_y(ey));
+            pa = tcon ? pix_at(ex, prev_y(ey)) : sq_birth[s_a];
         }
         if (has_below) {
             s_b = sq_lin(ex, ey);
@@ -428,22 +485,21 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
             t = std::min(pa, pb);
         } else {
             const double e0 = pix_at(ex, ey);
-            const double e1 = pix_at(ex + 1, ey);
+            const double e1 = pix_at(next_x(ex), ey);
             t = std::max(e0, e1);
         }
-        push_edge({t, vx_lin(ex, ey), vx_lin(ex + 1, ey), s_a, s_b},
+        push_edge({t, vx_lin(ex, ey), vx_lin(next_x(ex), ey), s_a, s_b},
                   pack_edge_coord(0u, ex, ey), split);
     };
 
     auto add_yedge = [&](uint32_t ex, uint32_t ey, auto split) {
-        const bool has_left = (ex >= 1);
+        const bool has_left = px || (ex >= 1);
         const bool has_right = (ex < SH);
-        if (!has_left && !has_right) return;
-        uint32_t s_l = INVALID_ID, s_r = INVALID_ID;
+        uint32_t s_l = INVALID_ID, s_r = Periodic ? OUTSIDE_FAR : INVALID_ID;
         double pl = threshold, pr = threshold;
         if (has_left) {
-            s_l = sq_lin(ex - 1, ey);
-            pl = tcon ? pix_at(ex - 1, ey) : sq_birth[s_l];
+            s_l = sq_lin(prev_x(ex), ey);
+            pl = tcon ? pix_at(prev_x(ex), ey) : sq_birth[s_l];
         }
         if (has_right) {
             s_r = sq_lin(ex, ey);
@@ -454,10 +510,10 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
             t = std::min(pl, pr);
         } else {
             const double e0 = pix_at(ex, ey);
-            const double e1 = pix_at(ex, ey + 1);
+            const double e1 = pix_at(ex, next_y(ey));
             t = std::max(e0, e1);
         }
-        push_edge({t, vx_lin(ex, ey), vx_lin(ex, ey + 1), s_l, s_r},
+        push_edge({t, vx_lin(ex, ey), vx_lin(ex, next_y(ey)), s_l, s_r},
                   pack_edge_coord(1u, ex, ey), split);
     };
 
@@ -495,39 +551,39 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
         }
         if (etype == 0) {
             if (tcon) {
-                const bool has_above = (ey >= 1);
+                const bool has_above = py || (ey >= 1);
                 const bool has_below = (ey < SW);
                 if (has_below && has_above) {
                     const double pb = pix_at(ex, ey);
-                    const double pa = pix_at(ex, ey - 1);
-                    if (pb <= pa) { cx = ex; cy = ey; } else { cx = ex; cy = ey - 1; }
+                    const double pa = pix_at(ex, prev_y(ey));
+                    if (pb <= pa) { cx = ex; cy = ey; } else { cx = ex; cy = prev_y(ey); }
                 } else if (has_below) {
                     cx = ex; cy = ey;
                 } else {
-                    cx = ex; cy = ey - 1;
+                    cx = ex; cy = prev_y(ey);
                 }
             } else {
                 const double e0 = pix_at(ex, ey);
-                const double e1 = pix_at(ex + 1, ey);
-                if (e0 >= e1) { cx = ex; cy = ey; } else { cx = ex + 1; cy = ey; }
+                const double e1 = pix_at(next_x(ex), ey);
+                if (e0 >= e1) { cx = ex; cy = ey; } else { cx = next_x(ex); cy = ey; }
             }
         } else {
             if (tcon) {
-                const bool has_left = (ex >= 1);
+                const bool has_left = px || (ex >= 1);
                 const bool has_right = (ex < SH);
                 if (has_left && has_right) {
                     const double pr = pix_at(ex, ey);
-                    const double pl = pix_at(ex - 1, ey);
-                    if (pr <= pl) { cx = ex; cy = ey; } else { cx = ex - 1; cy = ey; }
+                    const double pl = pix_at(prev_x(ex), ey);
+                    if (pr <= pl) { cx = ex; cy = ey; } else { cx = prev_x(ex); cy = ey; }
                 } else if (has_right) {
                     cx = ex; cy = ey;
                 } else {
-                    cx = ex - 1; cy = ey;
+                    cx = prev_x(ex); cy = ey;
                 }
             } else {
                 const double e0 = pix_at(ex, ey);
-                const double e1 = pix_at(ex, ey + 1);
-                if (e0 >= e1) { cx = ex; cy = ey; } else { cx = ex; cy = ey + 1; }
+                const double e1 = pix_at(ex, next_y(ey));
+                if (e0 >= e1) { cx = ex; cy = ey; } else { cx = ex; cy = next_y(ey); }
             }
         }
     };
@@ -575,6 +631,7 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
         edges.swap(sorted_edges);
         ecoord.swap(sorted_coords);
     }
+    std::vector<SortKey>().swap(keys);
     // Edges with a positive NaN birth (NaN input) sort after those at the
     // threshold; keep them last.
     size_t at = edges.size();
@@ -605,10 +662,12 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
             by = vy;
             return;
         }
+        const bool left = px || vx > 0;
+        const bool up = py || vy > 0;
         if (vx < IH && vy < IW && pix_at(vx, vy) == b) { bx = vx; by = vy; return; }
-        if (vx > 0 && vy < IW && pix_at(vx - 1, vy) == b) { bx = vx - 1; by = vy; return; }
-        if (vx > 0 && vy > 0 && pix_at(vx - 1, vy - 1) == b) { bx = vx - 1; by = vy - 1; return; }
-        if (vx < IH && vy > 0 && pix_at(vx, vy - 1) == b) { bx = vx; by = vy - 1; return; }
+        if (left && vy < IW && pix_at(prev_x(vx), vy) == b) { bx = prev_x(vx); by = vy; return; }
+        if (left && up && pix_at(prev_x(vx), prev_y(vy)) == b) { bx = prev_x(vx); by = prev_y(vy); return; }
+        if (vx < IH && up && pix_at(vx, prev_y(vy)) == b) { bx = vx; by = prev_y(vy); return; }
         bx = (vx == 0) ? 0u : vx - 1u;
         by = (vy == 0) ? 0u : vy - 1u;
     };
@@ -617,12 +676,9 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
         std::vector<WritePairs> pairs;
         std::vector<uint32_t> v_parent(nvert);
         std::iota(v_parent.begin(), v_parent.end(), 0u);
-        std::vector<double> v_root_birth(nvert);
-        std::vector<uint32_t> v_root_v(nvert);
-        for (size_t i = 0; i < nvert; ++i) {
-            v_root_birth[i] = v_birth[i];
-            v_root_v[i] = static_cast<uint32_t>(i);
-        }
+        // A root is the oldest vertex of its component, so its birth is the
+        // component's.
+        const double* const root_birth = v_birth.data();
 
         for (size_t i = 0; i < edges.size(); ++i) {
             const EdgeRec& e = edges[i];
@@ -632,21 +688,20 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
             if (r1 == r2) continue;
             uint32_t younger;
             uint32_t older;
-            if (v_root_birth[r1] > v_root_birth[r2]) { younger = r1; older = r2; }
-            else if (v_root_birth[r1] < v_root_birth[r2]) { younger = r2; older = r1; }
+            if (root_birth[r1] > root_birth[r2]) { younger = r1; older = r2; }
+            else if (root_birth[r1] < root_birth[r2]) { younger = r2; older = r1; }
             else { younger = (r1 > r2) ? r1 : r2; older = (younger == r1) ? r2 : r1; }
-            const double b = v_root_birth[younger];
+            const double b = root_birth[younger];
             const double d = e.t;
             if (b != d) {
-                const uint32_t v_id = v_root_v[younger];
-                const uint32_t vx = v_id % VH;
-                const uint32_t vy = v_id / VH;
+                const uint32_t vx = younger % VH;
+                const uint32_t vy = younger / VH;
                 uint32_t bx, by, dx, dy;
                 vertex_parent_pixel(vx, vy, b, bx, by);
                 creator_pixel(static_cast<uint32_t>(i), dx, dy);
                 pairs.emplace_back(0, b, d,
                                    bx, by, 0u, 0u,
-                                   dx, dy, 0u, 0u, print);
+                                   dx, dy, 0u, 0u);
             }
             v_parent[younger] = older;
         }
@@ -654,16 +709,16 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
         // The components left at the end never die; the threshold or values
         // at DBL_MAX can leave several.
         for (size_t i = 0; i < nvert; ++i) {
-            if (v_parent[i] != static_cast<uint32_t>(i) || !(v_root_birth[i] < threshold)) {
+            if (v_parent[i] != static_cast<uint32_t>(i) || !(root_birth[i] < threshold)) {
                 continue;
             }
-            const uint32_t vx = v_root_v[i] % VH;
-            const uint32_t vy = v_root_v[i] / VH;
+            const uint32_t vx = static_cast<uint32_t>(i % VH);
+            const uint32_t vy = static_cast<uint32_t>(i / VH);
             uint32_t bx, by;
-            vertex_parent_pixel(vx, vy, v_root_birth[i], bx, by);
-            pairs.emplace_back(0, v_root_birth[i], threshold,
+            vertex_parent_pixel(vx, vy, root_birth[i], bx, by);
+            pairs.emplace_back(0, root_birth[i], threshold,
                                bx, by, 0u, 0u,
-                               NO_VOXEL, NO_VOXEL, NO_VOXEL, NO_VOXEL, print);
+                               NO_VOXEL, NO_VOXEL, NO_VOXEL, NO_VOXEL);
         }
         return pairs;
     };
@@ -671,59 +726,108 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
     if (one_dim || config.maxdim < 1) {
         auto h0_pairs = compute_h0_pairs();
         writepairs.insert(writepairs.end(), h0_pairs.begin(), h0_pairs.end());
-        return true;
+        return;
     }
 
     auto compute_h1_pairs = [&]() {
         std::vector<WritePairs> pairs;
         const uint32_t outside_id = static_cast<uint32_t>(nsq);
-        std::vector<uint32_t> s_parent(nsq + 1);
-        std::vector<double> s_max_pix(nsq + 1);
-        std::vector<uint32_t> s_max_x(nsq + 1, 0u);
-        std::vector<uint32_t> s_max_y(nsq + 1, 0u);
+        std::vector<uint32_t> s_parent(nsq + n_outside);
         std::iota(s_parent.begin(), s_parent.end(), 0u);
-        for (size_t i = 0; i < nsq; ++i) {
-            s_max_pix[i] = sq_birth[i];
-            if (tcon) {
-                s_max_x[i] = static_cast<uint32_t>(i % SH);
-                s_max_y[i] = static_cast<uint32_t>(i / SH);
-            } else {
-                s_max_x[i] = sq_maxx[i];
-                s_max_y[i] = sq_maxy[i];
-            }
+        // As in H_0, a root's birth is its component's.
+        const double* const root_birth = sq_birth.data();
+
+        // On the torus: the winding parity (bit 0 for x, bit 1 for y) of the
+        // path from each square to its parent, kept until both classes that
+        // never die are found, and the parities of those classes' cycles,
+        // basis[b] with highest bit b.
+        std::vector<uint8_t> s_parity;
+        uint8_t basis[2] = {0, 0};
+        int classes = 0;
+        if constexpr (Periodic) {
+            if (torus) s_parity.assign(nsq, 0);
         }
-        s_max_pix[outside_id] = std::numeric_limits<double>::infinity();
+        // The parity of the step across edge i between its two squares: an
+        // x-edge in row 0 joins the last row of squares to the first, and a
+        // y-edge in column 0 the last column to the first.
+        auto crossing = [&](size_t i) -> uint8_t {
+            uint32_t etype, ex, ey;
+            unpack_edge_coord(ecoord[i], etype, ex, ey);
+            return etype == 0 ? (ey == 0 ? 2u : 0u) : (ex == 0 ? 1u : 0u);
+        };
 
         for (size_t i = edges.size(); i-- > 0;) {
             const EdgeRec& e = edges[i];
-            const uint32_t a = (e.s1 == INVALID_ID) ? outside_id : e.s1;
-            const uint32_t b = (e.s2 == INVALID_ID) ? outside_id : e.s2;
-            uint32_t r1 = uf_find(s_parent, a);
-            uint32_t r2 = uf_find(s_parent, b);
-            if (r1 == r2) continue;
+            uint32_t a, b;
+            if constexpr (Periodic) {
+                a = (e.s1 == INVALID_ID) ? outside_id
+                    : (e.s1 == OUTSIDE_FAR) ? outside_id + 1u : e.s1;
+                b = (e.s2 == INVALID_ID) ? outside_id
+                    : (e.s2 == OUTSIDE_FAR) ? outside_id + 1u : e.s2;
+            } else {
+                a = (e.s1 == INVALID_ID) ? outside_id : e.s1;
+                b = (e.s2 == INVALID_ID) ? outside_id : e.s2;
+            }
+            uint32_t r1, r2;
+            uint8_t step = 0;
+            bool winding = false;
+            if constexpr (Periodic) winding = torus && classes < 2;
+            if (winding) {
+                uint8_t pa = 0, pb = 0;
+                r1 = uf_find_parity(s_parent, s_parity, a, pa);
+                r2 = uf_find_parity(s_parent, s_parity, b, pb);
+                step = static_cast<uint8_t>(pa ^ pb ^ crossing(i));
+            } else {
+                r1 = uf_find(s_parent, a);
+                r2 = uf_find(s_parent, b);
+            }
+            if (r1 == r2) {
+                // A cycle of squares; a new winding is the birth of a class
+                // that never dies.
+                if (winding && add_to_basis(basis, 2, step)) {
+                    ++classes;
+                    if (e.t < threshold) {
+                        uint32_t cx, cy;
+                        creator_pixel(static_cast<uint32_t>(i), cx, cy);
+                        pairs.emplace_back(1, e.t, threshold,
+                                           cx, cy, 0u, 0u,
+                                           NO_VOXEL, NO_VOXEL, NO_VOXEL, NO_VOXEL);
+                    }
+                }
+                continue;
+            }
             uint32_t younger;
             uint32_t older;
-            if (s_max_pix[r1] < s_max_pix[r2]) { younger = r1; older = r2; }
-            else if (s_max_pix[r1] > s_max_pix[r2]) { younger = r2; older = r1; }
+            if (root_birth[r1] < root_birth[r2]) { younger = r1; older = r2; }
+            else if (root_birth[r1] > root_birth[r2]) { younger = r2; older = r1; }
             else { younger = (r1 < r2) ? r1 : r2; older = (younger == r1) ? r2 : r1; }
             const double bp = e.t;
-            const double dp = s_max_pix[younger];
+            const double dp = root_birth[younger];
             if (bp != dp) {
                 uint32_t cx, cy;
                 creator_pixel(static_cast<uint32_t>(i), cx, cy);
-                if (dp < threshold) {
+                if (dp < threshold) { // a square, not the outside
+                    uint32_t dx, dy;
+                    square_pixel(younger, dx, dy);
                     pairs.emplace_back(1, bp, dp,
                                        cx, cy, 0u, 0u,
-                                       s_max_x[younger], s_max_y[younger], 0u, 0u,
-                                       print);
+                                       dx, dy, 0u, 0u);
+                } else if (Periodic && younger >= outside_id) {
+                    // The two sides of a cylinder meet: a class that never
+                    // dies.
+                    if (bp < threshold) {
+                        pairs.emplace_back(1, bp, threshold,
+                                           cx, cy, 0u, 0u,
+                                           NO_VOXEL, NO_VOXEL, NO_VOXEL, NO_VOXEL);
+                    }
                 } else {
                     // The hole is never filled below the threshold.
                     pairs.emplace_back(1, bp, dp,
                                        cx, cy, 0u, 0u,
-                                       NO_VOXEL, NO_VOXEL, NO_VOXEL, NO_VOXEL,
-                                       print);
+                                       NO_VOXEL, NO_VOXEL, NO_VOXEL, NO_VOXEL);
                 }
             }
+            if (winding) s_parity[younger] = step;
             s_parent[younger] = older;
         }
         return pairs;
@@ -738,5 +842,34 @@ bool compute_PH_2d(DenseCubicalGrids* dcg,
 
     writepairs.insert(writepairs.end(), h0_pairs.begin(), h0_pairs.end());
     writepairs.insert(writepairs.end(), h1_pairs.begin(), h1_pairs.end());
-    return true;
+    if constexpr (Periodic) {
+        if (torus && config.maxdim >= 2) {
+            // The class of the 2-torus, born when its last square enters:
+            // the last in the order of the general algorithm, of largest
+            // birth and then smallest index.
+            size_t last = 0;
+            for (size_t i = 1; i < nsq; ++i) {
+                if (sq_birth[i] > sq_birth[last]) last = i;
+            }
+            if (sq_birth[last] < threshold) {
+                uint32_t bx, by;
+                square_pixel(last, bx, by);
+                writepairs.emplace_back(2, sq_birth[last], threshold,
+                                        bx, by, 0u, 0u,
+                                        NO_VOXEL, NO_VOXEL, NO_VOXEL, NO_VOXEL);
+            }
+        }
+    }
+}
+
+} // namespace
+
+void compute_PH_2d(DenseCubicalGrids* dcg,
+                   std::vector<WritePairs>& writepairs,
+                   const Config& config) {
+    if (config.periodic == 0) {
+        compute_PH_2d_impl<false>(dcg, writepairs, config);
+    } else {
+        compute_PH_2d_impl<true>(dcg, writepairs, config);
+    }
 }

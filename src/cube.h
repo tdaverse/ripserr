@@ -15,8 +15,6 @@ with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <cstdint>
 #ifdef CRIPSER_R_PACKAGE
 #include <Rcpp.h>
-#else
-#include <iostream>
 #endif
 
 constexpr uint64_t NONE = 0xffffffffffffffff;
@@ -40,14 +38,19 @@ public:
     // Copy constructor
     Cube(const Cube& other) = default;
 
+    // The anchor x, y, z, w (15 bits each) and the cell type m (4 bits) in
+    // one word, as `index` holds them.
+    static constexpr uint64_t pack(uint32_t x, uint32_t y, uint32_t z, uint32_t w, uint8_t m) {
+        return static_cast<uint64_t>(x)
+               | (static_cast<uint64_t>(y) << 15)
+               | (static_cast<uint64_t>(z) << 30)
+               | (static_cast<uint64_t>(w) << 45)
+               | (static_cast<uint64_t>(m) << 60);
+    }
+
     // Constructor with detailed initialization
     Cube(double _birth, uint32_t _x, uint32_t _y, uint32_t _z, uint32_t _w, uint8_t _m)
-        : birth(_birth),
-          index(static_cast<uint64_t>(_x)
-                | (static_cast<uint64_t>(_y) << 15)
-                | (static_cast<uint64_t>(_z) << 30)
-                | (static_cast<uint64_t>(_w) << 45)
-                | (static_cast<uint64_t>(_m) << 60)) {}
+        : birth(_birth), index(pack(_x, _y, _z, _w, _m)) {}
 
     // Constructor with index
     Cube(double _birth, uint64_t _index)
@@ -59,23 +62,6 @@ public:
     uint32_t z() const { return (index >> 30) & 0x7fff; }
     uint32_t w() const { return (index >> 45) & 0x7fff; }
     uint8_t m() const { return (index >> 60) & 0xf; }
-
-    // Copy method
-    void copyCube(const Cube& other) {
-        birth = other.birth;
-        index = other.index;
-    }
-
-    // Print method
-    void print() const {
-#ifdef CRIPSER_R_PACKAGE
-        Rcpp::Rcout << "Cube(birth: " << birth << ", x: " << x() << ", y: " << y()
-                    << ", z: " << z() << ", w: " << w() << ", m: " << static_cast<int>(m()) << ")\n";
-#else
-        std::cout << "Cube(birth: " << birth << ", x: " << x() << ", y: " << y()
-                  << ", z: " << z() << ", w: " << w() << ", m: " << static_cast<int>(m()) << ")\n";
-#endif
-    }
 
     // Equality operator
     bool operator==(const Cube& rhs) const {

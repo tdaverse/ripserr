@@ -21,6 +21,7 @@ with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <algorithm>
 #include <cstddef>
 #include <stdexcept>
+#include <type_traits>
 
 #include "config.h"
 #include "cube.h"
@@ -32,7 +33,6 @@ template<typename T>
 class NDArray {
 private:
     std::vector<T> data_;
-    std::vector<size_t> dimensions_;
     std::vector<size_t> strides_;
 
 public:
@@ -40,33 +40,16 @@ public:
     T *data() { return data_.data(); }
     size_t stride(size_t i) const { return strides_[i]; }
 
-    NDArray(std::initializer_list<size_t> dims) : dimensions_(dims) {
+    NDArray(std::initializer_list<size_t> dims) {
         size_t total_size = 1;
         strides_.resize(dims.size());
 
         // Calculate strides (row-major order)
         for (int i = dims.size() - 1; i >= 0; --i) {
             strides_[i] = total_size;
-            total_size *= dimensions_[i];
+            total_size *= dims.begin()[i];
         }
         data_.resize(total_size);
-    }
-
-    // Fixed-arity indexing used by union-find and the planar path.
-    T& operator()(size_t i, size_t j, size_t k) {
-        return data_[i * strides_[0] + j * strides_[1] + k * strides_[2]];
-    }
-
-    const T& operator()(size_t i, size_t j, size_t k) const {
-        return data_[i * strides_[0] + j * strides_[1] + k * strides_[2]];
-    }
-
-    T& operator()(size_t i, size_t j, size_t k, size_t l) {
-        return data_[i * strides_[0] + j * strides_[1] + k * strides_[2] + l * strides_[3]];
-    }
-
-    const T& operator()(size_t i, size_t j, size_t k, size_t l) const {
-        return data_[i * strides_[0] + j * strides_[1] + k * strides_[2] + l * strides_[3]];
     }
 
     template<typename... Indices>
@@ -97,17 +80,17 @@ struct TConstructionTag {};
 class DenseCubicalGrids{
 public:
 	Config *config;
-	double threshold;
+	const double threshold;
 	uint8_t dim;
-	uint32_t img_x, img_y, img_z, img_w;
+	const uint32_t img_x, img_y, img_z, img_w;
 	uint32_t ax, ay, az, aw;
-    uint32_t axy, axyz, ayz, azw, axw, ayw;
+    uint32_t axy, axyz;
 	std::unique_ptr<NDArray<double>> dense;
     std::vector<double> planar_fastpath_dense;
 
 	// Birth evaluation over `dense` (see cubical_cells.h), set up by
 	// build_birth_stencils() once the padded array exists.
-	bool tconstruction_{false};
+	const bool tconstruction_;
 	const double *birth_base_{nullptr};
 	int64_t birth_stride_[4]{0, 0, 0, 0};
 	cubical_cells::CellStencil stencil_[5][cubical_cells::kMaxTypes];
@@ -125,7 +108,6 @@ public:
 
 	void build_birth_stencils() {
 		const bool four_d = dim == 4;
-		tconstruction_ = config->tconstruction;
 		birth_base_ = dense->data();
 		for (int a = 0; a < 4; ++a)
 			birth_stride_[a] = a < (four_d ? 4 : 3) ? static_cast<int64_t>(dense->stride(static_cast<size_t>(a))) : 0;
@@ -135,7 +117,7 @@ public:
     // Overloaded constructor allowing explicit shape initialization
     DenseCubicalGrids(Config&, uint8_t dim, uint32_t ax, uint32_t ay = 1, uint32_t az = 1, uint32_t aw = 1);
 #ifdef CRIPSER_R_PACKAGE
-    DenseCubicalGrids(Config&, uint8_t dim, uint32_t ax, uint32_t ay, uint32_t az, uint32_t aw, TConstructionTag);
+	  DenseCubicalGrids(Config&, uint8_t dim, uint32_t ax, uint32_t ay, uint32_t az, uint32_t aw, TConstructionTag);
 #endif
 	~DenseCubicalGrids() = default; // NDArray uses RAII, no manual cleanup needed
 
@@ -178,6 +160,62 @@ public:
 		return birth_at(cell_ptr(x, y, z, w), cell_dim, cm);
 	}
 
+	// Calls emit(birth, x, y, z, w) for every cell of dimension cell_dim and
+	// type cm with birth below the threshold, in the order of x, y, z, w
+	// (x fastest).  Under the V-construction the anchor is one of a cell's
+	// vertices, so a cell anchored at the threshold never enters: one value
+	// decides it.  The scan tests it only with a threshold under the
+	// V-construction; otherwise the loop is the plain one.
+	template <typename Emit>
+	void for_each_cell(uint8_t cell_dim, uint8_t cm, Emit &&emit) const {
+		auto scan = [&](auto skip_by_anchor) {
+			for (uint32_t w = 0; w < aw; ++w) {
+				for (uint32_t z = 0; z < az; ++z) {
+					for (uint32_t y = 0; y < ay; ++y) {
+						for (uint32_t x = 0; x < ax; ++x) {
+							if (decltype(skip_by_anchor)::value &&
+							    *cell_ptr(x, y, z, w) >= threshold) {
+								continue;
+							}
+							const double birth = getBirth(x, y, z, w, cm, cell_dim);
+							if (birth < threshold) emit(birth, x, y, z, w);
+						}
+					}
+				}
+			}
+		};
+		if (!tconstruction_ && threshold < DBL_MAX) {
+			scan(std::true_type{});
+		} else {
+			scan(std::false_type{});
+		}
+	}
+
+	// True when the two ends of input axis `axis` are identified.
+	bool periodic(int axis) const { return ((config->periodic >> axis) & 1) != 0; }
+
+	// Highest dimension that can carry homology: dim - 1, or dim when every
+	// axis is periodic (the d-torus has a d-dimensional class).
+	uint8_t max_homology_dim() const {
+		const uint8_t all = static_cast<uint8_t>((1u << dim) - 1u);
+		return static_cast<uint8_t>((config->periodic & all) == all ? dim : dim - 1);
+	}
+
+	// A voxel one step past either end of a periodic axis, wrapped back into
+	// the grid.
+	std::array<uint32_t, 4> wrap_voxel(std::array<uint32_t, 4> v) const {
+		if (config->periodic != 0) {
+			const uint32_t n[4] = {ax, ay, az, aw};
+			uint32_t *c = v.data();
+			for (int a = 0; a < 4; ++a) {
+				if (!periodic(a)) continue;
+				if (c[a] == UINT32_MAX) c[a] = n[a] - 1;
+				else if (c[a] == n[a]) c[a] = 0;
+			}
+		}
+		return v;
+	}
+
 	// Number of types of cell_dim-cells in this grid.  A 2D image under the
 	// T-construction is stored with one layer of voxels, which has no
 	// out-of-plane cells.
@@ -212,9 +250,9 @@ public:
 			if (!belongs(r)) continue;
 			if (c.birth == anchor[r[0] * birth_stride_[0] + r[1] * birth_stride_[1] +
 			                      r[2] * birth_stride_[2] + r[3] * birth_stride_[3]]) {
-				return {c.x() + static_cast<uint32_t>(r[0]), c.y() + static_cast<uint32_t>(r[1]),
-				        c.z() + static_cast<uint32_t>(r[2]),
-				        dim == 4 ? c.w() + static_cast<uint32_t>(r[3]) : 0u};
+				return wrap_voxel({c.x() + static_cast<uint32_t>(r[0]), c.y() + static_cast<uint32_t>(r[1]),
+				                   c.z() + static_cast<uint32_t>(r[2]),
+				                   dim == 4 ? c.w() + static_cast<uint32_t>(r[3]) : 0u});
 			}
 		}
 #ifdef CRIPSER_R_PACKAGE
@@ -225,30 +263,36 @@ public:
 		return {0, 0, 0, 0};
 	}
 
-	void finalisePadding(){
-		// T-construction (the number of vertices = that of the top cells plus one, in each dimension)
+	void gridFromArray(const double *arr, bool fortran_order) {
+		validateShape();
+		fillValues(arr, fortran_order);
+		// T-construction (the number of vertices = that of the top cells plus one, in each dimension;
+		// equal to it along a periodic axis)
 		if(config->tconstruction){
-			if(dim>3) aw++;
-			if(dim>2) az++;
-			ax++;
-			ay++;
+			if(dim>3 && !periodic(3)) aw++;
+			if(dim>2 && !periodic(2)) az++;
+			if(!periodic(0)) ax++;
+			if(!periodic(1)) ay++;
 		}
 		axy = ax * ay;
-		ayz = ay * az;
-		azw = az * aw;
-		axw = ax * aw;
-		ayw = ay * aw;
 		axyz = ax * ay * az;
 	}
 
-	// True when the computation will go through the planar fast path in
-	// ph_2d.cpp, which uses its own 31-bit packing and so is not bound by the
-	// 15-bit Cube encoding.  Mirrors the guards in compute_PH_2d() and its
-	// callers.  `representatives` forces the generic path as well, since
+	// True when the 1D/2D path (compute_PH_2d in ph_2d.cpp) computes this
+	// grid: 1D or 2D input, by union-find (top_dim of 2D input uses the
+	// duality instead), except 1D input with a periodic axis, which the
+	// general algorithm computes.
+	bool takes2dPath() const {
+		return dim <= 2 && az == 1 && aw == 1 &&
+		       (config->periodic == 0 || dim == 2) &&
+		       config->method == LINKFIND;
+	}
+
+	// True when no Cube is built for this grid: the 1D/2D path uses its own
+	// 31-bit packing, so the 15-bit Cube encoding does not bound it, unless
 	// compute_homology_representatives() builds Cubes for every cell.
 	bool usesPlanarFastPath() const {
-		return dim <= 2 && az == 1 && aw == 1 &&
-		       config->method == LINKFIND && !config->representatives;
+		return takes2dPath() && !config->representatives;
 	}
 
 	// Reject degenerate empty axes, and shapes the 15-bit cell encoding in Cube
@@ -264,6 +308,11 @@ public:
 					"input axis " + std::to_string(i) +
 					" has length 0; every axis must be non-empty");
 			}
+			if (periodic(i) && axes[i] < 2) {
+				throw std::invalid_argument(
+					"input axis " + std::to_string(i) +
+					" has length 1; a periodic axis needs length at least 2");
+			}
 			if (cube_encoded && axes[i] > CUBE_MAX_AXIS) {
 				throw std::invalid_argument(
 					"input axis " + std::to_string(i) + " has length " +
@@ -275,22 +324,11 @@ public:
 		}
 	}
 
-	// construct volume with boundary
-	void gridFromArray(const double *arr, bool embedded, bool fortran_order){
-		validateShape();
-		img_x = ax;
-		img_y = ay;
-		img_z = az;
-		img_w = aw;
-        planar_fastpath_dense.clear();
+private:
+	void fillValues(const double *arr, bool fortran_order) {
+		const bool embedded = config->embedded;
 		const double sgn = embedded ? -1 : 1;
-        const bool use_planar_fastpath_storage =
-            !embedded &&
-            config->method == LINKFIND &&
-            !config->representatives &&
-            dim <= 2 &&
-            az == 1 &&
-            aw == 1;
+        const bool use_planar_fastpath_storage = !embedded && usesPlanarFastPath();
         if (use_planar_fastpath_storage) {
             const size_t planar_size =
                 static_cast<size_t>(ax) * static_cast<size_t>(ay);
@@ -319,8 +357,9 @@ public:
         }
 		// Padded copy: an outer layer at the threshold on every axis and, when
 		// embedded, an inner layer at -DBL_MAX on x, y and the other axes of
-		// length > 1.  Inputs with fewer than 4 axes have no w padding.  Values
-		// at or above the threshold become the threshold: cells never entering.
+		// length > 1, except periodic axes.  Inputs with fewer than 4 axes have
+		// no w padding.  Values at or above the threshold become the threshold:
+		// cells never entering.
 		const bool four_d = dim == 4;
 		const uint32_t n[4] = {ax, ay, az, aw};
 		uint32_t lo[4];   // index of the first input value on each axis
@@ -330,7 +369,7 @@ public:
 				lo[a] = 0;
 				size[a] = 1;
 			} else {
-				lo[a] = (embedded && (a < 2 || n[a] > 1)) ? 2 : 1;
+				lo[a] = (embedded && !periodic(a) && (a < 2 || n[a] > 1)) ? 2 : 1;
 				size[a] = n[a] + 2 * lo[a];
 			}
 		}
@@ -357,12 +396,27 @@ public:
 						if (in_z && inside(3, w)) {
 							*out++ = std::min(sgn * arr[source_index(x - lo[0], y - lo[1], z - lo[2], w - lo[3])], threshold);
 						} else if (out_z || on_outer(3, w)) {
-							*out++ = config->threshold;
+							*out++ = threshold;
 						} else {
 							*out++ = -DBL_MAX; // inner boundary (only when embedded)
 						}
 					}
 				}
+			}
+		}
+		// A periodic axis has no boundary: its two padding layers repeat the
+		// input's opposite ends, so a cell crossing an end takes its values
+		// from the other side.  Each axis is wrapped over the whole padded
+		// extent of the others, which fills the corners as well.
+		for (int a = 0; a < 4; ++a) {
+			if (!periodic(a)) continue;
+			const size_t step = dense->stride(static_cast<size_t>(a));
+			const size_t block = step * size[a];
+			const size_t total = static_cast<size_t>(size[0]) * size[1] * size[2] * size[3];
+			for (size_t base = 0; base < total; base += block) {
+				double *slab = dense->data() + base;
+				std::copy_n(slab + n[a] * step, step, slab);
+				std::copy_n(slab + step, step, slab + (n[a] + 1) * step);
 			}
 		}
 		ax = n[0] + 2 * (lo[0] - 1);

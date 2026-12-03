@@ -50,11 +50,10 @@ Rcpp::NumericMatrix cubicalripser_cpp_compute(
   }
 
   Config config;
-  config.format = NUMPY;
   config.threshold = std::min(threshold, std::numeric_limits<double>::max());
   config.embedded = embedded;
-  config.print = false;
   config.verbose = false;
+  config.tconstruction = tconstruction;
   config.representatives = false;
   config.num_threads = 1;
   if (top_dim) {
@@ -62,15 +61,10 @@ Rcpp::NumericMatrix cubicalripser_cpp_compute(
   }
 
   const uint8_t ndim = static_cast<uint8_t>(nd);
-  std::unique_ptr<DenseCubicalGrids> dcg;
-  if (tconstruction) {
-    dcg = std::make_unique<DenseCubicalGrids>(
-        config, ndim, shape[0], shape[1], shape[2], shape[3],
-        TConstructionTag{});
-  } else {
-    dcg = std::make_unique<DenseCubicalGrids>(config, ndim, shape[0], shape[1],
-                                              shape[2], shape[3]);
-  }
+  const std::unique_ptr<DenseCubicalGrids> dcg =
+    std::make_unique<DenseCubicalGrids>(config, ndim,
+                                        shape[0], shape[1],
+                                        shape[2], shape[3]);
   config.maxdim = std::max(0, std::min(maxdim, static_cast<int>(dcg->dim) - 1));
 
   const Persistence persistence =

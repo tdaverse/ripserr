@@ -15,17 +15,14 @@ with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <cfloat>
 #include <cstdint>
 #include <iostream>
+#include <limits>
 #include <queue>
 #include <stdexcept>
 #include <string>
 #include <time.h>
-#include <type_traits>
 #include <unordered_map>
 #include <utility>
 #include <vector>
-// #ifdef _OPENMP
-// #include <omp.h>
-// #endif
 
 using namespace std;
 
@@ -37,61 +34,6 @@ using namespace std;
 #include "write_pairs.h"
 
 namespace {
-
-void sort_working_column(CachedColumn &column) {
-  if (column.size() > 1) {
-    std::sort(column.begin(), column.end(), CubeComparator());
-  }
-}
-
-void normalize_column(CachedColumn &column) {
-  sort_working_column(column);
-  if (column.size() < 2) {
-    return;
-  }
-
-  size_t write = 0;
-  for (size_t read = 0; read < column.size();) {
-    size_t next = read + 1;
-    while (next < column.size() && column[next].index == column[read].index) {
-      ++next;
-    }
-    if (((next - read) & 1U) != 0U) {
-      column[write++] = column[read];
-    }
-    read = next;
-  }
-  column.resize(write);
-}
-
-void xor_sorted_columns(CachedColumn &column, const CachedColumn &addon,
-                        CachedColumn &scratch) {
-  scratch.clear();
-  scratch.reserve(column.size() + addon.size());
-
-  CubeComparator less;
-  size_t i = 0;
-  size_t j = 0;
-  while (i < column.size() && j < addon.size()) {
-    if (column[i].index == addon[j].index) {
-      ++i;
-      ++j;
-    } else if (less(column[i], addon[j])) {
-      scratch.push_back(column[i++]);
-    } else {
-      scratch.push_back(addon[j++]);
-    }
-  }
-
-  while (i < column.size()) {
-    scratch.push_back(column[i++]);
-  }
-  while (j < addon.size()) {
-    scratch.push_back(addon[j++]);
-  }
-
-  column.swap(scratch);
-}
 
 // Two columns sorted in CubeComparator-descending order, without repeats,
 // summed into out.
@@ -273,40 +215,18 @@ CachedColumn LazyColumn::reduced(CachedColumn &runs, CachedColumn &runs_tmp,
   return column;
 }
 
-// The two working-column representations differ only in how a column is
-// accumulated.  Overloads keep the reduction loop itself single-sourced while
-// the template still emits one specialised copy per representation, exactly as
-// the two hand-written loops used to.
 void column_add(LazyColumn &column, const CachedColumn &addon, CachedColumn &) {
   column.add_cached(addon);
 }
 
-void column_add(CachedColumn &column, const CachedColumn &addon,
-                CachedColumn &scratch) {
-  xor_sorted_columns(column, addon, scratch);
-}
-
-// A freshly enumerated coboundary still has duplicates; the sorted-vector
-// representation must normalise it first, the heap absorbs them on pop.
+// A freshly enumerated coboundary still has duplicates; the heap absorbs them
+// on pop.
 void column_add_fresh(LazyColumn &column, CachedColumn &batch, CachedColumn &) {
   column.add_fresh(batch);
 }
 
-void column_add_fresh(CachedColumn &column, CachedColumn &batch,
-                      CachedColumn &scratch) {
-  normalize_column(batch);
-  xor_sorted_columns(column, batch, scratch);
-}
-
-// The pivot stays in the column: the sorted vector's last cube, or held.
+// The pivot is held outside the heaps.
 Cube get_pivot(LazyColumn &column) { return column.pop_pivot(); }
-
-Cube get_pivot(CachedColumn &column) {
-  if (column.empty()) {
-    return Cube();
-  }
-  return column.back();
-}
 
 // Cache a column whose pivot is new.
 void add_cache(uint32_t i, LazyColumn &wc,
@@ -316,13 +236,6 @@ void add_cache(uint32_t i, LazyColumn &wc,
   // The cached columns wc reads stay in place: unordered_map does not move
   // its elements on rehash, and the bounded cache erases one only after this.
   recorded_wc.emplace(i, wc.reduced(runs, runs_tmp, ends, ends_tmp));
-}
-
-void add_cache(uint32_t i, CachedColumn &wc,
-               unordered_map<uint32_t, CachedColumn> &recorded_wc,
-               CachedColumn &, CachedColumn &, vector<size_t> &,
-               vector<size_t> &) {
-  recorded_wc.emplace(i, std::move(wc));
 }
 
 size_t suggested_cache_reserve(size_t column_count, uint32_t cache_size) {
@@ -338,7 +251,6 @@ void DensePivotTable::reset(DenseCubicalGrids *dcg, uint8_t target_dim) {
   ax = dcg->ax;
   ay = dcg->ay;
   az = dcg->az;
-  aw = dcg->aw;
   cell_dim = target_dim;
   mask_count = dcg->cell_type_count(target_dim);
   if (mask_count == 0) {
@@ -347,7 +259,7 @@ void DensePivotTable::reset(DenseCubicalGrids *dcg, uint8_t target_dim) {
   }
   const size_t total_slots =
       static_cast<size_t>(ax) * static_cast<size_t>(ay) *
-      static_cast<size_t>(az) * static_cast<size_t>(aw) *
+      static_cast<size_t>(az) * static_cast<size_t>(dcg->aw) *
       static_cast<size_t>(mask_count);
   slots.assign(total_slots, empty_value());
 }
@@ -367,20 +279,19 @@ void DensePivotTable::compress_to_clearing_bits() {
 }
 
 ComputePairs::ComputePairs(DenseCubicalGrids *_dcg,
-                           std::vector<WritePairs> &_wp, Config &_config)
+                           std::vector<WritePairs> &_wp)
     : dcg(_dcg), pivot_column_index(nullptr), dim(1), wp(&_wp),
-      config(&_config) { // Initialize dim to 1 (default method is LINK_FIND,
-                         // where we skip dim=0)
+      config(_dcg->config) { // dim starts at 1: union-find computes H_0
 }
 
-// Standard left-to-right cohomology column reduction.  `Column` selects the
-// working-column representation: heaps reading cached columns in place
-// (LazyColumn), or a sorted vector XOR-merged in place.  Both instantiations
-// are emitted separately, so neither pays for the other.
+// Standard left-to-right cohomology column reduction, with the heap working
+// column (LazyColumn).  It stays a template instantiated once: improvements
+// to it were measured in that form, and its inlining is sensitive.
 template <typename Column>
 void ComputePairs::reduce_columns(vector<Cube> &ctr, size_t ctl_size,
-                                  int &num_apparent_pairs) {
-  std::vector<WritePairs> local_wp;
+                                  uint64_t &num_apparent_pairs) {
+  // Pairs are appended to the output in place.
+  std::vector<WritePairs> &pairs = *wp;
 
   CachedColumn batch_column;
   batch_column.reserve((dcg->dim == 4) ? 8u : 6u);
@@ -414,7 +325,7 @@ void ComputePairs::reduce_columns(vector<Cube> &ctr, size_t ctl_size,
     bool found_apparent_pair = false;
     int num_recurse = 0;
 
-    for (int k = 0; k < config->maxiter; ++k) {
+    for (;;) { // until the column is cleared or gets a new pivot
       bool cache_hit = false;
       if (i != j && !j_emergent) {
         auto findWc = recorded_wc.find(j);
@@ -469,27 +380,31 @@ void ComputePairs::reduce_columns(vector<Cube> &ctr, size_t ctl_size,
         }
         double death = pivot.birth;
         if (birth != death) {
-          local_wp.emplace_back(
-              WritePairs(dim, ctr[i], pivot, dcg, config->print));
+          const auto b = dcg->ParentVoxel(dim, ctr[i]);
+          const auto d = dcg->ParentVoxel(dim + 1, pivot);
+          pairs.emplace_back(dim, birth, death, b[0], b[1], b[2], b[3],
+                             d[0], d[1], d[2], d[3]);
         }
         break;
       }
 
       if (birth != dcg->threshold) {
         const auto b = dcg->ParentVoxel(dim, ctr[i]);
-        local_wp.emplace_back(
-            WritePairs(dim, birth, dcg->threshold, b[0], b[1], b[2], b[3],
-                       NO_VOXEL, NO_VOXEL, NO_VOXEL, NO_VOXEL, config->print));
+        pairs.emplace_back(dim, birth, dcg->threshold, b[0], b[1], b[2], b[3],
+                           NO_VOXEL, NO_VOXEL, NO_VOXEL, NO_VOXEL);
       }
       break;
     }
   }
-
-  wp->insert(wp->end(), local_wp.begin(), local_wp.end());
 }
 
 void ComputePairs::compute_pairs_main(vector<Cube> &ctr) {
   auto ctl_size = ctr.size();
+  // Columns are numbered in 32 bits, with the top value marking an empty
+  // pivot-table slot.
+  if (ctl_size >= std::numeric_limits<uint32_t>::max()) {
+    throw std::length_error("too many cells to reduce (at most 2^32 - 2 per dimension)");
+  }
   if (config->verbose) {
 #ifdef CRIPSER_R_PACKAGE
     Rcpp::Rcout << "# columns to reduce: " << ctl_size << endl;
@@ -503,12 +418,8 @@ void ComputePairs::compute_pairs_main(vector<Cube> &ctr) {
   }
   pivot_column_index->reset(dcg, dim + 1);
 
-  int num_apparent_pairs = 0;
-  if (config->vector_working_column) {
-    reduce_columns<CachedColumn>(ctr, ctl_size, num_apparent_pairs);
-  } else {
-    reduce_columns<LazyColumn>(ctr, ctl_size, num_apparent_pairs);
-  }
+  uint64_t num_apparent_pairs = 0;
+  reduce_columns<LazyColumn>(ctr, ctl_size, num_apparent_pairs);
 
   if (config->verbose) {
 #ifdef CRIPSER_R_PACKAGE
@@ -517,16 +428,17 @@ void ComputePairs::compute_pairs_main(vector<Cube> &ctr) {
     std::cout << "# apparent pairs: " << num_apparent_pairs << endl;
 #endif
   }
-  if (config->explicit_clearing && pivot_column_index) {
-    pivot_column_index->compress_to_clearing_bits();
-  }
 }
 
 // enumerate and sort columns for a new dimension
 void ComputePairs::assemble_columns_to_reduce(vector<Cube> &ctr, uint8_t _dim) {
   dim = _dim;
+  // The pivots of the previous dimension are needed only to skip their
+  // cells (clearing) from now on, which a bitset records in less memory.
+  if (pivot_column_index) {
+    pivot_column_index->compress_to_clearing_bits();
+  }
   ctr.clear();
-  double birth;
   const uint8_t max_m = dcg->cell_type_count(dim);
   const size_t max_ctr_size =
       static_cast<size_t>(max_m) * static_cast<size_t>(dcg->ax) *
@@ -537,56 +449,24 @@ void ComputePairs::assemble_columns_to_reduce(vector<Cube> &ctr, uint8_t _dim) {
   const size_t reserve_target =
       std::min(max_ctr_size, static_cast<size_t>(8000000));
   ctr.reserve(reserve_target);
-  const double threshold = dcg->threshold;
   const bool skip_paired_columns =
       pivot_column_index && pivot_column_index->active_for(dim);
   // Note: Stage 2 Morse PH filtering was explored and found unsound -- dropping
   // V-paired cells from ctr or from the working coboundary is NOT equivalent
   // to xor-ing with a trivial column {tau} when a lower-birth column naturally
   // picks tau up as its pivot.  A correct integration needs a rebuilt Morse
-  // boundary operator over V-paths.  See improvements.md section 10.
-  //
-  // Under the V-construction the anchor is one of a cell's vertices, so a
-  // cell anchored at the threshold never enters: one value decides it.  The
-  // scan tests it only with a threshold under the V-construction; otherwise
-  // the loop is the plain one.
-  auto scan = [&](auto skip_by_anchor) {
-    for (uint8_t m = 0; m < max_m; ++m) {
-      for (uint32_t w = 0; w < dcg->aw; ++w) {
-        for (uint32_t z = 0; z < dcg->az; ++z) {
-          for (uint32_t y = 0; y < dcg->ay; ++y) {
-            for (uint32_t x = 0; x < dcg->ax; ++x) {
-              if (decltype(skip_by_anchor)::value &&
-                  *dcg->cell_ptr(x, y, z, w) >= threshold) {
-                continue;
-              }
-              birth = dcg->getBirth(x, y, z, w, m, dim);
-              //                        Rcpp::Rcout << x << "," << y << "," << z << ", "
-              //                        << m << "," << birth << endl;
-              if (birth < threshold) {
-                const uint64_t index = static_cast<uint64_t>(x) |
-                                       (static_cast<uint64_t>(y) << 15) |
-                                       (static_cast<uint64_t>(z) << 30) |
-                                       (static_cast<uint64_t>(w) << 45) |
-                                       (static_cast<uint64_t>(m) << 60);
-                if (!skip_paired_columns ||
-                    !pivot_column_index->contains(index)) {
-                  ctr.emplace_back(birth, index);
-                }
-              }
-            }
-          }
-        }
+  // boundary operator over V-paths.
+  for (uint8_t m = 0; m < max_m; ++m) {
+    dcg->for_each_cell(dim, m, [&](double birth, uint32_t x, uint32_t y,
+                                   uint32_t z, uint32_t w) {
+      const uint64_t index = Cube::pack(x, y, z, w, m);
+      if (!skip_paired_columns || !pivot_column_index->contains(index)) {
+        ctr.emplace_back(birth, index);
       }
-    }
-  };
-  if (!dcg->tconstruction() && threshold < DBL_MAX) {
-    scan(std::true_type{});
-  } else {
-    scan(std::false_type{});
+    });
   }
   clock_t start = clock();
-  cubicalripser::radix_sort_cubes(ctr);
+  cubicalripser::sort_cubes_from_index_order(ctr);
   if (config->verbose) {
     clock_t end = clock();
     const double time =

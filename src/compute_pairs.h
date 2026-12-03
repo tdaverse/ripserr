@@ -20,17 +20,7 @@ with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <unordered_map>
 #include <vector>
 
-// #define GOOGLE_HASH
-
-#ifdef GOOGLE_HASH
-#include "sparsehash/dense_hash_map"
-#endif
-
 #include <memory>
-
-#ifdef _OPENMP
-#include <omp.h>
-#endif
 
 using namespace std;
 
@@ -60,7 +50,6 @@ private:
   uint32_t ax{0};
   uint32_t ay{0};
   uint32_t az{0};
-  uint32_t aw{0};
   uint8_t mask_count{0};
   uint8_t cell_dim{std::numeric_limits<uint8_t>::max()};
 
@@ -89,7 +78,7 @@ public:
   void deactivate() {
     slots.clear();
     clearing_bits.clear();
-    ax = ay = az = aw = 0;
+    ax = ay = az = 0;
     mask_count = 0;
     cell_dim = std::numeric_limits<uint8_t>::max();
   }
@@ -126,10 +115,10 @@ private:
   Config *config;
 
 public:
-  ComputePairs(DenseCubicalGrids *_dcg, vector<WritePairs> &_wp, Config &);
+  ComputePairs(DenseCubicalGrids *_dcg, vector<WritePairs> &_wp);
   void compute_pairs_main(vector<Cube> &ctr);
   template <typename Column>
   void reduce_columns(vector<Cube> &ctr, size_t ctl_size,
-                      int &num_apparent_pairs);
+                      uint64_t &num_apparent_pairs);
   void assemble_columns_to_reduce(vector<Cube> &ctr, uint8_t _dim);
 };
