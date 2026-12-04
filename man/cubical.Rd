@@ -5,11 +5,21 @@
 \alias{cubical.array}
 \alias{cubical.matrix}
 \alias{cubical.numeric}
-\title{Calculating Persistent Homology via a Cubical Complex}
+\title{Cubical persistent homology via \code{CubicalRipser}}
 \usage{
 cubical(dataset, ...)
 
-\method{cubical}{array}(dataset, threshold = 9999, method = "lj", sublevel = TRUE, ...)
+\method{cubical}{array}(
+  dataset,
+  threshold = NULL,
+  method = "lj",
+  filtration = "V",
+  max_dim = 3L,
+  top_dim = FALSE,
+  embedded = FALSE,
+  sublevel = TRUE,
+  ...
+)
 
 \method{cubical}{matrix}(dataset, ...)
 
@@ -20,37 +30,58 @@ cubical(dataset, ...)
 
 \item{...}{other relevant parameters}
 
-\item{threshold}{maximum simplicial complex diameter to explore}
+\item{threshold}{Numeric; maximum filtration value to consider.}
 
-\item{method}{either \code{"lj"} (for Link Join) or \code{"cp"} (for Compute Pairs);
-see Kaji et al. (2020) \url{https://arxiv.org/abs/2005.12692} for details}
+\item{method}{Deprecated and ignored; the upgraded C++ backend uses Link Join
+only.}
 
-\item{sublevel}{logical; whether to take the sublevel set filtration or else
-the superlevel set filtration}
+\item{filtration}{Character, case-insensitive; whether to use the \code{"V"}
+(vertex; default) or \code{"T"} (top-dimensional) construction.}
+
+\item{max_dim}{Integer; the maximum homology dimension to compute. Values
+greater than the dimension of the complex minus one are ignored (no error);
+a negative value is an error.}
+
+\item{top_dim}{Logical; whether to compute only the top homology dimension
+using Alexander duality; incompatible with \code{max_dim}.}
+
+\item{embedded}{Logical; whether to use the embedded construction for
+Alexander duality.}
+
+\item{sublevel}{Logical; whether to take the sublevel set filtration or else
+the superlevel set filtration.}
 }
 \value{
 \code{PHom} object
 }
 \description{
-This function is an R wrapper for the CubicalRipser C++ library to calculate
-persistent homology. For more information on the C++ library, see
-\url{https://github.com/CubicalRipser}. For more information on how objects of
-different classes are evaluated by \code{cubical}, read the Details section
-below.
+Compute the persistent homology of a cubical filtration
+constructed from a numeric array. \code{cubical()} wraps bindings to the C++
+library \href{https://github.com/shizuo-kaji/CubicalRipser}{\code{CubicalRipser}}
+with pre- and post-processing conveniences.
 }
 \details{
-\code{cubical.array} assumes \code{dataset} is a lattice, with each element containing
-the value of the lattice at the point represented by the indices of the
-element in the \code{array}.
+A \emph{cubical filtration} is constructed from values on a cubical
+lattice by either assigning the values to vertices and inferring values at
+higher-dimensional cubes (the \emph{\eqn{V}-constructon}) or assigning the
+values to top-dimensional cubes and inferring values at lower-dimensional
+cubes (the \emph{\eqn{T}-constructon}). The filtration determines a nested
+sequence of \emph{cubical complexes}.
 
-\code{cubical.matrix} is redundant for versions of \code{R} at or after 4.0. For
-previous versions of \code{R}, in which objects with class \code{matrix} do not
-necessarily also have class \code{array}, \code{dataset} is converted to an \code{array}
-and persistent homology is then calculated using \code{cubical.array}.
+\code{cubical()} has one primary method: \code{\link[base:array]{array}}, to which
+\link[base:matrix]{matrices} (in R version \verb{<4.0.0}) and \link[base:numeric]{numeric vectors} are transformed during dispatch.
 
-Note that the superlevel set filtration (\code{sublevel = FALSE}) will yield a
-persistence diagram in which \code{death} precedes \code{birth}.
+Note that the superlevel set filtration (\code{sublevel = FALSE}) will yield
+persistent pairs with \code{death} preceding \code{birth}.
 }
+\section{Limits}{
+
+The planar fast path is used for 1-D and 2-D arrays unless Alexander
+duality (\code{top_dim = TRUE}) is applied to an array with at least two
+dimensions greater than 1. Otherwise, the 15-bit C++ coordinate encoding
+bounds each dimension to 32760.
+}
+
 \examples{
 
 # 1-dim example
@@ -71,6 +102,7 @@ cubical_hom3 <- cubical(dataset)
 # 4-dim example
 dataset <- rnorm(5 ^ 4)
 dim(dataset) <- rep(5, 4)
+cubical_hom4 <- cubical(dataset)
 
 # sublevel versus superlevel
 cubical(volcano)

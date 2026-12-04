@@ -9,7 +9,7 @@
 \alias{vietoris_rips.ts}
 \alias{vietoris_rips.mts}
 \alias{vietoris_rips.default}
-\title{Calculate Persistent Homology via a Vietoris-Rips Complex}
+\title{Vietoris-Rips persistent homology via \code{Ripser}}
 \usage{
 vietoris_rips(dataset, ...)
 
@@ -62,32 +62,28 @@ if > 1)}
 \code{PHom} object
 }
 \description{
-This function is an R wrapper for the Ripser C++ library to
-calculate persistent homology. For more information on the C++ library, see
-\url{https://github.com/Ripser/ripser}. For more information on how objects of
-different classes are evaluated by \code{vietoris_rips}, read the Details
-section below.
+Compute the persistent homology of a Vietoris-Rips filtration
+constructed from a distance matrix. \code{vietoris_rips()} wraps bindings to the
+C++ library \href{https://github.com/Ripser/ripser}{\code{Ripser}} with pre- and
+post-processing conveniences.
 }
 \details{
-\code{vietoris_rips.data.frame} assumes \code{dataset} is a point cloud, with each row
-representing a point and each column representing a dimension.
+A \emph{Vietoris-Rips complex} \eqn{R_d(X)} is constructed on a point
+cloud (a finite metric space) \eqn{X} for a diameter \eqn{d} as a simplex
+for every vertex set of diameter at most \eqn{d}. The \emph{Vietoris-Rips
+filtration} comprises the nested sequence of VR complexes \eqn{\empty
+  \subseteq \cdots \subseteq R_d(X) \subseteq \cdots \subseteq K(X)}, where
+\eqn{K(X)} is the complete complex on \eqn{X}.
 
-\code{vietoris_rips.matrix} currently assumes \code{dataset} is a point cloud (similar
-to \code{vietoris_rips.data.frame}). Currently in the process of adding network
-representation to this method.
-
-\code{vietoris_rips.dist} takes a \code{dist} object and calculates persistent homology
-based on pairwise distances. The \code{dist} object could have been calculated
-from a point cloud, network, or any object containing elements from a finite
-metric space.
-
-\code{vietoris_rips.numeric} and \code{vietoris_rips.ts} both calculate persistent
-homology of a time series object. The time series object is converted to a
-matrix using the sliding window embedding introduced in Perea & Harer (2015)
-\url{doi:10.1007/s10208-014-9206-z} and used to obtain quasi-attractors in Umeda
-(2017) \url{doi:10.1527/tjsai.D-G72}. Persistent homology of the resulting matrix
-is then calculated. (NB: If a multi-time series is unclassed, then method
-dispatch will pass it to \code{vietoris_rips.matrix}).
+\code{vietoris_rips()} has two primary S3 methods: \code{\link[stats:dist]{dist}}, to
+which \link[base:matrix]{matrices} and \link[base:data.frame]{data frames} are
+transformed during dispatch, and \code{numeric}, to which uni- and multivariate
+\link[stats:ts]{time series} are transformed. Time series are transformed to
+matrices via the Takens (sliding window) embedding proposed in Perea &
+Harer (2015) \url{doi:10.1007/s10208-014-9206-z} and used to obtain
+quasi-attractors in Umeda (2017) \url{doi:10.1527/tjsai.D-G72}. (NB: If a
+multi-time series is unclassed, then method dispatch will pass it to
+\code{vietoris_rips.matrix}).
 }
 \examples{
 

@@ -29,7 +29,10 @@ export(vietoris_rips.mts)
 export(vietoris_rips.numeric)
 export(vietoris_rips.ts)
 importFrom(Rcpp,sourceCpp)
+importFrom(lattice,levelplot)
 importFrom(stats,tsp)
-importFrom(utils,head)
-importFrom(utils,tail)
-useDynLib(ripserr)
+importFrom(utils,
+  head,
+  tail
+)
+useDynLib(ripserr, .registration = TRUE)

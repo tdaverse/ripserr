@@ -27,7 +27,7 @@
 #' acre_coord <- aegypti[aegypti$state_code == "AC", c("x", "y"), drop = FALSE]
 #' acre_rips <- vietoris_rips(acre_coord)
 #' plot.new()
-#' xymax <- max(setdiff(acre_rips$death, Inf))
+#' xymax <- max(setdiff(acre_rips$death, Inf), na.rm = TRUE)
 #' plot.window(
 #'   xlim = c(0, xymax),
 #'   ylim = c(0, xymax),
@@ -118,8 +118,8 @@
 #' 
 #' plot.new()
 #' plot.window(
-#'   xlim = c(0, max(ph$death)),
-#'   ylim = c(0, max(ph$death)),
+#'   xlim = c(0, max(setdiff(ph$death, Inf))),
+#'   ylim = c(0, max(setdiff(ph$death, Inf))),
 #'   asp = 1
 #' )
 #' axis(1L)
