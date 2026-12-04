@@ -47,8 +47,8 @@ ph <- cubical(powehi)
 
 plot.new()
 plot.window(
-  xlim = c(0, max(ph$death)),
-  ylim = c(0, max(ph$death)),
+  xlim = c(0, max(setdiff(ph$death, Inf))),
+  ylim = c(0, max(setdiff(ph$death, Inf))),
   asp = 1
 )
 axis(1L)

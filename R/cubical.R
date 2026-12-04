@@ -95,7 +95,7 @@ cubical.array <- function(
     dataset <- -dataset
     if (! is.null(threshold)) threshold <- -threshold
   }
-  # +Inf for operation; essential features are deleted afterward (for now)
+  # +Inf for operation; binding reports essentials as `Inf` & censored as `NA`
   if (is.null(threshold)) threshold <- .Machine$double.xmax
   
   # handle deprecated `method` argument
@@ -139,13 +139,13 @@ cubical.array <- function(
                                    embedded = embedded,
                                    threshold = threshold)
   
-  # remove never-dying features (death at threshold)
-  remove_row <- which(ans[, 3L] == threshold)
-  if (length(remove_row) > 0L)
-    ans <- ans[-remove_row, , drop = FALSE]
-  
   if (! sublevel) {
-    ans[, c(2L, 3L)] <- -ans[, c(2L, 3L)]
+    finite_birth <- is.finite(ans[, 2L])
+    finite_death <- is.finite(ans[, 3L])
+    ans[finite_birth, 2L] <- -ans[finite_birth, 2L]
+    ans[finite_death, 3L] <- -ans[finite_death, 3L]
+    inf_death <- is.infinite(ans[, 3L]) & ans[, 3L] > 0
+    ans[inf_death, 3L] <- -Inf
   }
   
   # keep only dimension, birth, death columns (drop coordinates)

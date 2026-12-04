@@ -51,6 +51,10 @@ Previous caps on array sizes have been relaxed following the source code upgrade
 A logical argument `sublevel` has been added to `cubical` that, when `FALSE`, will pre- and post-transform `dataset` (and `thershold`) in order to obtain superlevel set persistent homology.
 Enabling this, an assertion that all `birth < death` has been removed from checks of persistence data.
 
+### censored death values
+
+As with `vietoris_rips()`, `cubical()` now also encodes censored deaths as `NA` and the essential degree-0 feature as `Inf` (or `-Inf` if `sublevel = FALSE`).
+
 ## additional changes
 
 The `print()` method for the `PHom` class is more concise, printing only feature counts and the parameter range.

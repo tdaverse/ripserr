@@ -81,11 +81,19 @@ Rcpp::NumericMatrix cubicalripser_cpp_compute(
   const int num_column = 3 + 2 * num_axes;
 
   Rcpp::NumericMatrix result(p, num_column);
+  const bool infinite_threshold =
+      config.threshold >= std::numeric_limits<double>::max();
   for (int i = 0; i < p; ++i) {
     const WritePairs& wp = writepairs[i];
     result(i, 0) = wp.dim;
     result(i, 1) = wp.birth;
-    result(i, 2) = wp.death;
+    if (wp.death_x == NO_VOXEL) {
+      result(i, 2) = infinite_threshold
+                         ? std::numeric_limits<double>::infinity()
+                         : NA_REAL;
+    } else {
+      result(i, 2) = wp.death;
+    }
     const auto b = input_voxel(wp.birth_x, wp.birth_y, wp.birth_z, wp.birth_w);
     const auto d = input_voxel(wp.death_x, wp.death_y, wp.death_z, wp.death_w);
     for (int a = 0; a < num_axes; ++a) {
