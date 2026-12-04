@@ -12,11 +12,6 @@
 #include "persistence.h"
 #include "write_pairs.h"
 
-//' @param tconstruction A logical value indicating whether to use the
-//'   T-construction (values on top-dimensional cells) instead of the default
-//'   V-construction (values on vertices).
-//' @param embedded A logical value indicating whether to use the embedded
-//'   construction for Alexander duality.
 // [[Rcpp::export]]
 Rcpp::NumericMatrix cubicalripser_cpp_compute(
     Rcpp::NumericVector data, Rcpp::IntegerVector dims, int maxdim = 3,

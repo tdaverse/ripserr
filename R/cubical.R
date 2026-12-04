@@ -1,22 +1,24 @@
-#' This function is an R wrapper for the CubicalRipser C++ library to calculate
-#' persistent homology. For more information on the C++ library, see
-#' <https://github.com/CubicalRipser>. For more information on how objects of
-#' different classes are evaluated by `cubical`, read the Details section
-#' below.
+#' @title Cubical persistent homology via `CubicalRipser`
 #' 
-#' `cubical.array` assumes `dataset` is a lattice, with each element containing
-#' the value of the lattice at the point represented by the indices of the
-#' element in the `array`.
+#' @description Compute the persistent homology of a cubical filtration
+#'   constructed from a numeric array. `cubical()` wraps bindings to the C++
+#'   library [`CubicalRipser`](https://github.com/shizuo-kaji/CubicalRipser)
+#'   with pre- and post-processing conveniences.
 #' 
-#' `cubical.matrix` is redundant for versions of `R` at or after 4.0. For
-#' previous versions of `R`, in which objects with class `matrix` do not
-#' necessarily also have class `array`, `dataset` is converted to an `array`
-#' and persistent homology is then calculated using `cubical.array`.
+#' @details A _cubical filtration_ is constructed from values on a cubical
+#'   lattice by either assigning the values to vertices and inferring values at
+#'   higher-dimensional cubes (the _\eqn{V}-constructon_) or assigning the
+#'   values to top-dimensional cubes and inferring values at lower-dimensional
+#'   cubes (the _\eqn{T}-constructon_). The filtration determines a nested
+#'   sequence of _cubical complexes_.
+#'
+#'   `cubical()` has one primary method: [`array`][base::array], to which
+#'   [matrices][base::matrix] (in R version `<4.0.0`) and [numeric
+#'   vectors][base::numeric] are transformed during dispatch.
+#'
+#'   Note that the superlevel set filtration (`sublevel = FALSE`) will yield
+#'   persistent pairs with `death` preceding `birth`.
 #' 
-#' Note that the superlevel set filtration (`sublevel = FALSE`) will yield a
-#' persistence diagram in which `death` precedes `birth`.
-#' 
-#' @title Calculating Persistent Homology via a Cubical Complex
 #' @param dataset object on which to calculate persistent homology
 #' @param ... other relevant parameters
 #' @rdname cubical
@@ -42,6 +44,7 @@
 #' # 4-dim example
 #' dataset <- rnorm(5 ^ 4)
 #' dim(dataset) <- rep(5, 4)
+#' cubical_hom4 <- cubical(dataset)
 #' 
 #' # sublevel versus superlevel
 #' cubical(volcano)
@@ -110,9 +113,11 @@ cubical.array <- function(
   max_dim_passed <- "max_dim" %in% names(call)
   top_dim_passed <- "top_dim" %in% names(call)
   if (max_dim_passed && top_dim_passed) {
-    warning("both `max_dim` and `top_dim` supplied; ",
-            "`top_dim = TRUE` forces `max_dim` to the complex dimension minus one.",
-            immediate. = TRUE, call. = TRUE)
+    warning(
+      "both `max_dim` and `top_dim` supplied; ",
+      "`top_dim = TRUE` forces `max_dim` to the complex dimension minus one.",
+      immediate. = TRUE, call. = TRUE
+    )
   }
   
   # validate and normalize `filtration` (mirrors cubicalripserq's API)
