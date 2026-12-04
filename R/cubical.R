@@ -140,12 +140,10 @@ cubical.array <- function(
                                    threshold = threshold)
   
   if (! sublevel) {
-    finite_birth <- is.finite(ans[, 2L])
-    finite_death <- is.finite(ans[, 3L])
-    ans[finite_birth, 2L] <- -ans[finite_birth, 2L]
-    ans[finite_death, 3L] <- -ans[finite_death, 3L]
-    inf_death <- is.infinite(ans[, 3L]) & ans[, 3L] > 0
-    ans[inf_death, 3L] <- -Inf
+    birth_avail <- !is.na(ans[, 2L])
+    death_avail <- !is.na(ans[, 3L])
+    ans[birth_avail, 2L] <- -ans[birth_avail, 2L]
+    ans[death_avail, 3L] <- -ans[death_avail, 3L]
   }
   
   # keep only dimension, birth, death columns (drop coordinates)

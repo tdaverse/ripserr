@@ -1,6 +1,8 @@
 # next version
 
-## Ripser bindings (Vietoris-Rips PH)
+Almost all changes in this version are breaking in that code produces different output under certain conditions.
+
+## Vietoris-Rips PH
 
 ### float to double
 
@@ -11,14 +13,14 @@ Ripser (the C++ library) stores values of the `value_t` type and `ratio` as floa
 This version addresses #39 by encoding deaths that exceed the threshold as undefined (`NaN`) rather than infinite (`Inf`) then converting these values to missing (`NA_REAL`) while populating the `Rcpp::NumericMatrix` returned to R.
 A single infinite degree-0 feature for the connected component is associated with the point of first index.
 
-### sliding window embeddings of multivariable time series (breaking change)
+### sliding window embeddings of multivariable time series
 
 Previously only univariable time series could be passed to `vietoris_rips()` via the sliding window embedding (used for quasi-attractor detection).
 An additional unexported embedding function has been written to handle multivariable time series, dispatched via `vietoris_rips.mts()`. (It underperforms the original function on univariable time series, which therefore continue to rely on the original.)
 
 Furthermore, whereas `data_dim` previously defaulted to `2`, it now defaults to the number of observations per time unit of a time series as recovered by `tsp()`, if at least `2`. (The behavior for unclassed numeric vectors remains unchanged.)
 
-## CubicalRipser bindings (cubical PH)
+## cubical PH
 
 ### source code upgrade
 
@@ -51,9 +53,10 @@ Previous caps on array sizes have been relaxed following the source code upgrade
 A logical argument `sublevel` has been added to `cubical` that, when `FALSE`, will pre- and post-transform `dataset` (and `thershold`) in order to obtain superlevel set persistent homology.
 Enabling this, an assertion that all `birth < death` has been removed from checks of persistence data.
 
-### censored death values
+### censored and infinite features
 
 As with `vietoris_rips()`, `cubical()` now also encodes censored deaths as `NA` and the essential degree-0 feature as `Inf` (or `-Inf` if `sublevel = FALSE`).
+Additionally, errors on arrays with infinite entries are fixed and new unit tests added.
 
 ## additional changes
 
