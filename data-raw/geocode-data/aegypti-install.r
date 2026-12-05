@@ -22,4 +22,5 @@ aegypti %>%
   mutate(state_name = str_remove_all(state_name, "'|~|\\^")) ->
   aegypti
 
+# don't overwrite; data was hard to find and may be relocated in future
 usethis::use_data(aegypti)
