@@ -14,8 +14,9 @@ The new `projective_plane` data set is taken from Ripser to illustrate that the 
 
 Ripser (the C++ library) stores values of the `value_t` type and `ratio` as floats. This is not incompatible with R, but R users are likely to expect numeric values to be handled as doubles. The C++ code in ripserr now stores and handles both values as doubles.
 
-### censored death values
+### threshold default and censored death values
 
+`vietoris_rips(threshold)` now defaults to `NULL`, in which case it internally resets to `Inf`.
 This version addresses #39 by encoding deaths that exceed the threshold as undefined (`NaN`) rather than infinite (`Inf`) then converting these values to missing (`NA_REAL`) while populating the `Rcpp::NumericMatrix` returned to R.
 A single infinite degree-0 feature for the connected component is associated with the point of first index.
 
@@ -33,9 +34,10 @@ Furthermore, whereas `data_dim` previously defaulted to `2`, it now defaults to 
 The CubicalRipser C++ library has been replaced with a more recent version.
 This deprecates `cubical(method)`, which now triggers a warning when passed, since only the link join method is supported.
 
-#### threshold default
+#### threshold default and censored death values
 
-`cubical(threshold)` now defaults to `NULL`, in which case it internally resets to `.Machine$double.xmax` (no effective cutoff) and features with death at the threshold are filtered from the return value.
+`cubical(threshold)` now defaults to `NULL`, in which case it internally resets to `.Machine$double.xmax` (no effective cutoff).
+Features with death at the threshold are filtered from the return value and recoded to `NA`.
 
 #### new arguments
 

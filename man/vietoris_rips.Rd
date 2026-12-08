@@ -15,9 +15,9 @@ vietoris_rips(dataset, ...)
 
 \method{vietoris_rips}{data.frame}(dataset, ...)
 
-\method{vietoris_rips}{matrix}(dataset, max_dim = 1L, threshold = -1, p = 2L, dim = NULL, ...)
+\method{vietoris_rips}{matrix}(dataset, max_dim = 1L, threshold = NULL, p = 2L, dim = NULL, ...)
 
-\method{vietoris_rips}{dist}(dataset, max_dim = 1L, threshold = -1, p = 2L, dim = NULL, ...)
+\method{vietoris_rips}{dist}(dataset, max_dim = 1L, threshold = NULL, p = 2L, dim = NULL, ...)
 
 \method{vietoris_rips}{numeric}(
   dataset,
@@ -35,19 +35,18 @@ vietoris_rips(dataset, ...)
 \method{vietoris_rips}{default}(dataset, ...)
 }
 \arguments{
-\item{dataset}{object on which to calculate persistent homology}
+\item{dataset}{Object (data set) for which to compute persistent homology.}
 
-\item{...}{other relevant parameters}
+\item{...}{Arguments passed to methods.}
 
-\item{max_dim}{maximum dimension of persistent homology features to be
-calculated}
+\item{max_dim}{Integer; maximum dimension of persistent pairs to compute.}
 
-\item{threshold}{maximum simplicial complex diameter to explore}
+\item{threshold}{Numeric; diameter at which to censor the filtration.}
 
-\item{p}{prime field in which to calculate persistent homology}
+\item{p}{Integer; modulus of coefficient field (must be prime).}
 
-\item{dim}{deprecated; passed to \code{max_dim} or ignored if \code{max_dim} is
-specified}
+\item{dim}{Deprecated; passed to \code{max_dim} (or ignored if \code{max_dim} is
+specified) with a warning.}
 
 \item{data_dim}{desired end data dimension (for \code{"ts"}, defaults to obs/time
 if > 1)}

@@ -33,12 +33,15 @@ validate_params_vr <- function(max_dim, threshold, p) {
   error_integer(max_dim, "max_dim")
   
   if (max_dim < 0) {
-    stop(paste("max_dim parameter must be nonnegative, passed value =",
+    stop(paste("max_dim parameter must be non-negative, passed value =",
                max_dim))
   }
   
   # stuff for threshold
   error_class(threshold, "threshold", c("integer", "numeric"))
+  if (threshold < 0) {
+    stop(paste("`threshold` must be non-negative, passed value = ", threshold))
+  }
   
   # stuff for p
   # primality is checked in C++
@@ -64,7 +67,7 @@ validate_params_ts_vr <- function(vec_len,
   # max_dim checks
   # error_integer(max_dim, "max_dim")
   # if (max_dim < 0) {
-  #   stop(paste("max_dim parameter must be nonnegative, passed value =",
+  #   stop(paste("max_dim parameter must be non-negative, passed value =",
   #              max_dim))
   # } else if (max_dim > data_dim - 1) {
   #   stop(paste("max_dim must be at least 1 less than data_dim, passed",
