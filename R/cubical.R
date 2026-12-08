@@ -49,17 +49,12 @@
 #' # sublevel versus superlevel
 #' cubical(volcano)
 #' cubical(volcano, sublevel = FALSE)
-# Notes:
-# - figure out format from `dataset`
-# - return_format will be "df" (opinionated) w/ additional "PHom" S3 class
-# - standardize will be a different method (can be connected w/ magrittr pipe)
-# - apart from dataset, only `threshold = 9999, method = "lj"` are needed
 cubical <- function(dataset, ...) {
   UseMethod("cubical")
 }
 
 #' @rdname cubical
-#' @param threshold Numeric; maximum filtration value to consider.
+#' @param threshold Numeric; value at which to censor the filtration.
 #' @param method Deprecated and ignored; the upgraded C++ backend uses Link Join
 #'   only.
 #' @param filtration Character, case-insensitive; whether to use the `"V"`
@@ -102,7 +97,7 @@ cubical.array <- function(
   if (is.null(threshold)) threshold <- .Machine$double.xmax
   
   # handle deprecated `method` argument
-  if (!missing(method)) {
+  if (! missing(method)) {
     warning("`method` parameter has been deprecated; ",
             "ignoring `method`; the C++ backend uses Link Join only.",
             immediate. = TRUE, call. = TRUE)

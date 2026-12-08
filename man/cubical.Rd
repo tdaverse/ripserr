@@ -30,7 +30,7 @@ cubical(dataset, ...)
 
 \item{...}{other relevant parameters}
 
-\item{threshold}{Numeric; maximum filtration value to consider.}
+\item{threshold}{Numeric; value at which to censor the filtration.}
 
 \item{method}{Deprecated and ignored; the upgraded C++ backend uses Link Join
 only.}

@@ -22,8 +22,8 @@
 #'   multi-time series is unclassed, then method dispatch will pass it to
 #'   `vietoris_rips.matrix`).
 #' 
-#' @param dataset object on which to calculate persistent homology
-#' @param ... other relevant parameters
+#' @param dataset Object (data set) for which to compute persistent homology.
+#' @param ... Arguments passed to methods.
 #' @rdname vietoris_rips
 #' @export vietoris_rips
 #' @return `PHom` object
@@ -54,11 +54,6 @@
 #'   xlim = c(0, 1600), ylim = c(0, 1600), asp = 1
 #' )
 #' abline(a = 0, b = 1)
-# Notes:
-# - figure out format from `dataset`
-# - return_format will be "df" (opinionated) w/ additional "PHom" S3 class
-# - standardize will be a different method (can be connected w/ magrittr pipe)
-# - apart from dataset, only `max_dim = 1L, threshold = -1, p = 2L` are needed
 vietoris_rips <- function(dataset, ...) {
   UseMethod("vietoris_rips")
 }
@@ -75,19 +70,18 @@ vietoris_rips.data.frame <- function(dataset, ...) {
   return(ans)
 }
 
-#' @param max_dim maximum dimension of persistent homology features to be
-#'   calculated
-#' @param dim deprecated; passed to `max_dim` or ignored if `max_dim` is
-#'   specified
-#' @param threshold maximum simplicial complex diameter to explore
-#' @param p prime field in which to calculate persistent homology
+#' @param max_dim Integer; maximum dimension of persistent pairs to compute.
+#' @param dim Deprecated; passed to `max_dim` (or ignored if `max_dim` is
+#'   specified) with a warning.
+#' @param threshold Numeric; diameter at which to censor the filtration.
+#' @param p Integer; modulus of coefficient field (must be prime).
 #' @rdname vietoris_rips
 #' @export vietoris_rips.matrix
 #' @export
 vietoris_rips.matrix <- function(
     dataset,
     max_dim = 1L,
-    threshold = -1,
+    threshold = NULL,
     p = 2L,
     dim = NULL,
     ...
@@ -106,6 +100,14 @@ vietoris_rips.matrix <- function(
     if (! max_dim_use) max_dim <- dim
   }
   
+  # convert no-threshold value
+  if (is.null(threshold)) threshold <- Inf
+  # previous default
+  if (threshold == -1) {
+    warning("Set `threshold = Inf`, not `-1`, for the complete filtration.")
+    threshold <- Inf
+  }
+  
   # ensure valid arguments passed
   validate_params_vr(
     max_dim = max_dim,
@@ -113,10 +115,7 @@ vietoris_rips.matrix <- function(
     p = p
   )
   validate_mat_vr(dataset = dataset)
-  
-  # convert no-threshold value
-  if (threshold == -1) threshold <- Inf
-  
+
   # convert distance matrix
   dataset <- stats::dist(dataset)
   
@@ -136,7 +135,7 @@ vietoris_rips.matrix <- function(
 vietoris_rips.dist <- function(
     dataset,
     max_dim = 1L,
-    threshold = -1,
+    threshold = NULL,
     p = 2L,
     dim = NULL,
     ...
@@ -152,6 +151,14 @@ vietoris_rips.dist <- function(
     if (! max_dim_use) max_dim <- dim
   }
   
+  # convert no-threshold value
+  if (is.null(threshold)) threshold <- Inf
+  # previous default
+  if (threshold == -1) {
+    warning("Set `threshold = Inf`, not `-1`, for the complete filtration.")
+    threshold <- Inf
+  }
+  
   # ensure valid arguments passed
   validate_params_vr(
     max_dim = max_dim,
@@ -159,12 +166,6 @@ vietoris_rips.dist <- function(
     p = p
   )
   validate_dist_vr(dataset = dataset)
-  
-  # convert no-threshold value
-  if (threshold == -1) threshold <- Inf
-  
-  # convert distance matrix
-  dataset <- dataset
   
   # calculate persistent homology
   ans <- ripser_cpp_dist(dataset, max_dim, threshold, 1., p)
