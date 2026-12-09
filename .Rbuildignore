@@ -27,3 +27,4 @@
 ^Meta$
 ^revdep$
 ^CRAN-SUBMISSION$
+^\.github$
