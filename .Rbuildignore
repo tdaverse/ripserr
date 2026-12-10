@@ -8,8 +8,6 @@
 ^CONTRIBUTING\.md$
 ^CODE_OF_CONDUCT\.md$
 
-^\.travis\.yml$
-^appveyor\.yml$
 ^codecov\.yml$
 
 ^data-raw$
@@ -27,3 +25,4 @@
 ^Meta$
 ^revdep$
 ^CRAN-SUBMISSION$
+^\.github$
