@@ -69,6 +69,10 @@
 // ripserq
 #include <Rcpp.h>
 
+// ripserr: Wrap non-binding definitions in an anonymous namespace to prevent
+// duplication during repeat compilings.
+namespace {
+
 #ifdef USE_ROBINHOOD_HASHMAP
 
 #include "robin-hood-hashing/src/include/robin_hood.h"
@@ -1224,6 +1228,8 @@ compressed_lower_distance_matrix read_file(std::istream& input_stream, const fil
 // ripserq: R package need not read files.
 #endif
 
+} // anonymous namespace
+
 // ripserq: R does not tolerate use of `exit()`.
 #ifdef COMMAND_LINE_IO
 
@@ -1391,14 +1397,27 @@ int main(int argc, char** argv) {
 // ripserq
 #endif
 
-// [[Rcpp::export()]]
-Rcpp::List ripser_cpp_dist(const Rcpp::NumericVector &dataset, int dim, double thresh, double ratio, int p) {
+// ripserr: Compile both with and absent `USE_COEFFICIENTS` to create two
+// functions (with respective bindings) dispatchable from the R wrapper.
+#ifndef COMMAND_LINE_IO
+#ifdef USE_COEFFICIENTS
+Rcpp::List ripser_cpp_dist_p(const Rcpp::NumericVector &dataset, int dim, double thresh, double ratio, int p) {
+#else
+Rcpp::List ripser_cpp_dist_2(const Rcpp::NumericVector &dataset, int dim, double thresh, double ratio, int p) {
+#endif
   std::vector<value_t> distances(dataset.begin(), dataset.end());
   
   compressed_lower_distance_matrix dist(compressed_upper_distance_matrix(std::move(distances)));
   index_t idx_dim = static_cast<index_t>(dim);
   value_t val_thresh = static_cast<value_t>(thresh);
   coefficient_t coeff_p = static_cast<coefficient_t>(p);
+
+  // ripserr: `is_prime()` is originally only called by `main()`, which is
+  // skipped by the R bindings.
+#ifdef USE_COEFFICIENTS
+  if (!is_prime(coeff_p))
+    Rcpp::stop("`p` must be a prime number.");
+#endif
   
   using RipserType = ripser<compressed_lower_distance_matrix>;
   using PersistenceType = std::vector<std::vector<std::pair<value_t, value_t>>>;
@@ -1424,3 +1443,4 @@ Rcpp::List ripser_cpp_dist(const Rcpp::NumericVector &dataset, int dim, double t
 
   return output;
 }
+#endif

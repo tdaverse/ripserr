@@ -5,7 +5,11 @@ cubicalripser_cpp_compute <- function(data, dims, maxdim = 3L, top_dim = FALSE, 
     .Call(`_ripserr_cubicalripser_cpp_compute`, data, dims, maxdim, top_dim, tconstruction, embedded, threshold)
 }
 
-ripser_cpp_dist <- function(dataset, dim, thresh, ratio, p) {
-    .Call(`_ripserr_ripser_cpp_dist`, dataset, dim, thresh, ratio, p)
+ripser_cpp_dist_2_binding <- function(dataset, dim, thresh, ratio, p) {
+    .Call(`_ripserr_ripser_cpp_dist_2_binding`, dataset, dim, thresh, ratio, p)
+}
+
+ripser_cpp_dist_p_binding <- function(dataset, dim, thresh, ratio, p) {
+    .Call(`_ripserr_ripser_cpp_dist_p_binding`, dataset, dim, thresh, ratio, p)
 }
 

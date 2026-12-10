@@ -15,15 +15,13 @@ A 240x240 and 250x250 matrix containing cells evaluated between 0 and 1.
 
 \strong{Image Processing Details}
 
-For both images we used the same proccess as follows.
-First, we obtained our images from \href{https://commons.wikimedia.org/wiki/File:EHT_Saggitarius_A_black_hole.tif}{Wikimedia Commons: Sagittarius A*}
-\href{https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg}{Wikimedia Commons: Pōwehi}.
-We then utilize \pkg{magick} to
-convert the images from RGB to grayscale using the default
-"perceptually-weighted" conversion. Next we acquired the raw 3D arrays,
-converted the data type to numerical, and dropped the singleton channel
-dimension. We then transposed the matrices and vertically flipped it to align
-with how \pkg{graphics} reads matrices.
+For both images we used the same proccess as follows. First, we obtained our
+images from Wikimedia Commons. We then utilized \pkg{magick} to convert the
+images from RGB to grayscale using the default "perceptually-weighted"
+conversion. Next we acquired the raw 3D arrays, converted the data type to
+numerical, and dropped the singleton channel dimension. We then transposed
+the matrices and vertically flipped them to align with how \pkg{graphics}
+reads matrices.
 }
 \description{
 These data sets contain grayscale bitmaps of black holes

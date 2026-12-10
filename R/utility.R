@@ -46,6 +46,10 @@ validate_params_vr <- function(max_dim, threshold, p) {
   # stuff for p
   # primality is checked in C++
   error_integer(p, "p")
+  if (p < 2) {
+    stop(paste("`p` parameter must be a positive integer >= 2, passed value =",
+               p))
+  }
 }
 
 # make sure parameters for vietoris_rips time series make sense

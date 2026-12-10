@@ -54,8 +54,22 @@
 #'   xlim = c(0, 1600), ylim = c(0, 1600), asp = 1
 #' )
 #' abline(a = 0, b = 1)
+#'
+#' # coefficient field matters
+#' data(projective_plane)
+#' vietoris_rips(projective_plane, max_dim = 2L, threshold = 2.5, p = 2L)
+#' vietoris_rips(projective_plane, max_dim = 2L, threshold = 2.5, p = 3L)
 vietoris_rips <- function(dataset, ...) {
   UseMethod("vietoris_rips")
+}
+
+# dispatch to the appropriate C++ binding based on the coefficient modulus
+ripser_cpp_dist <- function(dataset, dim, thresh, ratio, p) {
+  if (p == 2L) {
+    ripser_cpp_dist_2_binding(dataset, dim, thresh, ratio, p)
+  } else {
+    ripser_cpp_dist_p_binding(dataset, dim, thresh, ratio, p)
+  }
 }
 
 #' @rdname vietoris_rips

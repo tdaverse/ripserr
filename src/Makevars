@@ -1,4 +1,30 @@
 CXX_STD = CXX17
 PKG_CPPFLAGS = -DCRIPSER_R_PACKAGE
 PKG_LIBS = $(SHLIB_PTHREAD_FLAGS)
-OBJECTS = RcppExports.o cubicalripser_bind.o compute_pairs.o coboundary_enumerator.o coboundary_enumerator_periodic.o joint_pairs.o persistence.o ph_2d.o dense_cubical_grids.o ripser.o
+
+# ripserr: Enable the `USE_COEFFICIENTS` C++ compile-time option in R by
+# compiling 'ripser.cpp' to produce a distinct binding for each setting.
+# 'ripser-dispatch.cpp' and 'RcppExports.cpp' are compiled once each, and the R
+# function `vietoris_rips()` dispatches the bindings at run time.
+
+# `R CMD INSTALL` runs make with no explicit goal;
+# default must build the library.
+all: $(SHLIB)
+
+# Override default objects so 'ripser.cpp' is compiled
+# only via the explicit rules below (once per option).
+# Rules replicate R's ordinary '.cpp.o' rule
+# (`$(CXX) $(ALL_CPPFLAGS) $(ALL_CXXFLAGS) -c $< -o $@`) and add `-D` flags.
+# `$(ALL_CPPFLAGS)` carries `LinkingTo` include dirs (Rcpp); do not override.
+SOURCES = RcppExports.cpp ripser-dispatch.cpp cubicalripser_bind.cpp \
+  compute_pairs.cpp coboundary_enumerator.cpp \
+  coboundary_enumerator_periodic.cpp joint_pairs.cpp persistence.cpp \
+  ph_2d.cpp dense_cubical_grids.cpp
+
+OBJECTS = $(SOURCES:.cpp=.o) ripser_2.o ripser_p.o
+
+ripser_2.o: ripser.cpp ripser-variants.h
+	$(CXX) $(ALL_CPPFLAGS) $(ALL_CXXFLAGS) -DMOD_SUM_2 -c ripser.cpp -o $@
+
+ripser_p.o: ripser.cpp ripser-variants.h
+	$(CXX) $(ALL_CPPFLAGS) $(ALL_CXXFLAGS) -DUSE_COEFFICIENTS -DMOD_SUM_P -c ripser.cpp -o $@

@@ -111,4 +111,9 @@ plot(
   xlim = c(0, 1600), ylim = c(0, 1600), asp = 1
 )
 abline(a = 0, b = 1)
+
+# coefficient field matters
+data(projective_plane)
+vietoris_rips(projective_plane, max_dim = 2L, threshold = 2.5, p = 2L)
+vietoris_rips(projective_plane, max_dim = 2L, threshold = 2.5, p = 3L)
 }
