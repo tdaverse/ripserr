@@ -5,6 +5,7 @@
 \alias{cubical.array}
 \alias{cubical.matrix}
 \alias{cubical.numeric}
+\alias{cubical.ts}
 \title{Cubical persistent homology via \code{CubicalRipser}}
 \usage{
 cubical(x, ..., dataset = NULL)
@@ -25,6 +26,8 @@ cubical(x, ..., dataset = NULL)
 \method{cubical}{matrix}(x, ..., dataset = NULL)
 
 \method{cubical}{numeric}(x, ..., dataset = NULL)
+
+\method{cubical}{ts}(x, ..., dataset = NULL)
 }
 \arguments{
 \item{x}{object on which to calculate persistent homology}
