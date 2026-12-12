@@ -1,0 +1,4 @@
+CXX_STD = CXX17
+PKG_CPPFLAGS = -DCRIPSER_R_PACKAGE
+PKG_LIBS = $(SHLIB_PTHREAD_FLAGS)
+OBJECTS = RcppExports.o cubicalripser_bind.o compute_pairs.o coboundary_enumerator.o coboundary_enumerator_periodic.o joint_pairs.o persistence.o ph_2d.o dense_cubical_grids.o ripser.o

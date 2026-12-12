@@ -22,4 +22,10 @@ aegypti %>%
   mutate(state_name = str_remove_all(state_name, "'|~|\\^")) ->
   aegypti
 
-usethis::use_data(aegypti)
+# combine with `case_predictors` and save
+load(file.path("data", "aegypti_prediction.rda"))
+save(
+  aegypti, case_predictors,
+  file = file.path("data", "aegypti_prediction.rda"),
+  compress = "bzip2"
+)

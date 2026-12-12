@@ -1,8 +1,8 @@
 Package: ripserr
 Title: Calculate Persistent Homology with Ripser-Based Engines
-Version: 0.3.0
+Version: 1.0.0.0300
 Authors@R:
-    c(person(given = "Raoul",
+    c(person(given = "Raoul R.",
              family = "Wadhwa",
              role = "aut",
              email = "raoulwadhwa@gmail.com",
@@ -11,37 +11,60 @@ Authors@R:
              family = "Piekenbrock",
              role = "aut",
              email = "matt.piekenbrock@gmail.com"),
-      person(given = "Jacob",
-             family = "Scott",
-             role = "aut",
-             comment = c(ORCID = "0000-0003-2971-7673")),
       person(given = "Jason Cory",
              family = "Brunson",
              role = c("aut", "cre"),
              email = "cornelioid@gmail.com",
              comment = c(ORCID = "0000-0003-3126-9494")),
-      person(given = "Emily",
-             family = "Noble",
-             role = "ctb"),
-      person(given = "Takeki", family = "Sudo",
-             role = c("cph", "ctb"),
-             comment = paste("Takeki Sudo is a copyright holder for Cubical",
-                             "Ripser (GPL-3 license), which was refactored",
-                             "prior to inclusion in ripserr.")),
-      person(given = "Kazushi", family = "Ahara",
-             role = c("cph", "ctb"),
-             comment = paste("Kazushi Ahara is a copyright holder for Cubical",
-                             "Ripser (GPL-3 license), which was refactored",
-                             "prior to inclusion in ripserr.")),
-      person(given = "Ulrich", family = "Bauer",
-             role = c("cph", "ctb"),
-             comment = paste("Ulrich Bauer holds the copyright to Ripser",
-                             "(MIT license), which was refactored prior",
-                             "to inclusion in ripserr.")),
       person(given = "Xinyi", 
              family = "Zhang",
              role = "aut",
-             email = "ezhang0927@gmail.com"))
+             email = "ezhang0927@gmail.com"),
+      person(given = "Alice",
+             family = "Zhang",
+             role = "aut",
+             email = "aliscezhang@gmail.com",
+             comment = c(ORCID = "0009-0001-3584-5869")),
+      person(given = "Kent",
+             family = "Phipps",
+             role = "aut"),
+      person(given = "Sean",
+             family = "Hershkowitz",
+             role = "aut",
+             email = "Sea7777.hers@gmail.com"),
+      person(given = "Veronica",
+             family = "Igwe",
+             role = "aut"),
+      person(given = "Emily",
+             family = "Noble",
+             role = "ctb"),
+      person(given = "Aymeric",
+             family = "Stamm",
+             role = "ctb",
+             email = "aymeric.stamm@cnrs.fr",
+             comment = c(ORCID = "0000-0002-8725-3654")),
+      person(given = "Aidan", 
+             family = "Bryant",
+             role = "ctb",
+             email = "bryant.aidan15@gmail.com"),
+      person(given = "James", 
+             family = "Golabek",
+             role = "ctb",
+             email = "jamesgolabek@gmail.com"),
+      person(given = "Jacob G.",
+             family = "Scott",
+             role = "ldr",
+             comment = c(ORCID = "0000-0003-2971-7673")),
+      person(given = "Ulrich", family = "Bauer",
+             role = c("cph", "ctb"),
+             comment = "Ripser; MIT license"),
+      person(given = "Takeki", family = "Sudo",
+             role = c("cph", "ctb"),
+             comment = "Cubical Ripser; GPL-3 license"),
+      person(given = "Kazushi", family = "Ahara",
+             role = c("cph", "ctb"),
+             comment = "Cubical Ripser; GPL-3 license")
+                            )
 Description: Ports the Ripser <doi:10.48550/arXiv.1908.02518>
     and Cubical Ripser <doi:10.48550/arXiv.2005.12692>
     persistent homology calculation engines from C++.
@@ -49,9 +72,10 @@ Description: Ports the Ripser <doi:10.48550/arXiv.1908.02518>
     pipelines.
 License: GPL-3
 Encoding: UTF-8
+NeedsCompilation: yes
+SystemRequirements: C++17
 LazyData: true
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
 URL: https://github.com/tdaverse/ripserr/
 BugReports: https://github.com/tdaverse/ripserr/issues
 LinkingTo: Rcpp
@@ -59,7 +83,8 @@ Depends: R (>= 3.5.0)
 Imports: 
     Rcpp (>= 1.0),
     stats (>= 3.0),
-    utils (>= 3.0)
+    utils (>= 3.0),
+    lattice
 Suggests: 
     covr (>= 3.5),
     knitr (>= 1.29),
@@ -67,3 +92,4 @@ Suggests:
     testthat (>= 2.3),
     lmtest
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.0

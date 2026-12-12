@@ -1,25 +1,56 @@
-#' This function is an R wrapper for the CubicalRipser C++ library to calculate
-#' persistent homology. For more information on the C++ library, see
-#' <https://github.com/CubicalRipser>. For more information on how objects of
-#' different classes are evaluated by `cubical`, read the Details section
-#' below.
+#' @title Cubical persistent homology via `CubicalRipser`
 #' 
-#' `cubical.array` assumes `dataset` is a lattice, with each element containing
-#' the value of the lattice at the point represented by the indices of the
-#' element in the `array`.
+#' @description Compute the persistent homology of a cubical filtration
+#'   constructed from a numeric array. `cubical()` wraps bindings to the C++
+#'   library [`CubicalRipser`](https://github.com/shizuo-kaji/CubicalRipser)
+#'   with pre- and post-processing conveniences.
 #' 
-#' `cubical.matrix` is redundant for versions of `R` at or after 4.0. For
-#' previous versions of `R`, in which objects with class `matrix` do not
-#' necessarily also have class `array`, `dataset` is converted to an `array`
-#' and persistent homology is then calculated using `cubical.array`.
-#'
-#' @title Calculating Persistent Homology via a Cubical Complex
-#' @param dataset object on which to calculate persistent homology
+#' @param x object on which to calculate persistent homology
+#' @param max_dim Integer; the maximum homology dimension to compute. Values
+#'   greater than the dimension of the complex minus one are ignored (no error);
+#'   a negative value is an error.
+#' @param threshold Numeric; value at which to censor the filtration.
+#' @param construction Character, case-insensitive; whether to use the `"V"`
+#'   (vertex; default) or `"T"` (top-dimensional) construction.
+#' @param top_dim Logical; whether to compute only the top homology dimension
+#'   using Alexander duality; incompatible with `max_dim`.
+#' @param embedded Logical; whether to use the embedded construction for
+#'   Alexander duality.
+#' @param sublevel Logical; whether to take the sublevel set filtration or else
+#'   the superlevel set filtration.
 #' @param ... other relevant parameters
-#' @rdname cubical
-#' @export cubical
+#' @param dataset Deprecated; use `x` instead.
+#' @param method Deprecated and ignored; the upgraded C++ backend uses Link Join
+#'   only.
+#'
+#' @details A _cubical filtration_ is constructed from values on a cubical
+#'   lattice by either assigning the values to vertices and inferring values at
+#'   higher-dimensional cubes (the _\eqn{V}-constructon_) or assigning the
+#'   values to top-dimensional cubes and inferring values at lower-dimensional
+#'   cubes (the _\eqn{T}-constructon_). The filtration determines a nested
+#'   sequence of _cubical complexes_.
+#'
+#'   `cubical()` has one primary method: [`array`][base::array], to which
+#'   [matrices][base::matrix] (in R version `<4.0.0`) and [numeric
+#'   vectors][base::numeric] are transformed during dispatch.
+#'
+#'   Note that the superlevel set filtration (`sublevel = FALSE`) will yield
+#'   persistent pairs with `death` preceding `birth`.
+#'
+#' @section Limits:
+#'   The planar fast path is used for 1-D and 2-D arrays unless Alexander
+#'   duality (`top_dim = TRUE`) is applied to an array with at least two
+#'   dimensions greater than 1. Otherwise, the 15-bit C++ coordinate encoding
+#'   bounds each dimension to 32760.
+#'
 #' @return `PHom` object
+#'
 #' @examples 
+#'
+#' # 1-dim example
+#' dataset <- rnorm(1500)
+#' dim(dataset) <- 1500
+#' cubical_hom1 <- cubical(dataset)
 #' 
 #' # 2-dim example
 #' dataset <- rnorm(10 ^ 2)
@@ -34,73 +65,108 @@
 #' # 4-dim example
 #' dataset <- rnorm(5 ^ 4)
 #' dim(dataset) <- rep(5, 4)
-# Notes:
-# - figure out format from `dataset`
-# - return_format will be "df" (opinionated) w/ additional "PHom" S3 class
-# - standardize will be a different method (can be connected w/ magrittr pipe)
-# - apart from dataset, only `threshold = 9999, method = "lj"` are needed
-cubical <- function(dataset, ...) {
-  UseMethod("cubical")
+#' cubical_hom4 <- cubical(dataset)
+#' 
+#' # sublevel versus superlevel
+#' cubical(volcano)
+#' cubical(volcano, sublevel = FALSE)
+#'
+#' @rdname cubical
+#' @export
+cubical <- function(x, ..., dataset = NULL) {
+  if (missing(x)) {
+    if (missing(dataset)) stop("argument `x` is missing", call. = FALSE)
+    x <- dataset
+  }
+  UseMethod("cubical", x)
 }
 
 #' @rdname cubical
-#' @param threshold maximum simplicial complex diameter to explore
-#' @param method either `"lj"` (for Link Join) or `"cp"` (for Compute Pairs);
-#'   see Kaji et al. (2020) <https://arxiv.org/abs/2005.12692> for details
-#' @export cubical.array
 #' @export
-cubical.array <- function(dataset, threshold = 9999, method = "lj", ...) {
+cubical.array <- function(
+    x,
+    max_dim = 3L,
+    threshold = NULL,
+    construction = "V",
+    top_dim = FALSE,
+    embedded = FALSE,
+    sublevel = TRUE,
+    ...,
+    dataset = NULL,
+    method = NULL
+) {
+  
+  # handle deprecated `dataset` argument
+  if (!missing(dataset)) {
+    warning("`dataset` has been deprecated; use `x` instead.",
+            call. = FALSE)
+    if (missing(x)) x <- dataset
+  }
+  
+  # do this before checks since it modifies `x`
+  if (! is.logical(sublevel) || is.na(sublevel))
+    stop("`sublevel` must be `TRUE` or `FALSE`.")
+  if (! sublevel) {
+    x <- -x
+    if (! is.null(threshold)) threshold <- -threshold
+  }
+  # +Inf for operation; binding reports essentials as `Inf` & censored as `NA`
+  if (is.null(threshold)) threshold <- .Machine$double.xmax
+  
+  # handle deprecated `method` argument
+  if (! missing(method)) {
+    warning("`method` parameter has been deprecated; ",
+            "ignoring `method`; the C++ backend uses Link Join only.",
+            immediate. = TRUE, call. = TRUE)
+  }
+  
+  # warn if both max_dim and top_dim are supplied (max_dim is ignored then)
+  call <- match.call()
+  max_dim_passed <- "max_dim" %in% names(call)
+  top_dim_passed <- "top_dim" %in% names(call)
+  if (max_dim_passed && top_dim_passed) {
+    warning(
+      "both `max_dim` and `top_dim` supplied; ",
+      "`top_dim = TRUE` forces `max_dim` to the complex dimension minus one.",
+      immediate. = TRUE, call. = TRUE
+    )
+  }
+  
+  # validate and normalize `construction` (mirrors cubicalripserq's API)
+  construction <- match.arg(toupper(construction), c("V", "T"))
+  tconstruction <- identical(construction, "T")
+  
   # ensure valid arguments passed
-  validate_params_cub(threshold = threshold,
-                      method = method)
-  validate_arr_cub(dataset)
+  validate_params_cub(threshold = threshold)
+  validate_arr_cub(x, top_dim = top_dim)
   
-  # transform method parameter for C++ function
-  method_int <- switch(method,
-                       lj = 0,
-                       cp = 1)
+  # surly checks for max_dim
+  error_integer(max_dim, "max_dim")
+  if (max_dim < 0)
+    stop("`max_dim` must be nonnegative, passed value =", max_dim)
   
-  # calculate persistent homology based on dimension of dataset
-  ans <- switch(length(dim(dataset)) - 1, # goes from {2,3,4} to {1,2,3} for switch
-                # 2-dimensional array
-                {
-                  cubical_2dim(dataset, threshold, method_int)
-                },
-                # 3-dimensional array
-                {
-                  temp_mat <- dataset
-                  dim(temp_mat) <- prod(dim(dataset))
-                  
-                  cubical_3dim(temp_mat, threshold, method_int,
-                               dim(dataset)[1],
-                               dim(dataset)[2],
-                               dim(dataset)[3])
-                },
-                # 4-dimensional array
-                {
-                  temp_mat <- dataset
-                  dim(temp_mat) <- prod(dim(dataset))
-                  
-                  cubical_4dim(temp_mat, threshold, method_int,
-                               dim(dataset)[1],
-                               dim(dataset)[2],
-                               dim(dataset)[3],
-                               dim(dataset)[4])
-                })
+  stopifnot(is.logical(top_dim) && !is.na(top_dim))
+  stopifnot(is.logical(embedded) && !is.na(embedded))
   
-  # properly format persistent homology output
-  ans <- as.data.frame(ans)
+  # calculate persistent homology using the updated CubicalRipser binding
+  ans <- cubicalripser_cpp_compute(as.vector(x), dim(x),
+                                   maxdim = max_dim,
+                                   top_dim = top_dim,
+                                   tconstruction = tconstruction,
+                                   embedded = embedded,
+                                   threshold = threshold)
+  
+  if (! sublevel) {
+    birth_avail <- !is.na(ans[, 2L])
+    death_avail <- !is.na(ans[, 3L])
+    ans[birth_avail, 2L] <- -ans[birth_avail, 2L]
+    ans[death_avail, 3L] <- -ans[death_avail, 3L]
+  }
+  
+  # keep only dimension, birth, death columns (drop coordinates)
+  ans <- as.data.frame(ans[, c(1L, 2L, 3L), drop = FALSE])
   colnames(ans) <- c("dimension", "birth", "death")
   ans$dimension <- as.integer(ans$dimension)
-  
-  # INEFFICIENT COPYING STEP, TRY TO FIND A WAY AROUND THIS, IF POSSIBLE
-  # remove unnecessary feature (dim = -1, birth = min value, death = threshold)
-  remove_row <- which(ans$dimension == -1 &
-                      close_numeric(ans$birth, min(dataset)) &
-                      close_numeric(ans$death, threshold))
-  if (is.integer(remove_row) & length(remove_row) == 1) {
-    ans <- ans[-remove_row, ]
-  }
   
   # convert data frame to a PHom object
   ans <- new_PHom(ans)
@@ -110,19 +176,69 @@ cubical.array <- function(dataset, threshold = 9999, method = "lj", ...) {
 }
 
 #' @rdname cubical
-#' @export cubical.matrix
 #' @export
-cubical.matrix <- function(dataset, ...) {
+cubical.matrix <- function(x, ..., dataset = NULL) {
+  
+  # handle deprecated `dataset` argument
+  if (!missing(dataset)) {
+    warning("`dataset` has been deprecated; use `x` instead.",
+            call. = FALSE)
+    if (missing(x)) x <- dataset
+  }
+  
   # older R versions (R < 4), where matrix should be converted to array
   #   don't have to do anything for R >= 4
-  if (!("array" %in% class(dataset))) {
-    dataset <- as.array(dataset,
-                        dim = dim(dataset))
+  if (!("array" %in% class(x))) {
+    x <- as.array(x, dim = dim(x))
   }
   
   # calculate persistent homology using cubical.array
-  ans <- cubical.array(dataset, ...)
+  ans <- cubical.array(x, ...)
   
   # return
+  return(ans)
+}
+
+#' @rdname cubical
+#' @export
+cubical.numeric <- function(x, ..., dataset = NULL) {
+  
+  # handle deprecated `dataset` argument
+  if (!missing(dataset)) {
+    warning("`dataset` has been deprecated; use `x` instead.",
+            call. = FALSE)
+    if (missing(x)) x <- dataset
+  }
+  
+  # convert the numeric vector to a 1-dimensional array
+  x <- as.array(x, dim = 1L)
+  
+  # calculate persistent homology using cubical.array
+  ans <- cubical.array(x, ...)
+  
+  return(ans)
+}
+
+#' @rdname cubical
+#' @export
+cubical.ts <- function(x, ..., dataset = NULL) {
+  
+  # handle deprecated `dataset` argument
+  if (!missing(dataset)) {
+    warning("`dataset` has been deprecated; use `x` instead.", call. = FALSE)
+    if (missing(x)) x <- dataset
+  }
+  
+  # check if multivariate time series and warn + stop
+  if (inherits(x, "mts") || (is.matrix(x) && ncol(x) > 1)) {
+    stop("Multivariate time series are not supported.", call. = FALSE)
+  }
+  
+  # convert to numeric vector (removes tsp attributes)
+  x <- as.numeric(x)
+  
+  # calculate persistent homology using cubical.numeric
+  ans <- cubical.numeric(x, ...)
+  
   return(ans)
 }
