@@ -66,15 +66,21 @@ test_that("consistency across generic methods for tidy data", {
   expect_equal(mat_phom, dist_phom)
 })
 
-test_that("`dim` deprecation warns and replaces", {
-  # use data above, print warnings
-  expect_warning(vietoris_rips(circle_mat, dim = 1L), "max_dim")
-  expect_warning(vietoris_rips(circle_dist, dim = 1L), "max_dim")
-  # use data above, prefer `max_dim`
-  expect_warning(
-    circle_vr <- vietoris_rips(circle_dist, dim = 1L, max_dim = 0L)
-  )
-  expect_lt(max(circle_vr$dimension), 1L)
+test_that("`dataset` is deprecated (but still works)", {
+  mat_warned <- NULL
+  dist_warned <- NULL
+  expect_warning(mat_warned <- vietoris_rips(dataset = circle_mat), "dataset")
+  expect_warning(dist_warned <- vietoris_rips(dataset = circle_dist), "dataset")
+  expect_equal(mat_warned, vietoris_rips(circle_mat))
+  expect_equal(dist_warned, vietoris_rips(circle_dist))
+})
+
+# BRACE: Merge note for `coefficients`: update its new test-vr-modulus.R from `p
+# =` to `modulus =`; replace its `p` validation tests with the new "p now
+# errors" test.
+test_that("`p` errors and `modulus` replaces it", {
+  expect_error(vietoris_rips(circle_mat, p = 5L), "modulus")
+  expect_silent(vietoris_rips(circle_mat, modulus = 5L))
 })
 
 test_that("consistency across generic methods for time series", {

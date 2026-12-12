@@ -102,14 +102,14 @@ all.equal(circ_phom, dist_phom)
 ## Coefficients in various prime fields
 
 Ripser can calculate persistent homology with coefficients in various prime fields ($\mathbb{Z}/p\mathbb{Z}$).
-ripserr implements this functionality via the `p` parameter in `vietoris_rips`.
+ripserr implements this functionality via the `modulus` parameter in `vietoris_rips`.
 
 ```{r prime-fields}
 # prime field Z/2Z (default)
 circ_phom2 <- vietoris_rips(circle_df)
 
 # prime field Z/5Z
-circ_phom5 <- vietoris_rips(circle_df, p = 5L)
+circ_phom5 <- vietoris_rips(circle_df, modulus = 5L)
 
 # confirm equal outputs
 all.equal(circ_phom2, circ_phom5)

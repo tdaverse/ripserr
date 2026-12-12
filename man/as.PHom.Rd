@@ -22,7 +22,7 @@ death data or \code{character} representing column name}
 \code{PHom} instance
 }
 \description{
-Converts valid objects to \code{PHom} instances.
+Convert valid objects to \code{PHom} instances.
 }
 \examples{
 # construct data frame with valid persistence data

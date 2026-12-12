@@ -107,3 +107,13 @@ test_that("`CUBE_MAX_AXIS` limit tracks the planar fast path", {
   data_1d <- rnorm(40000)
   expect_silent(cubical(data_1d, top_dim = TRUE))
 })
+
+test_that("`dataset` is deprecated (but still works)", {
+  set.seed(42)
+  test_data <- rnorm(10 ^ 2)
+  dim(test_data) <- rep(10, 2)
+  
+  warned <- NULL
+  expect_warning(warned <- cubical(dataset = test_data), "dataset")
+  expect_equal(warned, cubical(test_data))
+})

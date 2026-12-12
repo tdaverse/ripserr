@@ -13,7 +13,7 @@ is.PHom(x)
 \code{TRUE} if \code{x} is a valid \code{PHom} object; \code{FALSE} otherwise
 }
 \description{
-Tests if objects are valid \code{PHom} instances.
+Test if objects are valid \code{PHom} instances.
 }
 \examples{
 # create sample persistence data

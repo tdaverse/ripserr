@@ -7,40 +7,40 @@
 \alias{cubical.numeric}
 \title{Cubical persistent homology via \code{CubicalRipser}}
 \usage{
-cubical(dataset, ...)
+cubical(x, ..., dataset = NULL)
 
 \method{cubical}{array}(
-  dataset,
-  threshold = NULL,
-  method = "lj",
-  filtration = "V",
+  x,
   max_dim = 3L,
+  threshold = NULL,
+  filtration = "V",
   top_dim = FALSE,
   embedded = FALSE,
   sublevel = TRUE,
-  ...
+  ...,
+  dataset = NULL,
+  method = NULL
 )
 
-\method{cubical}{matrix}(dataset, ...)
+\method{cubical}{matrix}(x, ..., dataset = NULL)
 
-\method{cubical}{numeric}(dataset, ...)
+\method{cubical}{numeric}(x, ..., dataset = NULL)
 }
 \arguments{
-\item{dataset}{object on which to calculate persistent homology}
+\item{x}{object on which to calculate persistent homology}
 
 \item{...}{other relevant parameters}
 
-\item{threshold}{Numeric; value at which to censor the filtration.}
-
-\item{method}{Deprecated and ignored; the upgraded C++ backend uses Link Join
-only.}
-
-\item{filtration}{Character, case-insensitive; whether to use the \code{"V"}
-(vertex; default) or \code{"T"} (top-dimensional) construction.}
+\item{dataset}{Deprecated; use \code{x} instead.}
 
 \item{max_dim}{Integer; the maximum homology dimension to compute. Values
 greater than the dimension of the complex minus one are ignored (no error);
 a negative value is an error.}
+
+\item{threshold}{Numeric; value at which to censor the filtration.}
+
+\item{filtration}{Character, case-insensitive; whether to use the \code{"V"}
+(vertex; default) or \code{"T"} (top-dimensional) construction.}
 
 \item{top_dim}{Logical; whether to compute only the top homology dimension
 using Alexander duality; incompatible with \code{max_dim}.}
@@ -50,6 +50,9 @@ Alexander duality.}
 
 \item{sublevel}{Logical; whether to take the sublevel set filtration or else
 the superlevel set filtration.}
+
+\item{method}{Deprecated and ignored; the upgraded C++ backend uses Link Join
+only.}
 }
 \value{
 \code{PHom} object
@@ -107,4 +110,5 @@ cubical_hom4 <- cubical(dataset)
 # sublevel versus superlevel
 cubical(volcano)
 cubical(volcano, sublevel = FALSE)
+
 }

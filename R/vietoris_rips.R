@@ -1,10 +1,29 @@
+# BRACE: Merge note for `coefficients`: it appends projective_plane examples
+# using `p =` to this roxygen block and inserts a ripser_cpp_dist() dispatch
+# wrapper after the generic. Keep both; convert example `p =` to `modulus =`,
+# and leave the wrapper's internal `p` plumbing intact.
+
+#' @aliases vietoris_rips.numeric vietoris_rips.ts
+#'
 #' @title Vietoris-Rips persistent homology via `Ripser`
 #' 
 #' @description Compute the persistent homology of a Vietoris-Rips filtration
 #'   constructed from a distance matrix. `vietoris_rips()` wraps bindings to the
 #'   C++ library [`Ripser`](https://github.com/Ripser/ripser) with pre- and
 #'   post-processing conveniences.
-#'   
+#' 
+#' @param x Object (data set) for which to compute persistent homology.
+#' @param ... Arguments passed to methods.
+#' @param max_dim Integer; maximum dimension of persistent pairs to compute.
+#' @param threshold Numeric; diameter at which to censor the filtration.
+#' @param modulus Integer; modulus of coefficient field (must be prime).
+#' @param dataset Deprecated; use `x` instead.
+#' @param data_dim desired end data dimension (for `"ts"`, defaults to obs/time
+#'   if > 1)
+#' @param dim_lag time series lag factor between dimensions
+#' @param sample_lag time series lag factor between samples (rows)
+#' @param method currently only allows `"qa"` (quasi-attractor method)
+#'
 #' @details A _Vietoris-Rips complex_ \eqn{R_d(X)} is constructed on a point
 #'   cloud (a finite metric space) \eqn{X} for a diameter \eqn{d} as a simplex
 #'   for every vertex set of diameter at most \eqn{d}. The _Vietoris-Rips
@@ -21,12 +40,9 @@
 #'   quasi-attractors in Umeda (2017) <doi:10.1527/tjsai.D-G72>. (NB: If a
 #'   multi-time series is unclassed, then method dispatch will pass it to
 #'   `vietoris_rips.matrix`).
-#' 
-#' @param dataset Object (data set) for which to compute persistent homology.
-#' @param ... Arguments passed to methods.
-#' @rdname vietoris_rips
-#' @export vietoris_rips
+#'
 #' @return `PHom` object
+#'
 #' @examples
 #'
 #' # create a 2-d point cloud of a circle (100 points)
@@ -54,51 +70,63 @@
 #'   xlim = c(0, 1600), ylim = c(0, 1600), asp = 1
 #' )
 #' abline(a = 0, b = 1)
-vietoris_rips <- function(dataset, ...) {
-  UseMethod("vietoris_rips")
+#'
+#' @importFrom stats tsp
+#' @rdname vietoris_rips
+#' @export
+vietoris_rips <- function(x, ..., dataset = NULL) {
+  if (missing(x)) {
+    if (missing(dataset)) stop("argument `x` is missing", call. = FALSE)
+    x <- dataset
+  }
+  UseMethod("vietoris_rips", x)
 }
 
 #' @rdname vietoris_rips
-#' @export vietoris_rips.data.frame
 #' @export
-vietoris_rips.data.frame <- function(dataset, ...) {
+vietoris_rips.data.frame <- function(x, ..., dataset = NULL) {
+  
+  # handle deprecated `dataset` argument
+  if (!missing(dataset)) {
+    warning("`dataset` has been deprecated; use `x` instead.",
+            call. = FALSE)
+    if (missing(x)) x <- dataset
+  }
   
   # convert to matrix and pass to vietoris_rips.matrix
-  ans <- vietoris_rips.matrix(as.matrix(dataset), ...)
+  ans <- vietoris_rips.matrix(as.matrix(x), ...)
   
   # return
   return(ans)
 }
 
-#' @param max_dim Integer; maximum dimension of persistent pairs to compute.
-#' @param dim Deprecated; passed to `max_dim` (or ignored if `max_dim` is
-#'   specified) with a warning.
-#' @param threshold Numeric; diameter at which to censor the filtration.
-#' @param p Integer; modulus of coefficient field (must be prime).
 #' @rdname vietoris_rips
-#' @export vietoris_rips.matrix
 #' @export
 vietoris_rips.matrix <- function(
-    dataset,
+    x,
     max_dim = 1L,
     threshold = NULL,
-    p = 2L,
-    dim = NULL,
-    ...
+    modulus = 2L,
+    ...,
+    dataset = NULL
 ) {
+  
+  # handle deprecated `dataset` argument
+  if (!missing(dataset)) {
+    warning("`dataset` has been deprecated; use `x` instead.",
+            call. = FALSE)
+    if (missing(x)) x <- dataset
+  }
+  
+  # handle retired `p` argument
+  if ("p" %in% names(list(...))) {
+    stop("The coefficient field order should be specified using `modulus`; ",
+         "the `p` argument was previously non-functional should not be used.",
+         call. = FALSE)
+  }
   
   # shortcut for special case (only 1 row should return empty PHom)
-  if (nrow(dataset) == 1L) return(new_PHom())
-  
-  # handle `dim` if passed
-  if (! is.null(dim)) {
-    max_dim_use <- "max_dim" %in% names(match.call())
-    warning("`dim` parameter has been deprecated; ",
-            if (max_dim_use) "using" else "use",
-            " `max_dim` instead.",
-            immediate. = TRUE, call. = TRUE)
-    if (! max_dim_use) max_dim <- dim
-  }
+  if (nrow(x) == 1L) return(new_PHom())
   
   # convert no-threshold value
   if (is.null(threshold)) threshold <- Inf
@@ -112,15 +140,15 @@ vietoris_rips.matrix <- function(
   validate_params_vr(
     max_dim = max_dim,
     threshold = threshold,
-    p = p
+    modulus = modulus
   )
-  validate_mat_vr(dataset = dataset)
+  validate_mat_vr(x = x)
 
   # convert distance matrix
-  dataset <- stats::dist(dataset)
+  x <- stats::dist(x)
   
   # calculate persistent homology
-  ans <- ripser_cpp_dist(dataset, max_dim, threshold, 1., p)
+  ans <- ripser_cpp_dist(x, max_dim, threshold, 1., modulus)
   
   # coerce to 'PHom' class
   ans <- new_PHom(ripser_ans_to_df(ans))
@@ -130,25 +158,28 @@ vietoris_rips.matrix <- function(
 }
 
 #' @rdname vietoris_rips
-#' @export vietoris_rips.dist
 #' @export
 vietoris_rips.dist <- function(
-    dataset,
+    x,
     max_dim = 1L,
     threshold = NULL,
-    p = 2L,
-    dim = NULL,
-    ...
+    modulus = 2L,
+    ...,
+    dataset = NULL
 ) {
   
-  # handle `dim` if passed
-  if (! is.null(dim)) {
-    max_dim_use <- "max_dim" %in% names(match.call())
-    warning("`dim` parameter has been deprecated; ",
-            if (max_dim_use) "using" else "use",
-            " `max_dim` instead.",
-            immediate. = TRUE, call. = TRUE)
-    if (! max_dim_use) max_dim <- dim
+  # handle deprecated `dataset` argument
+  if (!missing(dataset)) {
+    warning("`dataset` has been deprecated; use `x` instead.",
+            call. = FALSE)
+    if (missing(x)) x <- dataset
+  }
+  
+  # handle retired `p` argument
+  if ("p" %in% names(list(...))) {
+    stop("The coefficient field order should be specified using `modulus`; ",
+         "the `p` argument was previously non-functional should not be used.",
+         call. = FALSE)
   }
   
   # convert no-threshold value
@@ -163,12 +194,12 @@ vietoris_rips.dist <- function(
   validate_params_vr(
     max_dim = max_dim,
     threshold = threshold,
-    p = p
+    modulus = modulus
   )
-  validate_dist_vr(dataset = dataset)
+  validate_dist_vr(x = x)
   
   # calculate persistent homology
-  ans <- ripser_cpp_dist(dataset, max_dim, threshold, 1., p)
+  ans <- ripser_cpp_dist(x, max_dim, threshold, 1., modulus)
   
   # coerce to 'PHom' class
   ans <- new_PHom(ripser_ans_to_df(ans))
@@ -177,27 +208,27 @@ vietoris_rips.dist <- function(
   return(ans)
 }
 
-#' @aliases vietoris_rips.numeric vietoris_rips.ts
-#' @importFrom stats tsp
-#' @param data_dim desired end data dimension (for `"ts"`, defaults to obs/time
-#'   if > 1)
-#' @param dim_lag time series lag factor between dimensions
-#' @param sample_lag time series lag factor between samples (rows)
-#' @param method currently only allows `"qa"` (quasi-attractor method)
 #' @rdname vietoris_rips
-#' @export vietoris_rips.numeric
 #' @export
 vietoris_rips.numeric <- function(
-    dataset,
+    x,
     data_dim = 2L,
     dim_lag = 1L, sample_lag = 1L,
     method = "qa",
-    ...
+    ...,
+    dataset = NULL
 ) {
+  
+  # handle deprecated `dataset` argument
+  if (!missing(dataset)) {
+    warning("`dataset` has been deprecated; use `x` instead.",
+            call. = FALSE)
+    if (missing(x)) x <- dataset
+  }
   
   # ensure valid arguments passed
   validate_params_ts_vr(
-    vec_len = if (is.matrix(dataset)) nrow(dataset) else length(dataset),
+    vec_len = if (is.matrix(x)) nrow(x) else length(x),
     data_dim = data_dim,
     dim_lag = dim_lag,
     sample_lag = sample_lag,
@@ -207,14 +238,14 @@ vietoris_rips.numeric <- function(
   # convert numeric vector (as time series) to appropriate matrix
   converted <- switch(
     method,
-    qa = if (is.matrix(dataset)) {
+    qa = if (is.matrix(x)) {
       numeric_matrix_to_quasi_attractor(
-        dataset, data_dim,
+        x, data_dim,
         dim_lag, sample_lag
       )
     } else {
       numeric_vector_to_quasi_attractor(
-        dataset, data_dim,
+        x, data_dim,
         dim_lag, sample_lag
       )
     },
@@ -229,41 +260,62 @@ vietoris_rips.numeric <- function(
 }
 
 #' @rdname vietoris_rips
-#' @export vietoris_rips.ts
 #' @export
 vietoris_rips.ts <- function(
-    dataset,
-    data_dim = max(tsp(dataset)[3], 2),
-    ...
+    x,
+    data_dim = max(tsp(x)[3], 2),
+    ...,
+    dataset = NULL
 ) {
+  
+  # handle deprecated `dataset` argument
+  if (!missing(dataset)) {
+    warning("`dataset` has been deprecated; use `x` instead.",
+            call. = FALSE)
+    if (missing(x)) x <- dataset
+  }
   
   # convert to numeric vector and pass to vietoris_rips.numeric
-  ans <- vietoris_rips.numeric(as.numeric(dataset), data_dim = data_dim, ...)
+  ans <- vietoris_rips.numeric(as.numeric(x), data_dim = data_dim, ...)
   
   # return
   return(ans)
 }
 
 #' @rdname vietoris_rips
-#' @export vietoris_rips.mts
 #' @export
 vietoris_rips.mts <- function(
-    dataset,
-    data_dim = max(tsp(dataset)[3], 2),
-    ...
+    x,
+    data_dim = max(tsp(x)[3], 2),
+    ...,
+    dataset = NULL
 ) {
   
+  # handle deprecated `dataset` argument
+  if (!missing(dataset)) {
+    warning("`dataset` has been deprecated; use `x` instead.",
+            call. = FALSE)
+    if (missing(x)) x <- dataset
+  }
+  
   # convert to numeric matrix and pass to vietoris_rips.numeric
-  ans <- vietoris_rips.numeric(as.matrix(dataset), data_dim = data_dim, ...)
+  ans <- vietoris_rips.numeric(as.matrix(x), data_dim = data_dim, ...)
   
   # return
   return(ans)
 }
 
 #' @rdname vietoris_rips
-#' @export vietoris_rips.default
 #' @export
-vietoris_rips.default <- function(dataset, ...) {
+vietoris_rips.default <- function(x, ..., dataset = NULL) {
+  
+  # handle deprecated `dataset` argument
+  if (!missing(dataset)) {
+    warning("`dataset` has been deprecated; use `x` instead.",
+            call. = FALSE)
+    if (missing(x)) x <- dataset
+  }
+  
   stop(paste("no method for the generic vietoris_rips function exists for",
-             "objects with class:", class(dataset)))
+             "objects with class:", class(x)))
 }
