@@ -75,9 +75,6 @@ test_that("`dataset` is deprecated (but still works)", {
   expect_equal(dist_warned, vietoris_rips(circle_dist))
 })
 
-# BRACE: Merge note for `coefficients`: update its new test-vr-modulus.R from `p
-# =` to `modulus =`; replace its `p` validation tests with the new "p now
-# errors" test.
 test_that("`p` errors and `modulus` replaces it", {
   expect_error(vietoris_rips(circle_mat, p = 5L), "modulus")
   expect_silent(vietoris_rips(circle_mat, modulus = 5L))
