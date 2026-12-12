@@ -47,10 +47,12 @@ The new `cubical(top_dim)` and `cubical(embedded)` parameters control
 Alexander-duality top-dimension computation and the embedded construction,
 respectively.
 
-### functionality for 1-dimensional arrays
+### functionality for time series and 1-dimensional arrays
 
 `cubical()` can now handle 1-dimensional arrays (for which no dedicated source code previously existed) by treating them as 2-dimensional (with an expanse of 1 in the second dimension).
 This enables the new method `cubical.numeric()` to accept vectors.
+
+The new `cubical.ts()` method checks that the input is not multivariate (erring if it is) and passes the un-classed object to `cubical.numeric()`.
 
 ### array size limits
 
