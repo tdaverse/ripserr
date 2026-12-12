@@ -41,17 +41,16 @@ We are also curious about whether the median of H1 lifetime can improve upon the
 
 ### Datasets
 
-First, we load the `aegypti` dataset containing geographic locations of _A. aegypti_ mosquitoes.
-Also, we load the `case_predictors` dataset to obtain human population density, average temperature, precipitation level, and the number of cases in each state.
+We load the `aegypti_prediction` data set, comprising the data frames `aegypti` and `case_predictors`.
+The former contains the geographic locations of _A. aegypti_ mosquitoes; the latter includes human population density, average temperature, precipitation level, and the number of cases in each state.
 
-We will use state abbreviations to join elements from these two data sets and from the PH calculations.
+We will use state abbreviations to join elements from these two data frames and from the PH calculations.
 The vector `stateAbbSort`, de-duplicated from the _A. aegypti_ dataset, provides a convenient tool for these tasks.
 
 ```{r}
-data(aegypti)
-data(case_predictors)
+data(aegypti_prediction)
 
-stateAbbSort <- sort(aegypti$state_code[!duplicated(aegypti$state_code)]) 
+stateAbbSort <- sort(aegypti$state_code[! duplicated(aegypti$state_code)])
 ```
 
 We will incrementally add the predictive variables to the data frame `caseModel`. 

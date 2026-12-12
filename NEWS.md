@@ -69,6 +69,11 @@ Additionally, errors on arrays with infinite entries are fixed and new unit test
 * The `p` argument of `vietoris_rips()` (non-functional in previous releases) has been replaced by `modulus`; passing `p` now errors to alert users to revisit its use.
 * The shared arguments now appear in the order `x`, `max_dim`, `threshold` before engine-specific arguments.
 
+## data
+
+`aegypti` and `case_predictors` are now bundled as `aegypti_prediction`; a single `data("aegypti_prediction")` call loads both objects.
+The legacy calls `data("aegypti")` and `data("case_predictors")` no longer work.
+
 ## additional changes
 
 The `print()` method for the `PHom` class is more concise, printing only feature counts and the parameter range.

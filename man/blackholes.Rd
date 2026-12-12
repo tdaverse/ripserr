@@ -6,14 +6,33 @@
 \alias{powehi}
 \title{Images of black holes: Sagettarius A* and Pōwehi}
 \format{
-A 240x240 and 250x250 matrix containing cells evaluated between 0 and 1.
+A \eqn{240 \times 240} matrix and a \eqn{250 \times 250} matrix
+containing cells evaluated between 0 and 1.
 }
 \source{
 \url{https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg}
 \url{https://commons.wikimedia.org/wiki/File:EHT_Saggitarius_A_black_hole.tif}
 \url{https://mtsch.github.io/Ripserer.jl/v0.10/generated/sublevelset/}
+}
+\usage{
+data(sagAstar)
+data(powehi)
+}
+\description{
+These data sets contain grayscale bitmaps of black holes
+Sagettarius A* ("A-star") and Pōwehi (the unoffical name of Messier 87's
+black hole).
+}
+\details{
+\code{sagAstar} is a \eqn{240 \times 240} matrix with a spatial scale of
+approximately 1.3 million km per cell (calculated by dividing the length of
+the shadow by the number of cells it covers in the image: 50 million km /
+38). \code{powehi} is a \eqn{250 \times 250} matrix of Pōwehi with a spatial
+scale of approximately 800 million km per cell (calculated as above: 40
+billion km / 50).
+}
+\section{Pre-processing}{
 
-\strong{Image Processing Details}
 
 For both images we used the same proccess as follows.
 First, we obtained our images from \href{https://commons.wikimedia.org/wiki/File:EHT_Saggitarius_A_black_hole.tif}{Wikimedia Commons: Sagittarius A*}
@@ -25,23 +44,19 @@ converted the data type to numerical, and dropped the singleton channel
 dimension. We then transposed the matrices and vertically flipped it to align
 with how \pkg{graphics} reads matrices.
 }
-\description{
-These data sets contain grayscale bitmaps of black holes
-Sagettarius A* and Pōwehi (the unoffical name of Messier 87's black hole).
-\code{sagAstar} contains a 240x240 matrix with a spatial scale of approximately 1.3 millon
-km per cell (calculated by dividing the length of the shadow by the number of
-cells it covers in the image: 50 million km / 38).
-\code{powehi} contains a 250x250 matrix of Pōwehi with a spatial scale of
-approximately 800 million km per cell (calculated the same way as above:
-40 billion km / 50).
-}
+
 \examples{
-image(powehi, 
-  col = hcl.colors(256, palette = "inferno", alpha = NULL, rev = FALSE, 
-  fixup = TRUE), axes = FALSE, asp = 1)
+image(
+  powehi,
+  col = hcl.colors(
+    256, palette = "inferno", alpha = NULL, rev = FALSE, fixup = TRUE
+  ),
+  axes = FALSE,
+  asp = 1
+)
 title(main = "Messier 87's Black Hole: Powehi")
 
-# based on the image, we expect one especially prominent 
+# based on the image, we expect one especially prominent
 # persistent feature in 1D
 ph <- cubical(powehi)
 

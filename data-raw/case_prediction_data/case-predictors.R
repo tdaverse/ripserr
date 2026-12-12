@@ -146,4 +146,10 @@ case_predictors <- cbind(case_predictors, Cases[,2])
 colnames(case_predictors)[4]<- "CASE"
 remove(Cases, stateList)
 
-usethis::use_data(case_predictors, overwrite = TRUE)
+#-----------------------Combine & Save------------------------#
+load(file.path("data", "aegypti_prediction.rda"))
+save(
+  aegypti, case_predictors,
+  file = file.path("data", "aegypti_prediction.rda"),
+  compress = "bzip2"
+)
