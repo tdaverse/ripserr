@@ -14,7 +14,7 @@ cubical(x, ..., dataset = NULL)
   x,
   max_dim = 3L,
   threshold = NULL,
-  filtration = "V",
+  construction = "V",
   top_dim = FALSE,
   embedded = FALSE,
   sublevel = TRUE,
@@ -42,7 +42,7 @@ a negative value is an error.}
 
 \item{threshold}{Numeric; value at which to censor the filtration.}
 
-\item{filtration}{Character, case-insensitive; whether to use the \code{"V"}
+\item{construction}{Character, case-insensitive; whether to use the \code{"V"}
 (vertex; default) or \code{"T"} (top-dimensional) construction.}
 
 \item{top_dim}{Logical; whether to compute only the top homology dimension

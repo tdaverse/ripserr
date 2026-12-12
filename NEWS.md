@@ -70,6 +70,7 @@ Additionally, errors on arrays with infinite entries are fixed and new unit test
 * The deprecated `dim` argument of `vietoris_rips()` has been removed.
 * The `p` argument of `vietoris_rips()` (non-functional in previous releases) has been replaced by `modulus`; passing `p` now errors to alert users to revisit its use.
 * The shared arguments now appear in the order `x`, `max_dim`, `threshold` before engine-specific arguments.
+* The `filtration` argument of `cubical()` is renamed to `construction`.
 
 ## data
 

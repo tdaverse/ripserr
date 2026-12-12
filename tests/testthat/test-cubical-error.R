@@ -36,17 +36,17 @@ test_that("errors are detected appropriately by cubical", {
   expect_error(cubical(test_data_small))
 })
 
-test_that("`filtration` selects V- vs T-construction", {
+test_that("`construction` selects V- vs T-construction", {
   # 2-by-2 checkerboard of 0s and 1s (column-major / Fortran order)
   checkerboard <- matrix(c(0, 1, 1, 0), nrow = 2, ncol = 2)
   
   # case-insensitive `"t"` works; V and T constructions can differ
-  res_t <- cubical(checkerboard, filtration = "t")
-  res_v <- cubical(checkerboard, filtration = "V")
+  res_t <- cubical(checkerboard, construction = "t")
+  res_v <- cubical(checkerboard, construction = "V")
   expect_true(!identical(res_t, res_v))
   
   # invalid construction value errors
-  expect_error(cubical(checkerboard, filtration = "X"))
+  expect_error(cubical(checkerboard, construction = "X"))
 })
 
 test_that("`max_dim`, `top_dim`, `embedded` behave as documented", {
@@ -100,7 +100,7 @@ test_that("`CUBE_MAX_AXIS` limit tracks the planar fast path", {
   data_2d <- rnorm(2 * 40000)
   dim(data_2d) <- c(40000, 2)
   expect_silent(cubical(data_2d))
-  expect_silent(cubical(data_2d, filtration = "T"))
+  expect_silent(cubical(data_2d, construction = "T"))
   expect_error(cubical(data_2d, top_dim = TRUE),
                regexp = "exceeds the maximum 32760")
   

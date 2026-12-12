@@ -224,7 +224,7 @@ image(volcano, asp = 1, col = terrain.colors(n = 100))
 <img src="man/figures/README-cub-args-1.png" alt="" width="70%" style="display: block; margin: auto;" />
 
 ``` r
-( volcano_cub <- cubical(volcano, filtration = "T", sublevel = FALSE) )
+( volcano_cub <- cubical(volcano, construction = "T", sublevel = FALSE) )
 #> PHom object containing persistence data for 6 features.
 #> 
 #> Contains:

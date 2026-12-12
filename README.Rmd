@@ -96,7 +96,7 @@ tail(air_passengers_cub)
 
 ```{r cub-args}
 image(volcano, asp = 1, col = terrain.colors(n = 100))
-( volcano_cub <- cubical(volcano, filtration = "T", sublevel = FALSE) )
+( volcano_cub <- cubical(volcano, construction = "T", sublevel = FALSE) )
 as.data.frame(volcano_cub)
 ```
 
