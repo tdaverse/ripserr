@@ -1,10 +1,3 @@
-# PHom: S3 class for basic persistence data (PHom objects should also have "data.frame" %in% class)
-# Structure of data = set of features, each of which has:
-# - dimension <int>
-# - birth <dbl>
-# - death <dbl>
-
-#####BACKEND BASICS#####
 new_PHom <- function(x = data.frame(dimension = integer(0),
                                     birth = double(0),
                                     death = double(0)),
@@ -68,7 +61,6 @@ validate_PHom <- function(x, error = TRUE) {
   }
 }
 
-# validation helper: check if valid column in df is provided
 valid_colval <- function(df, val, val_name) {
   if (is.numeric(val)) {
     val <- as.integer(val)
@@ -88,14 +80,13 @@ valid_colval <- function(df, val, val_name) {
   }
 }
 
-# export helper
-#' Persistence Data Container
-#' 
-#' PHom() creates instances of `PHom` objects, which are convenient containers
-#' for persistence data. Generally, data frame (or similar) objects are used
-#' to create `PHom` instances with users specifying which columns contain
-#' dimension, birth, and death details for each feature.
-#' 
+#' @title Persistence Data Container
+#'
+#' @description `PHom()` creates instances of `PHom` objects, which are
+#'   convenient containers for persistence data. Generally, data frame (or
+#'   similar) objects are used to create `PHom` instances with users specifying
+#'   which columns contain dimension, birth, and death details for each feature.
+#'
 #' @param x object used to create `PHom` instance
 #' @param dim_col either `integer` representing column index for feature
 #'   dimension data or `character` representing column name
@@ -103,20 +94,22 @@ valid_colval <- function(df, val, val_name) {
 #'   birth data or `character` representing column name
 #' @param death_col either `integer` representing column index for feature
 #'   death data or `character` representing column name
+#'
 #' @return `PHom` instance
-#' @export
-#' @examples 
+#'
+#' @examples
 #' # construct data frame with valid persistence data
 #' df <- data.frame(dimension = c(0, 0, 1, 1, 1, 2),
 #'                  birth = rnorm(6),
 #'                  death = rnorm(6, mean = 15))
-#' 
+#'
 #' # create `PHom` instance and print
 #' df_phom <- PHom(df)
 #' df_phom
-#' 
+#'
 #' # print feature details to confirm accuracy
 #' print.data.frame(df_phom)
+#' @export
 PHom <- function(x, dim_col = 1, birth_col = 2, death_col = 3) {
   ## basic parameter checks (column nums/names are valid, etc.)
   if (!is.data.frame(x)) {
@@ -141,55 +134,58 @@ PHom <- function(x, dim_col = 1, birth_col = 2, death_col = 3) {
   )
 }
 
-#####CONVERTER/CHECKER#####
-#' Convert to PHom Object
-#' 
-#' Converts valid objects to `PHom` instances.
-#' 
+#' @title Convert to PHom Object
+#'
+#' @description Convert valid objects to `PHom` instances.
+#'
 #' @param x object being converted to `PHom` instance
 #' @inheritParams PHom
+#'
 #' @return `PHom` instance
-#' @export
-#' @examples 
+#'
+#' @examples
 #' # construct data frame with valid persistence data
 #' df <- data.frame(dimension = c(0, 0, 1, 1, 1, 2),
 #'                  birth = rnorm(6),
 #'                  death = rnorm(6, mean = 15))
-#' 
+#'
 #' # convert to `PHom` instance and print
 #' df_phom <- as.PHom(df)
 #' df_phom
-#' 
+#'
 #' # print feature details to confirm accuracy
 #' print.data.frame(df_phom)
+#' @export
 as.PHom <- function(x, dim_col = 1, birth_col = 2, death_col = 3) {
   x <- as.data.frame(x)
   
   return(PHom(x))
 }
 
-#' Check PHom Object
-#' 
-#' Tests if objects are valid `PHom` instances.
-#' 
+#' @title Check PHom Object
+#'
+#' @description Test if objects are valid `PHom` instances.
+#'
 #' @param x object whose `PHom`-ness is being tested
+#'
 #' @return `TRUE` if `x` is a valid `PHom` object; `FALSE` otherwise
-#' @export
+#'
 #' @examples
 #' # create sample persistence data
 #' df <- data.frame(dimension = c(0, 0, 1, 1, 1, 2),
 #'                  birth = rnorm(6),
 #'                  death = rnorm(6, mean = 15))
 #' df <- as.PHom(df)
-#' 
+#'
 #' # confirm that persistence data is valid
 #' is.PHom(df)
-#' 
+#'
 #' # mess up df object (feature birth cannot be after death)
 #' df$birth[1] <- rnorm(1, mean = 50)
-#' 
+#'
 #' # confirm that persistence data is NOT valid
 #' is.PHom(df)
+#' @export
 is.PHom <- function(x) {
   # use validate to implement checks
   return(
@@ -197,25 +193,40 @@ is.PHom <- function(x) {
   )
 }
 
-#####S3 GENERICS#####
-# base::print S3 generic
-#' Printing Persistence Data
-#' 
-#' Print a PHom object.
-#' 
+#' @title Print and Return First or Last Parts of `PHom` Object
+#'
+#' @description Print a `PHom` object, or return the first or last part of a
+#'   `PHom` instance.
+#'
 #' @param x object of class `PHom`
-#' @param ... other parameters; ignored
-#' @export
+#' @param ... other parameters; ignored by `print()` and passed to `head()` or
+#'   `tail()`
+#'
 #' @examples
 #' # create circle dataset
 #' angles <- runif(25, 0, 2 * pi)
 #' circle <- cbind(cos(angles), sin(angles))
-#' 
+#'
 #' # calculate persistent homology
 #' circle_phom <- vietoris_rips(circle)
-#' 
+#'
 #' # print persistence data
 #' print(circle_phom)
+#'
+#' # create sample persistence data
+#' df <- data.frame(dimension = c(0, 0, 1, 1, 1, 2),
+#'                  birth = rnorm(6),
+#'                  death = rnorm(6, mean = 15))
+#' df_phom <- as.PHom(df)
+#'
+#' # look at first 3 features
+#' head(df_phom)
+#'
+#' # look at last 3 features
+#' tail(df_phom)
+#' @importFrom utils head tail
+#' @rdname PHom-methods
+#' @export
 print.PHom <- function(x, ...) {
   # make sure `x` is a valid PHom object - too expensive for each print??
   stopifnot(is.PHom(x))
@@ -251,50 +262,15 @@ print.PHom <- function(x, ...) {
   invisible(x)
 }
 
-#' First Part of PHom Object
-#' 
-#' Returns the first part of a `PHom` instance.
-#' 
-#' @param x object of class `PHom`
-#' @param ... other parameters
+#' @rdname PHom-methods
 #' @export
-#' @importFrom utils head
-#' @examples
-#' # create sample persistence data
-#' df <- data.frame(dimension = c(0, 0, 1, 1, 1, 2),
-#'                  birth = rnorm(6),
-#'                  death = rnorm(6, mean = 15))
-#' df_phom <- as.PHom(df)
-#' 
-#' # look at first 3 features
-#' head(df_phom)
-#' 
-#' # look at last 3 features
-#' tail(df_phom)
 head.PHom <- function(x, ...) {
   x <- as.data.frame(x)
   head(x, ...)
 }
 
-#' Last Part of PHom Object
-#' 
-#' Returns the last part of a `PHom` instance.
-#' 
-#' @inheritParams head.PHom
+#' @rdname PHom-methods
 #' @export
-#' @importFrom utils tail
-#' @examples
-#' # create sample persistence data
-#' df <- data.frame(dimension = c(0, 0, 1, 1, 1, 2),
-#'                  birth = rnorm(6),
-#'                  death = rnorm(6, mean = 15))
-#' df_phom <- as.PHom(df)
-#' 
-#' # look at first 3 features
-#' head(df_phom)
-#' 
-#' # look at last 3 features
-#' tail(df_phom)
 tail.PHom <- function(x, ...) {
   x <- as.data.frame(x)
   tail(x, ...)
