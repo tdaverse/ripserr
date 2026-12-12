@@ -1,7 +1,7 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# ripserr: Calculate Persistent Homology of Vietoris-Rips and Cubical Complexes using Ripser in R
+# ripserr
 
 [![License: GPL
 v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
@@ -12,158 +12,256 @@ Downloads](http://cranlogs.r-pkg.org/badges/grand-total/ripserr)](https://CRAN.R
 
 ## Overview
 
-ripserr ports the [Ripser](https://arxiv.org/abs/1908.02518) and
-[Cubical Ripser](https://arxiv.org/abs/2005.12692) persistent homology
-calculation engines from C++ via
-[Rcpp](https://CRAN.R-project.org/package=Rcpp). It can be used as a
-convenient and rapid calculation tool in topological data analysis
-pipelines.
+ripserr provides R bindings to the
+[Ripser](https://doi.org/10.1007/s41468-021-00071-5) and
+[CubicalRipser](https://doi.org/10.48550/arXiv.2005.12692) C++ programs
+to compute persistent homology (PH) of finite metric spaces and gridded
+data. It serves as a convenient and rapid tool for topological data
+analysis pipelines.
 
 ## Installation
 
 ``` r
 # install development version
-devtools::install_github("tdaverse/ripserr")
+remotes::install_github("tdaverse/ripserr")
 
 # install from CRAN
 install.packages("ripserr")
 ```
 
-## Sample code
-
-Ripser (Vietoris-Rips filtration) can be used as follows for data with
-dimension greater than or equal to 2.
+## Examples
 
 ``` r
-# load ripserr
-library("ripserr")
-
-set.seed(42)
-SIZE <- 100
-
-# 2-dimensional example
-dataset2 <- rnorm(SIZE * 2)
-dim(dataset2) <- c(SIZE, 2)
-vr_phom2 <- vietoris_rips(dataset2)
-head(vr_phom2)
-#>   dimension birth      death
-#> 1         0     0 0.01004861
-#> 2         0     0 0.02923702
-#> 3         0     0 0.04550504
-#> 4         0     0 0.06829826
-#> 5         0     0 0.06853393
-#> 6         0     0 0.07187663
-tail(vr_phom2)
-#>     dimension     birth     death
-#> 113         1 0.3916344 0.4239412
-#> 114         1 0.3906769 0.5577989
-#> 115         1 0.3880186 0.4029842
-#> 116         1 0.3703398 0.5007011
-#> 117         1 0.3330234 0.3416054
-#> 118         1 0.2418318 0.2504820
-
-# 3-dimensional example
-dataset3 <- rnorm(SIZE * 3)
-dim(dataset3) <- c(SIZE, 3)
-vr_phom3 <- vietoris_rips(dataset3, max_dim = 2) # default: max_dim = 1
-head(vr_phom3)
-#>   dimension birth     death
-#> 1         0     0 0.1282935
-#> 2         0     0 0.1421812
-#> 3         0     0 0.1516424
-#> 4         0     0 0.1819928
-#> 5         0     0 0.1858051
-#> 6         0     0 0.2114116
-tail(vr_phom3)
-#>     dimension     birth     death
-#> 133         1 0.5212961 0.5233529
-#> 134         2 1.1829207 1.1999911
-#> 135         2 1.1194324 1.3245908
-#> 136         2 1.0707409 1.0914850
-#> 137         2 0.9433034 0.9867254
-#> 138         2 0.6882204 0.6913078
+library(ripserr)
 ```
 
-Cubical Ripser (cubical filtration) can be used as follows for data with
-dimension equal to 2, 3, or 4.
+### Vietoris–Rips
+
+[`Ripser`](https://github.com/Ripser/ripser) computes PH using the
+Vietoris-Rips filtration. `vietoris_rips()` calls `Ripser` on `dist`
+(distance matrix) objects:
 
 ``` r
-# load ripserr
-library("ripserr")
+plot(cmdscale(eurodist), asp = 1)
+```
 
-set.seed(42)
-SIZE <- 10
+<img src="man/figures/README-vr-dist-1.png" alt="" width="70%" style="display: block; margin: auto;" />
 
-# 2-dimensional example
-dataset2 <- rnorm(SIZE ^ 2)
-dim(dataset2) <- rep(SIZE, 2)
-cub_phom2 <- cubical(dataset2)
-head(cub_phom2)
+``` r
+( euro_vr <- vietoris_rips(eurodist) )
+#> PHom object containing persistence data for 24 features.
+#> 
+#> Contains:
+#> * 21 0-dim features
+#> * 3 1-dim features
+#> 
+#> Radius/diameter: min = 0; max = 1281.
+head(euro_vr)
+#>   dimension birth death
+#> 1         0     0   158
+#> 2         0     0   172
+#> 3         0     0   204
+#> 4         0     0   206
+#> 5         0     0   269
+#> 6         0     0   280
+tail(euro_vr)
+#>    dimension birth death
+#> 19         0     0   676
+#> 20         0     0   817
+#> 21         0     0   Inf
+#> 22         1  1178  1281
+#> 23         1   583   724
+#> 24         1   460   550
+```
+
+`vietoris_rips()` transforms point clouds (matrices and data frames of
+coordinates) to `dist` under the euclidean distance:
+
+``` r
+plot(quakes[, 1:2], asp = 1)
+```
+
+<img src="man/figures/README-vr-matrix-1.png" alt="" width="70%" style="display: block; margin: auto;" />
+
+``` r
+( quake_vr <- vietoris_rips(subset(quakes, select = c(lat, long))) )
+#> PHom object containing persistence data for 1160 features.
+#> 
+#> Contains:
+#> * 998 0-dim features
+#> * 162 1-dim features
+#> 
+#> Radius/diameter: min = 0; max = 5.7823.
+head(quake_vr)
+#>   dimension birth death
+#> 1         0     0  0.01
+#> 2         0     0  0.01
+#> 3         0     0  0.01
+#> 4         0     0  0.01
+#> 5         0     0  0.01
+#> 6         0     0  0.01
+tail(quake_vr)
+#>      dimension      birth      death
+#> 1155         1 0.08062258 0.09219544
+#> 1156         1 0.07810250 0.08602325
+#> 1157         1 0.07810250 0.08000000
+#> 1158         1 0.06082763 0.06403124
+#> 1159         1 0.06000000 0.06403124
+#> 1160         1 0.05000000 0.05000000
+```
+
+`vietoris_rips()` applies the Takens embedding to time series (and
+numeric vectors) before computing PH:
+
+``` r
+plot(ldeaths)
+```
+
+<img src="man/figures/README-vr-ts-1.png" alt="" width="70%" style="display: block; margin: auto;" />
+
+``` r
+( lung_death_vr <- vietoris_rips(ldeaths, data_dim = 12) )
+#> PHom object containing persistence data for 82 features.
+#> 
+#> Contains:
+#> * 61 0-dim features
+#> * 21 1-dim features
+#> 
+#> Radius/diameter: min = 0; max = 3116.6.
+head(lung_death_vr)
+#>   dimension birth    death
+#> 1         0     0 604.4758
+#> 2         0     0 630.9128
+#> 3         0     0 681.4066
+#> 4         0     0 685.1233
+#> 5         0     0 689.3671
+#> 6         0     0 697.0215
+tail(lung_death_vr)
+#>    dimension     birth    death
+#> 77         1 1072.8975 1119.322
+#> 78         1 1047.1891 1250.020
+#> 79         1 1045.2115 1095.322
+#> 80         1 1014.6852 1220.864
+#> 81         1 1012.5270 1148.769
+#> 82         1  982.3212 1016.238
+```
+
+### Cubical
+
+[`CubicalRipser`](https://github.com/shizuo-kaji/CubicalRipser) computes
+PH using cubical filtrations. `cubical()` calls `CubicalRipser` on
+`array` objects:
+
+``` r
+image(powehi, asp = 1, col = gray.colors(n = 100, start = 0, end = 1))
+```
+
+<img src="man/figures/README-cub-array-1.png" alt="" width="70%" style="display: block; margin: auto;" />
+
+``` r
+( powehi_cub <- cubical(powehi) )
+#> PHom object containing persistence data for 639 features.
+#> 
+#> Contains:
+#> * 417 0-dim features
+#> * 222 1-dim features
+#> 
+#> Radius/diameter: min = 0.015686; max = 0.98431.
+head(powehi_cub)
 #>   dimension      birth      death
-#> 1         0 -1.1943289 -0.8607926
-#> 2         0 -2.4142076 -0.8509076
-#> 3         0 -0.8113932 -0.7844590
-#> 4         0 -1.7170087 -0.7844590
-#> 5         0 -0.7272921 -0.5428288
-#> 6         0 -0.9535234 -0.5428288
-tail(cub_phom2)
-#>    dimension     birth     death
-#> 22         1 0.8217731 0.9333463
-#> 23         1 0.7681787 1.0385061
-#> 24         1 0.7581632 1.5757275
-#> 25         1 0.7208782 1.3025426
-#> 26         1 0.6792888 1.4441013
-#> 27         1 0.6359504 1.8951935
-
-# 3-dimensional example
-dataset3 <- rnorm(SIZE ^ 3)
-dim(dataset3) <- rep(SIZE, 3)
-cub_phom3 <- cubical(dataset3)
-head(cub_phom3)
-#>   dimension     birth     death
-#> 1         0 -1.926167 -1.737728
-#> 2         0 -1.737297 -1.439229
-#> 3         0 -1.924950 -1.439229
-#> 4         0 -1.500221 -1.354600
-#> 5         0 -2.277778 -1.354600
-#> 6         0 -1.682481 -1.306676
-tail(cub_phom3)
-#>     dimension     birth    death
-#> 324         2 1.2488637 1.258482
-#> 325         2 1.2009654 2.036972
-#> 326         2 1.0452759 1.199978
-#> 327         2 0.9885968 1.809382
-#> 328         2 0.9310749 1.179696
-#> 329         2 0.8447922 1.709689
-
-# 4-dimensional example
-dataset4 <- rnorm(SIZE ^ 4)
-dim(dataset4) <- rep(SIZE, 4)
-cub_phom4 <- cubical(dataset4)
-head(cub_phom4)
-#>   dimension     birth     death
-#> 1         0 -1.986299 -1.923519
-#> 2         0 -1.822606 -1.816506
-#> 3         0 -1.776392 -1.710786
-#> 4         0 -1.833663 -1.710387
-#> 5         0 -1.947054 -1.704791
-#> 6         0 -1.701462 -1.639160
-tail(cub_phom4)
-#>      dimension    birth    death
-#> 4329         3 1.676609 2.019277
-#> 4330         3 1.675766 1.932152
-#> 4331         3 1.669449 2.149646
-#> 4332         3 1.662486 1.863734
-#> 4333         3 1.535361 1.963609
-#> 4334         3 1.349235 2.263581
+#> 1         0 0.01960784 0.02352941
+#> 2         0 0.01960784 0.02352941
+#> 3         0 0.01960784 0.02352941
+#> 4         0 0.01960784 0.02352941
+#> 5         0 0.01960784 0.02352941
+#> 6         0 0.01960784 0.02352941
+tail(powehi_cub)
+#>     dimension      birth      death
+#> 634         1 0.02352941 0.02745098
+#> 635         1 0.02352941 0.02745098
+#> 636         1 0.02352941 0.02745098
+#> 637         1 0.02352941 0.02745098
+#> 638         1 0.02352941 0.02745098
+#> 639         1 0.02352941 0.02745098
 ```
 
-## Functionality
+`cubical()` can also compute PH for superlevel set filtrations and use
+T- rather than V-constructions:
 
-1.  Calculation of persistent homology of Vietoris-Rips filtrations
-    using Ripser (function named `vietoris_rips`).
-2.  Calculation of persistent homology of cubical filtrations using
-    Cubical Ripser (function named `cubical`).
+``` r
+image(volcano, asp = 1, col = terrain.colors(n = 100))
+```
+
+<img src="man/figures/README-cub-args-1.png" alt="" width="70%" style="display: block; margin: auto;" />
+
+``` r
+( volcano_cub <- cubical(volcano, filtration = "T", sublevel = FALSE) )
+#> PHom object containing persistence data for 6 features.
+#> 
+#> Contains:
+#> * 5 0-dim features
+#> * 1 1-dim feature
+#> 
+#> Radius/diameter: min = 108; max = 176.
+as.data.frame(volcano_cub)
+#>   dimension birth death
+#> 1         0   180   176
+#> 2         0   170   169
+#> 3         0   170   166
+#> 4         0   108   107
+#> 5         0   195  -Inf
+#> 6         1   168   148
+```
+
+### Arguments
+
+These functions share their 3 main arguments:
+
+- `x` receives the data on which PH is to be computed.
+- `max_dim` specifies the highest degree of PH (dimension of topological
+  feature) to be computed.
+- `threshold` specifies the extremum (usually maximum) value of the
+  filtration parameter in the computation; it may result in censored
+  features.
+
+``` r
+head(randu)
+#>          x        y        z
+#> 1 0.000031 0.000183 0.000824
+#> 2 0.044495 0.155732 0.533939
+#> 3 0.822440 0.873416 0.838542
+#> 4 0.322291 0.648545 0.990648
+#> 5 0.393595 0.826873 0.418881
+#> 6 0.309097 0.926590 0.777664
+vietoris_rips(randu, max_dim = 1)
+#> PHom object containing persistence data for 576 features.
+#> 
+#> Contains:
+#> * 400 0-dim features
+#> * 176 1-dim features
+#> 
+#> Radius/diameter: min = 0; max = 0.25631.
+```
+
+``` r
+image(sagAstar, asp = 1, col = gray.colors(n = 100, start = 0, end = 1))
+```
+
+<img src="man/figures/README-arg-cub-1.png" alt="" width="70%" style="display: block; margin: auto;" />
+
+``` r
+cubical(sagAstar, threshold = .1, sublevel = FALSE)
+#> PHom object containing persistence data for 10 features.
+#> 
+#> Contains:
+#> * 9 0-dim features (2 censored)
+#> * 1 1-dim feature (1 censored)
+#> 
+#> Radius/diameter: min = 0.10196; max = 0.99216.
+```
+
+Other arguments, which depend on the program and method, are explained
+in the documentation.
 
 ## Citation
 
@@ -177,8 +275,8 @@ following (based on use):
 - **Calculation using Vietoris-Rips filtrations:** Bauer U (2021).
   Ripser: Efficient computation of Vietoris-Rips persistence barcodes.
   arXiv: 1908.02518.
-- **Calculation using cubical filtrations:** Kaji S, Sudo T, Ahara K
-  (2020). Cubical Ripser: Software for computing persistent homology of
+- **Calculation using cubical filtrations:** Kaji S, Sudo T, Ahara K.
+  Cubical (2020). Ripser: Software for computing persistent homology of
   image and volume data. arXiv: 2005.12692.
 
 ## Contribute
