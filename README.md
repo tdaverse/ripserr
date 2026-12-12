@@ -110,8 +110,8 @@ tail(quake_vr)
 #> 1160         1 0.05000000 0.05000000
 ```
 
-`vietoris_rips()` applies the Takens embedding to time series (and
-numeric vectors) before computing PH:
+`vietoris_rips()` applies the Takens embedding to (univariate or
+multivariate) time series before computing PH:
 
 ``` r
 plot(ldeaths)
@@ -183,6 +183,35 @@ tail(powehi_cub)
 #> 637         1 0.02352941 0.02745098
 #> 638         1 0.02352941 0.02745098
 #> 639         1 0.02352941 0.02745098
+```
+
+`cubical()` treats univariate time series as functions over a
+1-dimensional grid:
+
+``` r
+plot(AirPassengers)
+```
+
+<img src="man/figures/README-cub-ts-1.png" alt="" width="70%" style="display: block; margin: auto;" />
+
+``` r
+air_passengers_cub <- cubical(AirPassengers)
+head(air_passengers_cub)
+#>   dimension birth death
+#> 1         0   115   118
+#> 2         0   121   132
+#> 3         0   125   141
+#> 4         0   112   148
+#> 5         0   114   170
+#> 6         0   163   178
+tail(air_passengers_cub)
+#>    dimension birth death
+#> 26         0   391   417
+#> 27         0   305   467
+#> 28         0   310   505
+#> 29         0   362   559
+#> 30         0   390   622
+#> 31         0   104   Inf
 ```
 
 `cubical()` can also compute PH for superlevel set filtrations and use
