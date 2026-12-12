@@ -4,7 +4,8 @@
 #'   mosquitoes in Brazil in 2013, together with state-level predictors used to
 #'   model mosquito-borne illness.
 #' 
-#' @usage data(aegypti_prediction)
+#' @usage
+#' data(aegypti_prediction)
 #' 
 #' @format `data("aegypti_prediction")` loads two objects:
 #' \describe{

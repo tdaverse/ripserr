@@ -62,10 +62,8 @@ Additionally, errors on arrays with infinite entries are fixed and new unit test
 
 ## data
 
-`aegypti` and `case_predictors` are now bundled as `aegypti_prediction`; a
-single `data("aegypti_prediction")` call loads both objects, and the legacy
-calls `data("aegypti")` and `data("case_predictors")` are deprecated with a
-warning.
+`aegypti` and `case_predictors` are now bundled as `aegypti_prediction`; a single `data("aegypti_prediction")` call loads both objects.
+The legacy calls `data("aegypti")` and `data("case_predictors")` no longer work.
 
 ## additional changes
 
