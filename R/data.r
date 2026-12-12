@@ -128,4 +128,6 @@
 #' points(ph[ph$dim == 1L, c("birth", "death")], pch = 17L, col = "orange")
 NULL
 
-
+# BRACE: Merge note for `coefficients`: its new projective_plane doc block at
+# the end of this file uses `p =` in examples; after merging, change those to
+# `modulus =` and regenerate man/projective_plane.Rd.

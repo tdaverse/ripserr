@@ -2,51 +2,65 @@
 % Please edit documentation in R/vietoris_rips.R
 \name{vietoris_rips}
 \alias{vietoris_rips}
+\alias{vietoris_rips.numeric}
+\alias{vietoris_rips.ts}
 \alias{vietoris_rips.data.frame}
 \alias{vietoris_rips.matrix}
 \alias{vietoris_rips.dist}
-\alias{vietoris_rips.numeric}
-\alias{vietoris_rips.ts}
 \alias{vietoris_rips.mts}
 \alias{vietoris_rips.default}
 \title{Vietoris-Rips persistent homology via \code{Ripser}}
 \usage{
-vietoris_rips(dataset, ...)
+vietoris_rips(x, ..., dataset = NULL)
 
-\method{vietoris_rips}{data.frame}(dataset, ...)
+\method{vietoris_rips}{data.frame}(x, ..., dataset = NULL)
 
-\method{vietoris_rips}{matrix}(dataset, max_dim = 1L, threshold = NULL, p = 2L, dim = NULL, ...)
+\method{vietoris_rips}{matrix}(
+  x,
+  max_dim = 1L,
+  threshold = NULL,
+  modulus = 2L,
+  ...,
+  dataset = NULL
+)
 
-\method{vietoris_rips}{dist}(dataset, max_dim = 1L, threshold = NULL, p = 2L, dim = NULL, ...)
+\method{vietoris_rips}{dist}(
+  x,
+  max_dim = 1L,
+  threshold = NULL,
+  modulus = 2L,
+  ...,
+  dataset = NULL
+)
 
 \method{vietoris_rips}{numeric}(
-  dataset,
+  x,
   data_dim = 2L,
   dim_lag = 1L,
   sample_lag = 1L,
   method = "qa",
-  ...
+  ...,
+  dataset = NULL
 )
 
-\method{vietoris_rips}{ts}(dataset, data_dim = max(tsp(dataset)[3], 2), ...)
+\method{vietoris_rips}{ts}(x, data_dim = max(tsp(x)[3], 2), ..., dataset = NULL)
 
-\method{vietoris_rips}{mts}(dataset, data_dim = max(tsp(dataset)[3], 2), ...)
+\method{vietoris_rips}{mts}(x, data_dim = max(tsp(x)[3], 2), ..., dataset = NULL)
 
-\method{vietoris_rips}{default}(dataset, ...)
+\method{vietoris_rips}{default}(x, ..., dataset = NULL)
 }
 \arguments{
-\item{dataset}{Object (data set) for which to compute persistent homology.}
+\item{x}{Object (data set) for which to compute persistent homology.}
 
 \item{...}{Arguments passed to methods.}
+
+\item{dataset}{Deprecated; use \code{x} instead.}
 
 \item{max_dim}{Integer; maximum dimension of persistent pairs to compute.}
 
 \item{threshold}{Numeric; diameter at which to censor the filtration.}
 
-\item{p}{Integer; modulus of coefficient field (must be prime).}
-
-\item{dim}{Deprecated; passed to \code{max_dim} (or ignored if \code{max_dim} is
-specified) with a warning.}
+\item{modulus}{Integer; modulus of coefficient field (must be prime).}
 
 \item{data_dim}{desired end data dimension (for \code{"ts"}, defaults to obs/time
 if > 1)}
@@ -111,4 +125,5 @@ plot(
   xlim = c(0, 1600), ylim = c(0, 1600), asp = 1
 )
 abline(a = 0, b = 1)
+
 }
