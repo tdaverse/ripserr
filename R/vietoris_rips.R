@@ -1,8 +1,3 @@
-# BRACE: Merge note for `coefficients`: it appends projective_plane examples
-# using `p =` to this roxygen block and inserts a ripser_cpp_dist() dispatch
-# wrapper after the generic. Keep both; convert example `p =` to `modulus =`,
-# and leave the wrapper's internal `p` plumbing intact.
-
 #' @aliases vietoris_rips.numeric vietoris_rips.ts
 #'
 #' @title Vietoris-Rips persistent homology via `Ripser`
@@ -73,8 +68,8 @@
 #'
 #' # coefficient field matters
 #' data(projective_plane)
-#' vietoris_rips(projective_plane, max_dim = 2L, threshold = 2.5, p = 2L)
-#' vietoris_rips(projective_plane, max_dim = 2L, threshold = 2.5, p = 3L)
+#' vietoris_rips(projective_plane, max_dim = 2L, threshold = 2.5, modulus = 2L)
+#' vietoris_rips(projective_plane, max_dim = 2L, threshold = 2.5, modulus = 3L)
 #' 
 #' @importFrom stats tsp
 #' @rdname vietoris_rips
