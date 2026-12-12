@@ -146,4 +146,5 @@ case_predictors <- cbind(case_predictors, Cases[,2])
 colnames(case_predictors)[4]<- "CASE"
 remove(Cases, stateList)
 
-usethis::use_data(case_predictors, overwrite = TRUE)
+load(file.path("data", "aegypti_prediction.rda"))
+usethis::use_data(aegypti, case_predictors, overwrite = TRUE)

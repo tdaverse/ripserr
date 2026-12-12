@@ -22,4 +22,5 @@ aegypti %>%
   mutate(state_name = str_remove_all(state_name, "'|~|\\^")) ->
   aegypti
 
-usethis::use_data(aegypti)
+load(file.path("data", "aegypti_prediction.rda"))
+usethis::use_data(aegypti, case_predictors, overwrite = TRUE)

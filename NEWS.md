@@ -60,6 +60,13 @@ Enabling this, an assertion that all `birth < death` has been removed from check
 As with `vietoris_rips()`, `cubical()` now also encodes censored deaths as `NA` and the essential degree-0 feature as `Inf` (or `-Inf` if `sublevel = FALSE`).
 Additionally, errors on arrays with infinite entries are fixed and new unit tests added.
 
+## data
+
+`aegypti` and `case_predictors` are now bundled as `aegypti_prediction`; a
+single `data("aegypti_prediction")` call loads both objects, and the legacy
+calls `data("aegypti")` and `data("case_predictors")` are deprecated with a
+warning.
+
 ## additional changes
 
 The `print()` method for the `PHom` class is more concise, printing only feature counts and the parameter range.
