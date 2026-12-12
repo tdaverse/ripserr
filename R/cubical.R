@@ -218,3 +218,27 @@ cubical.numeric <- function(x, ..., dataset = NULL) {
   
   return(ans)
 }
+
+#' @rdname cubical
+#' @export
+cubical.ts <- function(x, ..., dataset = NULL) {
+  
+  # handle deprecated `dataset` argument
+  if (!missing(dataset)) {
+    warning("`dataset` has been deprecated; use `x` instead.", call. = FALSE)
+    if (missing(x)) x <- dataset
+  }
+  
+  # check if multivariate time series and warn + stop
+  if (inherits(x, "mts") || (is.matrix(x) && ncol(x) > 1)) {
+    stop("Multivariate time series are not supported.", call. = FALSE)
+  }
+  
+  # convert to numeric vector (removes tsp attributes)
+  x <- as.numeric(x)
+  
+  # calculate persistent homology using cubical.numeric
+  ans <- cubical.numeric(x, ...)
+  
+  return(ans)
+}
