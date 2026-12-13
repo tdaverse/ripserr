@@ -83,6 +83,8 @@ The `print()` method for the `PHom` class is more concise, printing only feature
 
 The **lattice** package is imported for likelihood ratio tests in a vignette.
 
+A new vignette illustrates cubical persistence for medical image analysis.
+
 # ripserr 1.0.0
 
 This major version replaces an outdated version of the Ripser C++ library with its current version.
