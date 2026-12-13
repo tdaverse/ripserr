@@ -90,28 +90,24 @@ bounds each dimension to 32760.
 
 \examples{
 
-# 1-dim example
+# 1-dimensional example
 dataset <- rnorm(1500)
 dim(dataset) <- 1500
-cubical_hom1 <- cubical(dataset)
+cubical(dataset)
 
-# 2-dim example
-dataset <- rnorm(10 ^ 2)
-dim(dataset) <- rep(10, 2)
-cubical_hom2 <- cubical(dataset)
-
-# 3-dim example
-dataset <- rnorm(8 ^ 3)
-dim(dataset) <- rep(8, 3)
-cubical_hom3 <- cubical(dataset)
-
-# 4-dim example
-dataset <- rnorm(5 ^ 4)
+# 4-dimensional example
+dataset <- rnorm(5^4)
 dim(dataset) <- rep(5, 4)
-cubical_hom4 <- cubical(dataset)
+cubical(dataset)
+# limit the dimension
+cubical(dataset, max_dim = 1)
 
 # sublevel versus superlevel
 cubical(volcano)
 cubical(volcano, sublevel = FALSE)
+
+# V- versus T-construction
+cubical(volcano, sublevel = FALSE)
+cubical(volcano, sublevel = FALSE, construction = "T")
 
 }
