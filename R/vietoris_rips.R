@@ -41,6 +41,13 @@
 #'   multi-time series is unclassed, then method dispatch will pass it to
 #'   `vietoris_rips.matrix`).
 #'
+#' @section Limits: Point cloud size \eqn{n} is bounded by the simplex index
+#'   used by `Ripser`: computing up to dimension \eqn{k} requires the binomial
+#'   coefficient \eqn{\binom{n}{k + 2}} to fit in a signed 64-bit integer
+#'   (\eqn{2^{63} - 1}) with default bindings, 56-bit (\eqn{2^{55} - 1}) with
+#'   coefficient fields enabled. Memory is quadratic with \eqn{n} and will limit
+#'   practical use.
+#' 
 #' @section Version: 
 #'   The package binds `Ripser` adapted from version `1.2.1+` at commit
 #'   `01add51ff64aaf40889483260cc5c3b7d0f2a1e7`.
