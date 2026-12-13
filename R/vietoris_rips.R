@@ -41,6 +41,10 @@
 #'   multi-time series is unclassed, then method dispatch will pass it to
 #'   `vietoris_rips.matrix`).
 #'
+#' @section Version: 
+#'   The package binds `Ripser` adapted from version `1.2.1+` at commit
+#'   `01add51ff64aaf40889483260cc5c3b7d0f2a1e7`.
+#' 
 #' @return `PHom` object
 #'
 #' @examples

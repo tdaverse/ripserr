@@ -42,7 +42,11 @@
 #'   duality (`top_dim = TRUE`) is applied to an array with at least two
 #'   dimensions greater than 1. Otherwise, the 15-bit C++ coordinate encoding
 #'   bounds each dimension to 32760.
-#'
+#' 
+#' @section Version: 
+#'   The package binds `CubicalRipser` adapted from version `0.0.39+` at commit
+#'   `ded0196fd01d6502b6c748376b9d0b845352c034`.
+#' 
 #' @return `PHom` object
 #'
 #' @examples 

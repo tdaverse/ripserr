@@ -88,6 +88,12 @@ dimensions greater than 1. Otherwise, the 15-bit C++ coordinate encoding
 bounds each dimension to 32760.
 }
 
+\section{Version}{
+
+The package binds \code{CubicalRipser} adapted from version \verb{0.0.39+} at commit
+\code{ded0196fd01d6502b6c748376b9d0b845352c034}.
+}
+
 \examples{
 
 # 1-dimensional example

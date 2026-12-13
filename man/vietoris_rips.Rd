@@ -98,6 +98,12 @@ quasi-attractors in Umeda (2017) \url{doi:10.1527/tjsai.D-G72}. (NB: If a
 multi-time series is unclassed, then method dispatch will pass it to
 \code{vietoris_rips.matrix}).
 }
+\section{Version}{
+
+The package binds \code{Ripser} adapted from version \verb{1.2.1+} at commit
+\verb{01add51ff64aaf40889483260cc5c3b7d0f2a1e7}.
+}
+
 \examples{
 
 # create a 2-D point cloud of a circle
