@@ -81,11 +81,11 @@ Note that the superlevel set filtration (\code{sublevel = FALSE}) will yield
 persistent pairs with \code{death} preceding \code{birth}.
 }
 \section{Limits}{
-
-The planar fast path is used for 1-D and 2-D arrays unless Alexander
-duality (\code{top_dim = TRUE}) is applied to an array with at least two
-dimensions greater than 1. Otherwise, the 15-bit C++ coordinate encoding
-bounds each dimension to 32760.
+ Arrays are limited to \eqn{2^32 - 2} entries with the planar
+fast path. This is used for 1-D and 2-D arrays unless Alexander duality
+(\code{top_dim = TRUE}) is applied to an array with at least two dimensions
+greater than 1. Otherwise, the 15-bit C++ coordinate encoding bounds each
+dimension to 32,760.
 }
 
 \section{Version}{

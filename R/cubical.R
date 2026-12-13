@@ -37,11 +37,11 @@
 #'   Note that the superlevel set filtration (`sublevel = FALSE`) will yield
 #'   persistent pairs with `death` preceding `birth`.
 #'
-#' @section Limits:
-#'   The planar fast path is used for 1-D and 2-D arrays unless Alexander
-#'   duality (`top_dim = TRUE`) is applied to an array with at least two
-#'   dimensions greater than 1. Otherwise, the 15-bit C++ coordinate encoding
-#'   bounds each dimension to 32760.
+#' @section Limits: Arrays are limited to \eqn{2^32 - 2} entries with the planar
+#'   fast path. This is used for 1-D and 2-D arrays unless Alexander duality
+#'   (`top_dim = TRUE`) is applied to an array with at least two dimensions
+#'   greater than 1. Otherwise, the 15-bit C++ coordinate encoding bounds each
+#'   dimension to 32,760.
 #' 
 #' @section Version: 
 #'   The package binds `CubicalRipser` adapted from version `0.0.39+` at commit
