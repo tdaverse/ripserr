@@ -22,7 +22,7 @@
 #' @param dataset Deprecated; use `x` instead.
 #' @param method Deprecated and ignored; the upgraded C++ backend uses Link Join
 #'   only.
-#' @param return_type class of output object; either `PHom` (default; legacy)
+#' @param output class of output object; either `PHom` (default; legacy)
 #'   or `persistence` (from the
 #'   **[phutil](https://cran.r-project.org/package=phutil)** package)
 #'
@@ -94,7 +94,7 @@ cubical.array <- function(
     top_dim = FALSE,
     embedded = FALSE,
     sublevel = TRUE,
-    return_type = c("PHom", "persistence"),
+    output = c("PHom", "persistence"),
     ...,
     dataset = NULL,
     method = NULL
@@ -107,6 +107,9 @@ cubical.array <- function(
     if (missing(x)) x <- dataset
   }
   
+  # record the user-facing threshold before transformations
+  threshold_param <- threshold
+
   # do this before checks since it modifies `x`
   if (! is.logical(sublevel) || is.na(sublevel))
     stop("`sublevel` must be `TRUE` or `FALSE`.")
@@ -174,7 +177,7 @@ cubical.array <- function(
   
   # convert data frame to a PHom object
   ans <- switch(
-    match.arg(return_type),
+    match.arg(output),
     PHom = {
       lifecycle::deprecate_soft(
         "1.1.0",
@@ -188,7 +191,14 @@ cubical.array <- function(
       ans,
       engine = "ripserr::cubical",
       filtration = "cubical",
-      parameters = list(threshold = threshold, method = method)
+      parameters = list(
+        max_dim = max_dim,
+        threshold = threshold_param,
+        construction = construction,
+        top_dim = top_dim,
+        embedded = embedded,
+        sublevel = sublevel
+      )
     )
   )
   

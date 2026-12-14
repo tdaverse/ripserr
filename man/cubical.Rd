@@ -18,7 +18,7 @@ cubical(x, ..., dataset = NULL)
   top_dim = FALSE,
   embedded = FALSE,
   sublevel = TRUE,
-  return_type = c("PHom", "persistence"),
+  output = c("PHom", "persistence"),
   ...,
   dataset = NULL,
   method = NULL
@@ -55,7 +55,7 @@ Alexander duality.}
 \item{sublevel}{Logical; whether to take the sublevel set filtration or else
 the superlevel set filtration.}
 
-\item{return_type}{class of output object; either \code{PHom} (default; legacy)
+\item{output}{class of output object; either \code{PHom} (default; legacy)
 or \code{persistence} (from the
 \strong{\href{https://cran.r-project.org/package=phutil}{phutil}} package)}
 

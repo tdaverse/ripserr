@@ -74,7 +74,7 @@ Additionally, errors on arrays with infinite entries are fixed and new unit test
 
 ## output class
 
-The new `return_type` parameter allows the user to specify whether to output persistence data in the legacy `'PHom'` class or the `'persistence'` class from {phutil}.
+The new `output` parameter allows the user to specify whether to output persistence data in the legacy `'PHom'` class or the `'persistence'` class from {phutil}.
 It defaults to `'PHom'` but will switch to `'persistence'` when the `'PHom'` class is deprecated in a future version.
 
 ## data

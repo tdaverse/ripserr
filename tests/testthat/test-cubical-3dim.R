@@ -58,10 +58,10 @@ test_that("3-dim calculation returns same values as validated tests", {
 
 test_that("specified class is returned", {
   # calculate 'PHom' object
-  expect_s3_class(cubical(test_data, return_type = "PHom"),
+  expect_s3_class(cubical(test_data, output = "PHom"),
                   "PHom")
   
   # calculate 'persistence' object
-  expect_s3_class(cubical(test_data, return_type = "persistence"),
+  expect_s3_class(cubical(test_data, output = "persistence"),
                   "persistence")
 })

@@ -20,7 +20,7 @@ vietoris_rips(x, ..., dataset = NULL)
   max_dim = 1L,
   threshold = NULL,
   modulus = 2L,
-  return_type = c("PHom", "persistence"),
+  output = c("PHom", "persistence"),
   ...,
   dataset = NULL
 )
@@ -30,7 +30,7 @@ vietoris_rips(x, ..., dataset = NULL)
   max_dim = 1L,
   threshold = NULL,
   modulus = 2L,
-  return_type = c("PHom", "persistence"),
+  output = c("PHom", "persistence"),
   ...,
   dataset = NULL
 )
@@ -64,7 +64,7 @@ vietoris_rips(x, ..., dataset = NULL)
 
 \item{modulus}{Integer; modulus of coefficient field (must be prime).}
 
-\item{return_type}{class of output object; either \code{PHom} (default; legacy)
+\item{output}{class of output object; either \code{PHom} (default; legacy)
 or \code{persistence} (from the
 \strong{\href{https://cran.r-project.org/package=phutil}{phutil}} package)}
 

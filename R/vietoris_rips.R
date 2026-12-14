@@ -23,7 +23,7 @@
 #' @param dim_lag time series lag factor between dimensions
 #' @param sample_lag time series lag factor between samples (rows)
 #' @param method currently only allows `"qa"` (quasi-attractor method)
-#' @param return_type class of output object; either `PHom` (default; legacy)
+#' @param output class of output object; either `PHom` (default; legacy)
 #'   or `persistence` (from the
 #'   **[phutil](https://cran.r-project.org/package=phutil)** package)
 #'
@@ -127,7 +127,7 @@ vietoris_rips.matrix <- function(
     max_dim = 1L,
     threshold = NULL,
     modulus = 2L,
-    return_type = c("PHom", "persistence"),
+    output = c("PHom", "persistence"),
     ...,
     dataset = NULL
 ) {
@@ -139,17 +139,21 @@ vietoris_rips.matrix <- function(
     if (missing(x)) x <- dataset
   }
   
+  # capture additional parameters passed by time series methods
+  dots <- list(...)
   # handle retired `p` argument
-  if ("p" %in% names(list(...))) {
+  if ("p" %in% names(dots)) {
     stop("The coefficient field order should be specified using `modulus`; ",
          "the `p` argument was previously non-functional should not be used.",
          call. = FALSE)
   }
+  extra_parameters <- dots[[".parameters"]]
+  if (is.null(extra_parameters)) extra_parameters <- list()
   
   # shortcut for special case (only 1 row should return empty PHom)
   if (nrow(x) == 1L) {
     return(switch(
-      match.arg(return_type),
+      match.arg(output),
       PHom = {
         lifecycle::deprecate_soft(
           "1.1.0",
@@ -163,10 +167,13 @@ vietoris_rips.matrix <- function(
         matrix(NA_real_, nrow = 0L, ncol = 3L),
         engine = "ripserr::vietoris_rips",
         filtration = "Vietoris-Rips",
-        parameters = list(
-          max_dim = max_dim,
-          threshold = threshold,
-          modulus = modulus
+        parameters = c(
+          list(
+            max_dim = max_dim,
+            threshold = threshold,
+            modulus = modulus
+          ),
+          extra_parameters
         )
       )
     ))
@@ -196,7 +203,7 @@ vietoris_rips.matrix <- function(
   
   # coerce to 'PHom' class
   ans <- switch(
-    match.arg(return_type),
+    match.arg(output),
     PHom = {
       lifecycle::deprecate_soft(
         "1.1.0",
@@ -210,10 +217,13 @@ vietoris_rips.matrix <- function(
       ans,
       engine = "ripserr::vietoris_rips",
       filtration = "Vietoris-Rips",
-      parameters = list(
-        max_dim = max_dim,
-        threshold = threshold,
-        modulus = modulus
+      parameters = c(
+        list(
+          max_dim = max_dim,
+          threshold = threshold,
+          modulus = modulus
+        ),
+        extra_parameters
       )
     )
   )
@@ -229,7 +239,7 @@ vietoris_rips.dist <- function(
     max_dim = 1L,
     threshold = NULL,
     modulus = 2L,
-    return_type = c("PHom", "persistence"),
+    output = c("PHom", "persistence"),
     ...,
     dataset = NULL
 ) {
@@ -269,7 +279,7 @@ vietoris_rips.dist <- function(
   
   # coerce to 'PHom' class
   ans <- switch(
-    match.arg(return_type),
+    match.arg(output),
     PHom = {
       lifecycle::deprecate_soft(
         "1.1.0",
@@ -340,7 +350,16 @@ vietoris_rips.numeric <- function(
   )
   
   # pass matrix to vietoris_rips.matrix
-  ans <- vietoris_rips.matrix(converted, ...)
+  ans <- vietoris_rips.matrix(
+    converted,
+    .parameters = list(
+      data_dim = data_dim,
+      dim_lag = dim_lag,
+      sample_lag = sample_lag,
+      method = method
+    ),
+    ...
+  )
   
   # return
   return(ans)
