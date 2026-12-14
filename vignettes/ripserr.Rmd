@@ -1,0 +1,217 @@
+---
+title: "Calculating Persistent Homology with ripserr"
+author: "Raoul R. Wadhwa, Matthew Piekenbrock, Jacob G. Scott"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Calculating Persistent Homology with ripserr}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(ripserr)
+```
+
+ripserr provides an R interface to Ripser-based engines for computing persistent homology. Its two primary functions are `vietoris_rips()`, which computes persistent homology of Vietoris--Rips filtrations on distance sets, coordinate matrices, and embedded time series, and `cubical()`, which computes persistent homology of cubical filtrations on numeric arrays encoding grids, images, and time series.
+
+In this vignette, we will generate simple data sets with clear topological features and use these functions to compute and describe those features.
+
+## Vietoris–Rips
+
+### Sample dataset
+
+We generate a point cloud using a sample of 2-dimensional points on the unit circle's circumference; this will be stored in a variable named `circle_df`.
+
+```{r vr-load-data}
+# create reproducible dataset
+set.seed(42)
+angles <- runif(25, 0, 2 * pi)
+circle_df <- data.frame(x = cos(angles),
+                        y = sin(angles))
+
+# take a peek at first 6 rows
+head(circle_df)
+```
+
+Above, each of the 25 rows represents a single point, with each of the 2 columns representing a Cartesian coordinate for a single dimension.
+Column `x` contains the $x$-coordinates of the 25 points and column `y` contains the respective $y$-coordinates.
+To confirm that the points in `circle_df` do lie on the circumference of a circle, we can quickly create a scatterplot.
+
+```{r vr-plot-circle, fig.width = 4, fig.height = 4.5}
+# scatterplot of circle_df
+plot(circle_df, xlab = "x", ylab = "y", main = "2-D circular point cloud")
+```
+
+### Calculating persistent homology
+
+Given that the points in `circle_df` were uniformly sampled from the circumference of a circle, without any error or noise, we expect a single prominent 1-cycle to be present in its persistent homology.
+The [Ripser](https://github.com/Ripser/ripser) C++ program, exposed to R by an [Rcpp](https://github.com/RcppCore/Rcpp) binding and wrapped by the exported function `vietoris_rips()`, performs calculations on a Vietoris–Rips filtration constructed on the input point cloud.
+These calculations obtain the persistence of homological features within `circle_df`, and they can be performed with a single line of R code.
+
+```{r vr-calc-hom}
+# calculate persistent homology
+circ_phom <- vietoris_rips(circle_df)
+
+# print first 6 features (ordered by dimension and birth)
+head(circ_phom)
+
+# print last 6 features (ordered by dimension and birth)
+tail(circ_phom)
+```
+
+Each row in the output data frame (named `circ_phom`) represents a single feature (cycle).
+As expected for `circle_df`, the homology matrix contains a single prominent 1-cycle (the last line in the tail).
+
+Although we suspect the feature to be a persistent 1-cycle, comparison with the other features in the homology matrix is required to confirm that it is exceptionally persistent.
+This task is done far more easily with an appropriate visualization (e.g. topological barcode or persistence diagram) than by eyeballing the contents of `circ_phom`.
+The [TDA](https://CRAN.R-project.org/package=TDA), [ggtda](https://github.com/tdaverse/ggtda), and [TDAstats](https://CRAN.R-project.org/package=TDAstats) R packages can be used to create such visualizations.
+Here we manually create a simple persistence diagram:
+
+```{r vr-plot-hom, fig.width = 4, fig.height = 4.5}
+plot(
+  circ_phom$birth, circ_phom$death,
+  asp = 1,
+  pch = circ_phom$dimension + 1, col = circ_phom$dimension + 1,
+  xlim = c(0, 2), ylim = c(0, 2),
+  xlab = "birth", ylab = "death",
+  main = "persistence of circular point cloud"
+)
+abline(a = 0, b = 1)
+```
+
+### Input formats
+
+Although we used a data frame to store the example point cloud, a matrix or dist object would work equally well.
+Let's test this out by creating the matrix and dist equivalents of `circle_df` and checking if the resulting `vietoris_rips()` outputs are equal using `base::all.equal()` to compare data frames.
+
+```{r vr-formats}
+# matrix format
+circ_mat <- as.matrix(circle_df)
+head(circ_mat)
+
+# dist object
+circ_dist <- dist(circ_mat)
+head(circ_dist)
+
+# calculate persistent homology of each
+mat_phom <- vietoris_rips(circ_mat)
+dist_phom <- vietoris_rips(circ_dist)
+
+# compare equality
+all.equal(circ_phom, mat_phom)
+all.equal(circ_phom, dist_phom)
+```
+
+`vietoris_rips()` also accepts time series input, but such input is first pre-processed into a point cloud, and this transformation is outside the scope of this vignette.
+
+### Options
+
+Ripser can calculate persistent homology with coefficients in various prime fields ($\mathbb{Z}/p\mathbb{Z}$).
+ripserr implements this functionality via the `modulus` parameter.
+(In this case, the results are the same.)
+
+```{r vr-prime-fields}
+# prime field Z/2Z (default)
+circ_phom2 <- vietoris_rips(circle_df)
+
+# prime field Z/5Z
+circ_phom5 <- vietoris_rips(circle_df, modulus = 5L)
+
+# confirm equal outputs
+all.equal(circ_phom2, circ_phom5)
+```
+
+### Output format
+
+Both `vietoris_rips()` and `cubical()` return a `PHom` object, which is a light wrapper around a data frame with 3 columns:
+
+1. `dimension`: if 0, represents a 0-cycle; if 1, represents a 1-cycle; and so on.
+1. `birth`: the filtration value at which this feature was first detected.
+1. `death`: the filtration value at which this feature was last detected.
+
+Persistence of a feature is generally defined as the length of the interval within which the feature exists.
+This can be calculated as the numerical difference between the second (birth) and third (death) columns of the homology data frame.
+The homology data frame is ordered by dimension, with the birth column used to compare features of the same dimension.
+
+## Cubical
+
+### Sample dataset
+
+We generate a lattice representing a 2-dimensional image; this will be stored in a variable named `sample_image`.
+
+```{r cub-load-data, fig.width = 4, fig.height = 4.5}
+# create dataset
+sample_image <- matrix(1, nrow = 10, ncol = 10)
+i <- 2:9
+j <- c(2, 9)
+sample_image[i, j] <- 0
+sample_image[j, i] <- 0
+
+# view as matrix
+sample_image
+
+# view as image
+graphics::image(
+  sample_image, useRaster = TRUE,
+  axes = FALSE, asp = 1
+)
+```
+
+Above, each of the 100 matrix entries corresponds to a single pixel in the image.
+
+### Calculating persistent homology
+
+Based on the image, we expect a 1-cycle to be detectable in the persistent homology of `sample_image`.
+The [CubicalRipser](https://arxiv.org/abs/2005.12692) C++ program, exposed to R by an [Rcpp](https://CRAN.R-project.org/package=Rcpp) binding and wrapped by the exported function `cubical()`, performs calculations via a cubical filtration constructed on the input array.
+These calculations obtain the persistent homology of `sample_image` and can be performed with a single line of R code.
+
+```{r cub-calc}
+# calculate persistent homology
+image_phom <- cubical(sample_image)
+
+# print `cubical` output
+image_phom
+
+# print features
+head(image_phom)
+```
+
+Each row in `image_phom` represents a single feature.
+As expected for `sample_image`, the homology data frame contains a single 1-cycle.
+The output uses the same `PHom` format described above for Vietoris–Rips.
+
+### Input formats
+
+`cubical()` accepts numeric arrays, matrices, vectors, and time series.
+For example, the same 2-dimensional data can be passed as a matrix or as an array, and a 1-dimensional grid can be passed as a numeric vector.
+
+```{r cub-formats}
+# matrix and array formats
+all.equal(cubical(sample_image), cubical(as.array(sample_image)))
+
+# 1-dimensional numeric vector
+cubical(as.numeric(c(0, 1, 0, 1, 0)))
+```
+
+### Options
+
+`cubical()` provides options for controlling the construction of the cubical filtration, for example `sublevel = FALSE` computes superlevel set persistent homology.
+
+```{r cub-superlevel}
+# superlevel set filtration
+image_phom_sup <- cubical(sample_image, sublevel = FALSE)
+
+# print output
+image_phom_sup
+
+# print features
+head(image_phom_sup)
+```
