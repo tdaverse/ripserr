@@ -2,71 +2,70 @@
 % Please edit documentation in R/vietoris_rips.R
 \name{vietoris_rips}
 \alias{vietoris_rips}
+\alias{vietoris_rips.numeric}
+\alias{vietoris_rips.ts}
 \alias{vietoris_rips.data.frame}
 \alias{vietoris_rips.matrix}
 \alias{vietoris_rips.dist}
-\alias{vietoris_rips.numeric}
-\alias{vietoris_rips.ts}
 \alias{vietoris_rips.mts}
 \alias{vietoris_rips.default}
-\title{Calculate Persistent Homology via a Vietoris-Rips Complex}
+\title{Vietoris-Rips persistent homology via \code{Ripser}}
 \usage{
-vietoris_rips(dataset, ...)
+vietoris_rips(x, ..., dataset = NULL)
 
-\method{vietoris_rips}{data.frame}(dataset, ...)
+\method{vietoris_rips}{data.frame}(x, ..., dataset = NULL)
 
 \method{vietoris_rips}{matrix}(
-  dataset,
+  x,
   max_dim = 1L,
-  threshold = -1,
-  p = 2L,
-  dim = NULL,
+  threshold = NULL,
+  modulus = 2L,
   return_type = c("PHom", "persistence"),
-  ...
+  ...,
+  dataset = NULL
 )
 
 \method{vietoris_rips}{dist}(
-  dataset,
+  x,
   max_dim = 1L,
-  threshold = -1,
-  p = 2L,
-  dim = NULL,
+  threshold = NULL,
+  modulus = 2L,
   return_type = c("PHom", "persistence"),
-  ...
+  ...,
+  dataset = NULL
 )
 
 \method{vietoris_rips}{numeric}(
-  dataset,
+  x,
   data_dim = 2L,
   dim_lag = 1L,
   sample_lag = 1L,
   method = "qa",
-  ...
+  ...,
+  dataset = NULL
 )
 
-\method{vietoris_rips}{ts}(dataset, data_dim = max(tsp(dataset)[3], 2), ...)
+\method{vietoris_rips}{ts}(x, data_dim = max(tsp(x)[3], 2), ..., dataset = NULL)
 
-\method{vietoris_rips}{mts}(dataset, data_dim = max(tsp(dataset)[3], 2), ...)
+\method{vietoris_rips}{mts}(x, data_dim = max(tsp(x)[3], 2), ..., dataset = NULL)
 
-\method{vietoris_rips}{default}(dataset, ...)
+\method{vietoris_rips}{default}(x, ..., dataset = NULL)
 }
 \arguments{
-\item{dataset}{object on which to calculate persistent homology}
+\item{x}{Object (data set) for which to compute persistent homology.}
 
-\item{...}{other relevant parameters}
+\item{...}{Arguments passed to methods.}
 
-\item{max_dim}{maximum dimension of persistent homology features to be
-calculated}
+\item{dataset}{Deprecated; use \code{x} instead.}
 
-\item{threshold}{maximum simplicial complex diameter to explore}
+\item{max_dim}{Integer; maximum dimension of persistent pairs to compute.}
 
-\item{p}{prime field in which to calculate persistent homology}
+\item{threshold}{Numeric; diameter at which to censor the filtration.}
 
-\item{dim}{deprecated; passed to \code{max_dim} or ignored if \code{max_dim} is
-specified}
+\item{modulus}{Integer; modulus of coefficient field (must be prime).}
 
-\item{return_type}{class of output object; either \code{"PHom"} (default; legacy)
-or \code{"persistence"} (from the
+\item{return_type}{class of output object; either \code{PHom} (default; legacy)
+or \code{persistence} (from the
 \strong{\href{https://cran.r-project.org/package=phutil}{phutil}} package)}
 
 \item{data_dim}{desired end data dimension (for \code{"ts"}, defaults to obs/time
@@ -79,45 +78,62 @@ if > 1)}
 \item{method}{currently only allows \code{"qa"} (quasi-attractor method)}
 }
 \value{
-\code{"PHom"} or \code{\link[phutil:as_persistence]{"persistence"}} object
+\code{PHom} or \code{\link[phutil:as_persistence]{persistence}} object
 }
 \description{
-This function is an R wrapper for the Ripser C++ library to
-calculate persistent homology. For more information on the C++ library, see
-\url{https://github.com/Ripser/ripser}. For more information on how objects of
-different classes are evaluated by \code{vietoris_rips}, read the Details
-section below.
+Compute the persistent homology of a Vietoris-Rips filtration
+constructed from a distance matrix. \code{vietoris_rips()} wraps bindings to the
+C++ library \href{https://github.com/Ripser/ripser}{\code{Ripser}} with pre- and
+post-processing conveniences.
 }
 \details{
-\code{vietoris_rips.data.frame} assumes \code{dataset} is a point cloud, with each row
-representing a point and each column representing a dimension.
+A \emph{Vietoris-Rips complex} \eqn{R_d(X)} is constructed on a point
+cloud (a finite metric space) \eqn{X} for a diameter \eqn{d} as a simplex
+for every vertex set of diameter at most \eqn{d}. The \emph{Vietoris-Rips
+filtration} comprises the nested sequence of VR complexes \eqn{\empty
+  \subseteq \cdots \subseteq R_d(X) \subseteq \cdots \subseteq K(X)}, where
+\eqn{K(X)} is the complete complex on \eqn{X}.
 
-\code{vietoris_rips.matrix} currently assumes \code{dataset} is a point cloud (similar
-to \code{vietoris_rips.data.frame}). Currently in the process of adding network
-representation to this method.
-
-\code{vietoris_rips.dist} takes a \code{dist} object and calculates persistent homology
-based on pairwise distances. The \code{dist} object could have been calculated
-from a point cloud, network, or any object containing elements from a finite
-metric space.
-
-\code{vietoris_rips.numeric} and \code{vietoris_rips.ts} both calculate persistent
-homology of a time series object. The time series object is converted to a
-matrix using the sliding window embedding introduced in Perea & Harer (2015)
-\url{doi:10.1007/s10208-014-9206-z} and used to obtain quasi-attractors in Umeda
-(2017) \url{doi:10.1527/tjsai.D-G72}. Persistent homology of the resulting matrix
-is then calculated. (NB: If a multi-time series is unclassed, then method
-dispatch will pass it to \code{vietoris_rips.matrix}).
+\code{vietoris_rips()} has two primary S3 methods: \code{\link[stats:dist]{dist}}, to
+which \link[base:matrix]{matrices} and \link[base:data.frame]{data frames} are
+transformed during dispatch, and \code{numeric}, to which uni- and multivariate
+\link[stats:ts]{time series} are transformed. Time series are transformed to
+matrices via the Takens (sliding window) embedding proposed in Perea &
+Harer (2015) \url{doi:10.1007/s10208-014-9206-z} and used to obtain
+quasi-attractors in Umeda (2017) \url{doi:10.1527/tjsai.D-G72}. (NB: If a
+multi-time series is unclassed, then method dispatch will pass it to
+\code{vietoris_rips.matrix}).
 }
+\section{Limits}{
+ Point cloud size \eqn{n} is bounded by the simplex index
+used by \code{Ripser}: computing up to dimension \eqn{k} requires the binomial
+coefficient \eqn{\binom{n}{k + 2}} to fit in a signed 64-bit integer
+(\eqn{2^{63} - 1}) with default bindings, 56-bit (\eqn{2^{55} - 1}) with
+coefficient fields enabled. Memory is quadratic with \eqn{n} and will limit
+practical use.
+}
+
+\section{Version}{
+
+The package binds \code{Ripser} adapted from version \verb{1.2.1+} at commit
+\verb{01add51ff64aaf40889483260cc5c3b7d0f2a1e7}.
+}
+
 \examples{
 
-# create a 2-d point cloud of a circle (100 points)
-num.pts <- 100
-rand.angle <- runif(num.pts, 0, 2*pi)
-pt.cloud <- cbind(cos(rand.angle), sin(rand.angle))
-
-# calculate persistent homology (num.pts by 3 numeric matrix)
-( pers.hom <- vietoris_rips(pt.cloud) )
+# create a 2-D point cloud of a circle
+set.seed(946676)
+theta <- runif(100, 0, 2*pi)
+pc <- cbind(cos(theta), sin(theta))
+plot(pc, asp = 1)
+# calculate persistent homology
+( ph <- vietoris_rips(pc) )
+# inspect features
+head(ph)
+tail(ph)
+# impose thresholds
+tail(vietoris_rips(pc, threshold = 1))
+tail(vietoris_rips(pc, threshold = .2))
 
 # sliding window persistent homology
 ( ld.phom <- vietoris_rips(ldeaths, data_dim = 12) )
@@ -136,4 +152,5 @@ plot(
   xlim = c(0, 1600), ylim = c(0, 1600), asp = 1
 )
 abline(a = 0, b = 1)
+
 }

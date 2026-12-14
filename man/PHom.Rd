@@ -22,10 +22,10 @@ death data or \code{character} representing column name}
 \code{PHom} instance
 }
 \description{
-PHom() creates instances of \code{PHom} objects, which are convenient containers
-for persistence data. Generally, data frame (or similar) objects are used
-to create \code{PHom} instances with users specifying which columns contain
-dimension, birth, and death details for each feature.
+\code{PHom()} creates instances of \code{PHom} objects, which are
+convenient containers for persistence data. Generally, data frame (or
+similar) objects are used to create \code{PHom} instances with users specifying
+which columns contain dimension, birth, and death details for each feature.
 }
 \examples{
 # construct data frame with valid persistence data

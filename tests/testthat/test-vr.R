@@ -28,10 +28,24 @@ test_that("basic vietoris-rips works", {
 test_that("degree-0 vietoris-rips agrees with single-linkage", {
   euro_n <- attr(eurodist, "Size")
   euro_sl <- hclust(eurodist, method = "single")
-  euro_vr <- vietoris_rips(eurodist, max_dim = 0)
   
+  # no (i.e. infinite) threshold
+  euro_vr <- vietoris_rips(eurodist, max_dim = 0)
   expect_equal(euro_vr$birth, rep(0, euro_n))
   expect_equal(euro_vr$death, c(euro_sl$height, Inf))
+  
+  # finite threshold
+  euro_vr <- vietoris_rips(eurodist, max_dim = 0, threshold = 600)
+  expect_equal(euro_vr$birth, rep(0, euro_n))
+  expect_equal(
+    euro_vr$death[which(euro_sl$height < 600)],
+    euro_sl$height[euro_sl$height < 600]
+  )
+  expect_equal(
+    length(which(is.na(euro_vr$death))),
+    length(which(euro_sl$height >= 600))
+  )
+  expect_equal(length(which(is.infinite(euro_vr$death))), 1L)
 })
 
 # generate dataset (set seed for reproducibility, altho new one would be fine)
@@ -52,15 +66,21 @@ test_that("consistency across generic methods for tidy data", {
   expect_equal(mat_phom, dist_phom)
 })
 
-test_that("`dim` deprecation warns and replaces", {
-  # use data above, print warnings
-  expect_warning(vietoris_rips(circle_mat, dim = 1L), "max_dim")
-  expect_warning(vietoris_rips(circle_dist, dim = 1L), "max_dim")
-  # use data above, prefer `max_dim`
-  expect_warning(
-    circle_vr <- vietoris_rips(circle_dist, dim = 1L, max_dim = 0L)
-  )
-  expect_lt(max(circle_vr$dimension), 1L)
+test_that("`dataset` is deprecated (but still works)", {
+  mat_warned <- NULL
+  dist_warned <- NULL
+  expect_warning(mat_warned <- vietoris_rips(dataset = circle_mat), "dataset")
+  expect_warning(dist_warned <- vietoris_rips(dataset = circle_dist), "dataset")
+  expect_equal(mat_warned, vietoris_rips(circle_mat))
+  expect_equal(dist_warned, vietoris_rips(circle_dist))
+})
+
+# BRACE: Merge note for `coefficients`: update its new test-vr-modulus.R from `p
+# =` to `modulus =`; replace its `p` validation tests with the new "p now
+# errors" test.
+test_that("`p` errors and `modulus` replaces it", {
+  expect_error(vietoris_rips(circle_mat, p = 5L), "modulus")
+  expect_silent(vietoris_rips(circle_mat, modulus = 5L))
 })
 
 test_that("consistency across generic methods for time series", {
@@ -93,4 +113,25 @@ test_that("specified class is returned", {
                   "persistence")
   expect_s3_class(vietoris_rips(circle_dist, return_type = "persistence"),
                   "persistence")
+})
+
+test_that("sub-float, sup-double differences are detected", {
+  # equilateral triangle
+  a <- rbind(
+    c(0,0),
+    c(sqrt(3)/2,.5),
+    c(sqrt(3)/2,-.5)
+  )
+  
+  # unrounded distances
+  d <- dist(a)
+  # persistent homology does not detect rounding (at double-ish tolerance)
+  p <- vietoris_rips(d)
+  expect_true(max(abs(p$death[1:2] - 1)) < 1e-14)
+  
+  # distances rounded to precision between float and double
+  d <- dist(round(a, digits = 13L))
+  # persistent homology detects rounding (fails when Ripser uses floats)
+  p <- vietoris_rips(d)
+  expect_false(max(abs(p$death[1:2] - 1)) < 1e-14)
 })

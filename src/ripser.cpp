@@ -84,7 +84,7 @@ template <class Key> using hash = std::hash<Key>;
 
 #endif
 
-typedef float value_t;
+typedef double value_t;
 typedef int64_t index_t;
 typedef uint16_t coefficient_t;
 
@@ -413,7 +413,7 @@ template <typename DistanceMatrix> class ripser {
 	const DistanceMatrix dist;
 	const index_t n, dim_max;
 	const value_t threshold;
-	const float ratio;
+	const double ratio;
 	const coefficient_t modulus;
 	const binomial_coeff_table binomial_coeff;
 	const std::vector<coefficient_t> multiplicative_inverse;
@@ -436,7 +436,7 @@ public:
   // ripserq: Accumulate pairs in an object to be returned to the user.
   std::vector<std::vector<std::pair<value_t, value_t>>> persistence_pairs;
   
-	ripser(DistanceMatrix&& _dist, index_t _dim_max, value_t _threshold, float _ratio,
+	ripser(DistanceMatrix&& _dist, index_t _dim_max, value_t _threshold, double _ratio,
 	       coefficient_t _modulus)
 	    : dist(std::move(_dist)), n(dist.size()),
 	      dim_max(std::min(_dim_max, index_t(dist.size() - 2))), threshold(_threshold),
@@ -671,8 +671,17 @@ public:
 #endif
 		  // ripserq: Accumulate pairs in an object to be returned to the user.
 #ifdef COLLECT_PERSISTENCE_PAIRS
-    for (index_t i = 0; i < n; ++i)
-      if (dset.find(i) == i) persistence_pairs[0].emplace_back(0.0, std::numeric_limits<value_t>::infinity());
+		// ripserq: `quiet_NaN()` for all but earliest (index) unpaired birth.
+		bool first_component_paired = false;
+		for (index_t i = 0; i < n; ++i) {
+		  if (dset.find(i) != i) continue;
+		  if (first_component_paired) {
+		    persistence_pairs[0].emplace_back(0.0, std::numeric_limits<value_t>::quiet_NaN());
+		  } else {
+		    persistence_pairs[0].emplace_back(0.0, std::numeric_limits<value_t>::infinity());
+		    first_component_paired = true;
+		  }
+		}
 #endif
 	}
 
@@ -863,7 +872,8 @@ public:
 #endif
 				  // ripserq: Accumulate pairs in an object to be returned to the user.
 #ifdef COLLECT_PERSISTENCE_PAIRS
-				  persistence_pairs[dim].emplace_back(diameter, std::numeric_limits<value_t>::infinity());
+				  // ripserq: `quiet_NaN()` for deaths that subceed threshold.
+				  persistence_pairs[dim].emplace_back(diameter, std::numeric_limits<value_t>::quiet_NaN());
 #endif
 					break;
 				}
@@ -1257,7 +1267,7 @@ int main(int argc, char** argv) {
 
 	index_t dim_max = 1;
 	value_t threshold = std::numeric_limits<value_t>::max();
-	float ratio = 1;
+	double ratio = 1;
 	coefficient_t modulus = 2;
 
 	for (index_t i = 1; i < argc; ++i) {
@@ -1272,12 +1282,12 @@ int main(int argc, char** argv) {
 		} else if (arg == "--threshold") {
 			std::string parameter = std::string(argv[++i]);
 			size_t next_pos;
-			threshold = std::stof(parameter, &next_pos);
+			threshold = std::stod(parameter, &next_pos);
 			if (next_pos != parameter.size()) print_usage_and_exit(-1);
 		} else if (arg == "--ratio") {
 			std::string parameter = std::string(argv[++i]);
 			size_t next_pos;
-			ratio = std::stof(parameter, &next_pos);
+			ratio = std::stod(parameter, &next_pos);
 			if (next_pos != parameter.size()) print_usage_and_exit(-1);
 		} else if (arg == "--format") {
 			std::string parameter = std::string(argv[++i]);
@@ -1382,7 +1392,7 @@ int main(int argc, char** argv) {
 #endif
 
 // [[Rcpp::export()]]
-Rcpp::List ripser_cpp_dist(const Rcpp::NumericVector &dataset, int dim, double thresh, float ratio, int p) {
+Rcpp::List ripser_cpp_dist(const Rcpp::NumericVector &dataset, int dim, double thresh, double ratio, int p) {
   std::vector<value_t> distances(dataset.begin(), dataset.end());
   
   compressed_lower_distance_matrix dist(compressed_upper_distance_matrix(std::move(distances)));
@@ -1404,7 +1414,10 @@ Rcpp::List ripser_cpp_dist(const Rcpp::NumericVector &dataset, int dim, double t
     Rcpp::NumericMatrix mat(pairs.size(), 2);
     for (size_t i = 0; i < pairs.size(); ++i) {
       mat(i, 0) = pairs[i].first;
-      mat(i, 1) = pairs[i].second;
+      if (std::isnan(pairs[i].second))
+        mat(i, 1) = NA_REAL;
+      else
+        mat(i, 1) = pairs[i].second;
     }
     output[d] = mat;
   }

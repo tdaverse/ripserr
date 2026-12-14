@@ -27,22 +27,28 @@ close_to_integer <- function(x, epsilon = 1e-6) {
 }
 
 #####PARAMETER VALIDATION FUNCTIONS#####
+# BRACE: Merge note for `coefficients`: it adds a `p < 2` check in
+# validate_params_vr(); rename that check and its message to `modulus` and
+# retain it.
 # make sure parameters for vietoris_rips make sense
-validate_params_vr <- function(max_dim, threshold, p) {
+validate_params_vr <- function(max_dim, threshold, modulus) {
   # stuff for max_dim
   error_integer(max_dim, "max_dim")
   
   if (max_dim < 0) {
-    stop(paste("max_dim parameter must be nonnegative, passed value =",
+    stop(paste("max_dim parameter must be non-negative, passed value =",
                max_dim))
   }
   
   # stuff for threshold
   error_class(threshold, "threshold", c("integer", "numeric"))
+  if (threshold < 0) {
+    stop(paste("`threshold` must be non-negative, passed value = ", threshold))
+  }
   
-  # stuff for p
+  # stuff for modulus
   # primality is checked in C++
-  error_integer(p, "p")
+  error_integer(modulus, "modulus")
 }
 
 # make sure parameters for vietoris_rips time series make sense
@@ -60,7 +66,7 @@ validate_params_ts_vr <- function(vec_len,
   # max_dim checks
   # error_integer(max_dim, "max_dim")
   # if (max_dim < 0) {
-  #   stop(paste("max_dim parameter must be nonnegative, passed value =",
+  #   stop(paste("max_dim parameter must be non-negative, passed value =",
   #              max_dim))
   # } else if (max_dim > data_dim - 1) {
   #   stop(paste("max_dim must be at least 1 less than data_dim, passed",
@@ -105,120 +111,108 @@ validate_params_ts_vr <- function(vec_len,
 }
 
 # make sure parameters for cubical make sense
-validate_params_cub <- function(threshold, method) {
+validate_params_cub <- function(threshold) {
   # stuff for threshold
   error_class(threshold, "threshold", c("numeric", "integer"))
-  
-  # stuff for method
-  if (!(method %in% c("lj", "cp"))) {
-    stop(paste("method parameter must be either \"lj\" or \"cp\", passed",
-               "value =", method))
-  }
 }
 
-# make sure valid dataset is used for cubical
-validate_arr_cub <- function(dataset) {
-  # make sure correct class (in case generic method manually called)
-  error_class(dataset, "dataset", "array")
+# make sure valid x is used for cubical
+validate_arr_cub <- function(x, top_dim = FALSE) {
+  dims <- dim(x)
   
-  # dataset should have either 2, 3, or 4 dimensions (only ones supported)
-  if (!(length(dim(dataset)) %in% seq(4))) {
-    stop(paste("dataset parameter must have either 2, 3, or 4 dimensions,",
-               "passed argument has", length(dim(dataset)), "dimensions"))
+  # make sure correct class (in case generic method manually called)
+  error_class(x, "x", "array")
+  
+  # x should have 1, 2, 3, or 4 dimensions (only ones supported)
+  if (!(length(dims) %in% seq(4))) {
+    stop(paste("x parameter must have at most 4 dimensions,",
+               "passed argument has", length(dims), "dimensions"))
   }
   
   # ensure array contains numeric values
-  if (!is.numeric(dataset)) {
-    stop(paste("dataset parameter must contain numeric values, passed",
+  if (!is.numeric(x)) {
+    stop(paste("x parameter must contain numeric values, passed",
                "argument does not (per `base::is.numeric`)"))
   }
   
-  # make sure dataset contains at least 1 value
-  if (prod(dim(dataset)) == 0) {
-    stop(paste("dataset parameter must contain at least 1 value"))
+  # make sure x contains at least 1 value
+  if (prod(dims) == 0) {
+    stop(paste("x parameter must contain at least 1 value"))
   }
   
-  # make sure dataset is not too large
-  if (length(dim(dataset)) == 1L) {
-    if (dim(dataset) > 2000) {
-      stop(paste("Max size for dim 1 = 2000; passed size =", dim(dataset)))
-    }
-  } else if (length(dim(dataset)) == 2) {
-    if (dim(dataset)[1] > 2000 |
-        dim(dataset)[2] > 1000) {
-      stop(paste("Max size for dim 2 = 2000 x 1000; passed size =",
-                 dim(dataset)[1], "x", dim(dataset)[2]))
-    }
-  } else if (length(dim(dataset)) == 3) {
-    if (sum(dim(dataset) < 512) < 3) {
-      stop(paste("Max size for dim 3 = 512 x 512 x 512; passed size =",
-                 dim(dataset)[1], "x", dim(dataset)[2], "x", dim(dataset)[3]))
-    }
-  } else if (length(dim(dataset)) == 4) {
-    if (sum(dim(dataset) < 64) < 4) {
-      stop(paste("Max size for dim 4 = 64 x 64 x 64 x 64; passed size =",
-                 dim(dataset)[1], "x", dim(dataset)[2], "x", dim(dataset)[3],
-                 "x", dim(dataset)[4]))
-    }
-  }
+  # # make sure x is not too large (when planar fast path is not used):
+  # # reject axes the C++ 15-bit coordinate encoding cannot represent
+  # CUBE_MAX_AXIS <- 32760L
+  # ndim <- length(dims)
+  # full_dims <- c(dims, rep(1L, 4L - ndim))
+  # alexander <- isTRUE(top_dim) && ndim > 1L && all(dims > 1L)
+  # planar_fast <- ndim <= 2L && ! alexander
+  # if (! planar_fast) {
+  #   too_long <- which(full_dims > CUBE_MAX_AXIS)
+  #   if (length(too_long) > 0L) {
+  #     axis <- too_long[1L]
+  #     stop("input axis ", axis, " of length ", full_dims[axis],
+  #          " exceeds the maximum ", CUBE_MAX_AXIS, " supported")
+  #   }
+  # }
   
   # no missing values
-  if (!all(stats::complete.cases(dataset))) {
-    stop(paste("dataset parameter must not have any missing values, passed",
-               "argument contains", sum(!stats::complete.cases(dataset)),
+  if (!all(stats::complete.cases(x))) {
+    stop(paste("x parameter must not have any missing values, passed",
+               "argument contains", sum(!stats::complete.cases(x)),
                "missing values"))
   }
 }
 
-validate_mat_vr <- function(dataset) {
+validate_mat_vr <- function(x) {
   # correct class
-  error_class(dataset, "dataset", "matrix")
+  error_class(x, "x", "matrix")
   
   # min size
-  if (nrow(dataset) < 1) {
-    stop(paste("dataset parameter must have at least 1 row, number of rows in",
-               "passed dataset =", nrow(dataset)))
-  } else if (ncol(dataset) < 2) {
-    stop(paste("dataset parameter must have at least 2 columns, number of",
-               "columns in passed dataset =", ncol(dataset)))
+  if (nrow(x) < 1) {
+    stop(paste("x parameter must have at least 1 row, number of rows in",
+               "passed x =", nrow(x)))
+  } else if (ncol(x) < 2) {
+    stop(paste("x parameter must have at least 2 columns, number of",
+               "columns in passed x =", ncol(x)))
   }
   
   # no missing elements
-  if (!all(stats::complete.cases(dataset))) {
-    stop(paste("dataset parameter must not have any missing values, rows with",
+  if (!all(stats::complete.cases(x))) {
+    stop(paste("x parameter must not have any missing values, rows with",
                "missing values in passed data frame =",
-               which(!stats::complete.cases(dataset))))
+               which(!stats::complete.cases(x))))
   }
   
   # all numeric elements
-  if (!is.numeric(dataset)) {
-    stop("dataset must contain numeric values, passed dataset has class =",
-         class(dataset))
+  if (!is.numeric(x)) {
+    stop("x must contain numeric values, passed x has class =",
+         class(x))
   }
 }
 
-validate_dist_vr <- function(dataset) {
+validate_dist_vr <- function(x) {
   # correct class
-  error_class(dataset, "dataset", "dist")
+  error_class(x, "x", "dist")
   
   # min size
-  if (attr(dataset, "Size") < 3) {
-    stop("dataset parameter must contain at least 3 elements, passed dist",
-         "object contains", attr(dataset, "Size"), "elements")
+  if (attr(x, "Size") < 3) {
+    stop("x parameter must contain at least 3 elements, passed dist",
+         "object contains", attr(x, "Size"), "elements")
   }
   
   # no missing elements
-  if (!all(stats::complete.cases(dataset))) {
-    stop(paste("dataset parameter must not have any missing values, elements",
+  if (!all(stats::complete.cases(x))) {
+    stop(paste("x parameter must not have any missing values, elements",
                "that are missing values inmissing values in passed dist =",
-               which(!stats::complete.cases(dataset))))
+               which(!stats::complete.cases(x))))
   }
   
   # all numeric elements
-  if (!all(is.numeric(dataset))) {
-    stop(paste("dataset parameter must only contain numeric values, elements",
+  if (!all(is.numeric(x))) {
+    stop(paste("x parameter must only contain numeric values, elements",
                "in passed dist object that are not numeric =",
-               which(!is.numeric(dataset))))
+               which(!is.numeric(x))))
   }
 }
 
