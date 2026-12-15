@@ -367,12 +367,12 @@ vietoris_rips.numeric <- function(
     vietoris_rips.matrix,
     c(
       list(converted),
-      .parameters = list(
+      list(.parameters = list(
         embed_dim = embed_dim,
         embed_delay = embed_delay,
         stride = stride,
         method = method
-      ),
+      )),
       dots
     )
   )
