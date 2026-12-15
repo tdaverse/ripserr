@@ -1,0 +1,191 @@
+---
+title: "Modeling Lung Cancer Survival with Persistent Feature Curves"
+author: "Raoul R. Wadhwa"
+date: "`r Sys.Date()`"
+bibliography: medical-image-analysis.bib
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Medical Image Draft}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+Persistent Homology has been applied to a diverse array of research topics including medical imaging. Recently, we found a persistence homology metric calculated using cubical complexes to be associated with survival [@Somasundaram2021]. In this vignette, we will demonstrate how this metric was calculated using imaging data from the original study. 
+
+## Medical Imaging Data Background
+
+A Computed Tomography (CT) scan is often used to diagnose and monitor lung cancer. CT Scans are 3-dimensional grayscale images where the color of a voxel reflects the tissue imaged. For example, air tends to appear darker whereas bone is lighter. Rather than showing the whole CT scan, we used segmentation data to zoom in on the tumor:
+
+```{r load-data}
+# read the stack of cropped lung cancer images
+radiomics_segments <- readRDS("radiomics.segments.rds")
+# radiogenomics_segments <- readRDS("radiogenomics.segments.rds")
+```
+
+We store the first patient tumor image from the cohort in the variable `img` and display a slice that shows a good view of tumor and a calcification (bright spot in upper-right):
+
+```{r view-slice, fig.width = 4, fig.height = 4}
+# select the cropped lung CT scan of the first patient
+img <- radiomics_segments[[1]]
+# view 13th slice
+image(
+  img[[13]],
+  col = grey(0:2041/2041),
+  axes = FALSE, asp = 1,
+  xlab = "", ylab = "",
+  mar = c(0,0,0,0)
+)
+```
+
+Viewing all 21 slices together gives us a sense of how they stack to form the 3D image:
+
+```{r view-stack, fig.width = 6, fig.height = 3}
+# view all slices
+op <- par(mfrow = c(3, 7), mar = c(0, 0, 0, 0))
+for (i in 1:length(img)) {
+  image(
+    img[[i]],
+    col = grey(0:2041/2041),
+    axes = FALSE, asp = 1,
+    xlab = "", ylab = "",
+    mar = c(0,0,0,0)
+  )
+}
+par(op)
+```
+
+## Calculating Persistent Homology
+
+We first convert our image stack (a list) to a numeric array. We then compute the cubical persistence of the image stack using the `cubical()` function:
+
+```{r persistence}
+library(ripserr)
+# convert list to array
+img_arr <- simplify2array(img)
+# calculate persistent homology
+img_cph <- cubical(img_arr)
+```
+
+We can visualize the persistent homology using a barcode:
+
+```{r barcode, fig.width = 6, fig.height = 5}
+# output is a data frame with a `PHom` wrapper class
+plot(
+  x = range(img_cph[, 2:3], na.rm = TRUE, finite = TRUE),
+  y = c(0, nrow(img_cph) + 1),
+  type = "n",
+  xlab = "Filtration parameter (HU)", ylab = NA
+)
+# plot the feature segments as ordered in the output
+with(
+  img_cph,
+  segments(
+    x0 = birth, x1 = death,
+    y0 = seq(nrow(img_cph)), y1 = seq(nrow(img_cph)),
+    col = dimension + 1
+  )
+)
+```
+
+Note that Hounsfield units, represented in the image by contrast, range from -1024 (black) to 3071 (white). Without any scaling, we expect the features to exist in this range.
+
+## Creating Feature Curves
+
+For a survival analysis, we need discrete metrics. For this, we converted the barcode into a topological feature curve: For a given feature dimension, we count the number of bars at points along the `x` axis. We also calculate a curve for the sum of all features.
+
+```{r feat_curve}
+# function to count total features at each HU threshold value
+feature_curve <- function(phom, min, max, res) {
+  by <- (max - min) / res
+  check_seq <- seq(min, max, by)
+  mat <- cbind(rep(0, length(check_seq)), check_seq)
+  for (i in 1:length(check_seq)) {
+    tally <- sum(check_seq[i] >= phom[, 2] & check_seq[i] <= phom[, 3])
+    mat[i, 1] <- tally
+  }
+  return(mat[, c(2,1)])
+}
+
+# dimension-specific feature curves
+fc_0 <- feature_curve(
+  subset(img_cph, dimension == 0),
+  min = -1024, max = 3071, res = 1000
+)
+fc_1 <- feature_curve(
+  subset(img_cph, dimension == 1),
+  min = -1024, max = 3071, res = 1000
+)
+fc_2 <- feature_curve(
+  subset(img_cph, dimension == 2),
+  min = -1024, max = 3071, res = 1000
+)
+
+# total feature curve
+fc_total <- feature_curve(img_cph, min = -1024, max = 3071, res = 1000)
+```
+
+After computing the feature curves, we visualize them for each dimension.
+
+```{r feat_plot, fig.width = 6, fig.height = 5}
+# bind all feature curves into one data frame
+fc_df <- cbind(fc_total, fc_0[, 2], fc_1[, 2], fc_2[, 2])
+colnames(fc_df) <- c("HU", "total", "zero", "one", "two")
+fc_df <- as.data.frame(fc_df)
+# overlay feature curves
+plot(
+  x = c(-1500, 2200),
+  y = range(unlist(subset(fc_df, select = -HU))),
+  type = "n",
+  xlab = "Filtration parameter (HU)", ylab = "Number of features"
+)
+# curve colors
+fc_col <- c("#000000", "#f15f36", "#25af35", "#5388fb")
+# highlight 0-dimensional curves, the focus of the study
+fc_col[-2] <- paste0(fc_col[-2], "22")
+for (i in 2:5) {
+  lines(fc_df$HU, fc_df[[i]], lwd = 2, col = fc_col[i - 1])
+}
+legend(
+  "topright",
+  legend = c("Total", "0D", "1D", "2D"),
+  lwd = 2, col = fc_col,
+  bty = "n"
+)
+```
+
+(The Hounsfield range beyond 2000 contains no features.)
+
+## Calculating Moments of the Distribution
+
+We calculated the raw moments of the feature curves to use in our survival analysis. Using a proportional hazards model, we found the fist moment of the zero-dimensional topological feature curve to predict survival. This moment represents the average number of zero-dimensional features through filtration of the image.
+
+```{r moments}
+# calculate raw moments
+# pass the feature curve column to `x` and specify the moment with `degree`
+raw_moment <- function(x, degree) {
+  len <- length(x)
+  val <- sum(x^degree)
+  return(val / len)
+}
+fc_moments <- sapply(2:5, function(i) {
+  sapply(1:4, function(d) {
+    raw_moment(fc_df[[i]], d)
+  })
+})
+dimnames(fc_moments) <- list(
+  paste("moment", 1:4),
+  paste0(names(fc_df)[-1], "-dim curve")
+)
+signif(fc_moments, 2)
+```
+
+The whole reproducible codebase is on [this public repository](https://github.com/eashwarsoma/TDA-Lung-Phom-Reproducible).
+
+## References
