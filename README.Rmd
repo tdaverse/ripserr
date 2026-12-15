@@ -62,7 +62,7 @@ head(quake_vr)
 tail(quake_vr)
 ```
 
-`vietoris_rips()` applies the Takens embedding to time series (and numeric vectors) before computing PH:
+`vietoris_rips()` applies the Takens embedding to (univariate or multivariate) time series before computing PH:
 
 ```{r vr-ts}
 plot(ldeaths)
@@ -83,11 +83,20 @@ head(powehi_cub)
 tail(powehi_cub)
 ```
 
+`cubical()` treats univariate time series as functions over a 1-dimensional grid:
+
+```{r cub-ts}
+plot(AirPassengers)
+air_passengers_cub <- cubical(AirPassengers)
+head(air_passengers_cub)
+tail(air_passengers_cub)
+```
+
 `cubical()` can also compute PH for superlevel set filtrations and use T- rather than V-constructions:
 
 ```{r cub-args}
 image(volcano, asp = 1, col = terrain.colors(n = 100))
-( volcano_cub <- cubical(volcano, filtration = "T", sublevel = FALSE) )
+( volcano_cub <- cubical(volcano, construction = "T", sublevel = FALSE) )
 as.data.frame(volcano_cub)
 ```
 

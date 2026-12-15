@@ -14,7 +14,7 @@ cubical(x, ..., dataset = NULL)
   x,
   max_dim = 3L,
   threshold = NULL,
-  filtration = "V",
+  construction = "V",
   top_dim = FALSE,
   embedded = FALSE,
   sublevel = TRUE,
@@ -42,7 +42,7 @@ a negative value is an error.}
 
 \item{threshold}{Numeric; value at which to censor the filtration.}
 
-\item{filtration}{Character, case-insensitive; whether to use the \code{"V"}
+\item{construction}{Character, case-insensitive; whether to use the \code{"V"}
 (vertex; default) or \code{"T"} (top-dimensional) construction.}
 
 \item{top_dim}{Logical; whether to compute only the top homology dimension
@@ -81,37 +81,39 @@ Note that the superlevel set filtration (\code{sublevel = FALSE}) will yield
 persistent pairs with \code{death} preceding \code{birth}.
 }
 \section{Limits}{
+ Arrays are limited to \eqn{2^32 - 2} entries with the planar
+fast path. This is used for 1-D and 2-D arrays unless Alexander duality
+(\code{top_dim = TRUE}) is applied to an array with at least two dimensions
+greater than 1. Otherwise, the 15-bit C++ coordinate encoding bounds each
+dimension to 32,760.
+}
 
-The planar fast path is used for 1-D and 2-D arrays unless Alexander
-duality (\code{top_dim = TRUE}) is applied to an array with at least two
-dimensions greater than 1. Otherwise, the 15-bit C++ coordinate encoding
-bounds each dimension to 32760.
+\section{Version}{
+
+The package binds \code{CubicalRipser} adapted from version \verb{0.0.39+} at commit
+\code{ded0196fd01d6502b6c748376b9d0b845352c034}.
 }
 
 \examples{
 
-# 1-dim example
+# 1-dimensional example
 dataset <- rnorm(1500)
 dim(dataset) <- 1500
-cubical_hom1 <- cubical(dataset)
+cubical(dataset)
 
-# 2-dim example
-dataset <- rnorm(10 ^ 2)
-dim(dataset) <- rep(10, 2)
-cubical_hom2 <- cubical(dataset)
-
-# 3-dim example
-dataset <- rnorm(8 ^ 3)
-dim(dataset) <- rep(8, 3)
-cubical_hom3 <- cubical(dataset)
-
-# 4-dim example
-dataset <- rnorm(5 ^ 4)
+# 4-dimensional example
+dataset <- rnorm(5^4)
 dim(dataset) <- rep(5, 4)
-cubical_hom4 <- cubical(dataset)
+cubical(dataset)
+# limit the dimension
+cubical(dataset, max_dim = 1)
 
 # sublevel versus superlevel
 cubical(volcano)
 cubical(volcano, sublevel = FALSE)
+
+# V- versus T-construction
+cubical(volcano, sublevel = FALSE)
+cubical(volcano, sublevel = FALSE, construction = "T")
 
 }

@@ -12,7 +12,7 @@ The new `projective_plane` data set is taken from Ripser to illustrate that the 
 
 ### float to double
 
-Ripser (the C++ library) stores values of the `value_t` type and `ratio` as floats. This is not incompatible with R, but R users are likely to expect numeric values to be handled as doubles. The C++ code in ripserr now stores and handles both values as doubles.
+`Ripser` (the C++ library) stores values of the `value_t` type and `ratio` as floats. This is not incompatible with R, but R users are likely to expect numeric values to be handled as doubles. The C++ code in ripserr now stores and handles both values as doubles.
 
 ### threshold default and censored death values
 
@@ -27,11 +27,15 @@ An additional unexported embedding function has been written to handle multivari
 
 Furthermore, whereas `data_dim` previously defaulted to `2`, it now defaults to the number of observations per time unit of a time series as recovered by `tsp()`, if at least `2`. (The behavior for unclassed numeric vectors remains unchanged.)
 
+### new arguments
+
+The newly exposed `vietoris_rips(ratio)` parameter limits the collection of persistent pairs to those above a given death-to-birth ratio.
+
 ## cubical PH
 
 ### source code upgrade
 
-The CubicalRipser C++ library has been replaced with a more recent version.
+The `CubicalRipser` C++ library has been replaced with a more recent version.
 This deprecates `cubical(method)`, which now triggers a warning when passed, since only the link join method is supported.
 
 #### threshold default and censored death values
@@ -41,11 +45,9 @@ Features with death at the threshold are filtered from the return value and reco
 
 #### new arguments
 
-The new `cubical(filtration)` parameter takes `"V"` (the default) or `"T"`.
-The new `cubical(max_dim)` parameter caps the homology dimensions computed.
-The new `cubical(top_dim)` and `cubical(embedded)` parameters control
-Alexander-duality top-dimension computation and the embedded construction,
-respectively.
+The newly exposed `cubical(construction)` parameter takes `"V"` (the default) or `"T"`.
+The newly exposed `cubical(max_dim)` parameter caps the homology dimensions computed.
+The newly exposed `cubical(top_dim)` and `cubical(embedded)` parameters control Alexander-duality top-dimension computation and the embedded construction, respectively.
 
 ### functionality for time series and 1-dimensional arrays
 
@@ -74,6 +76,7 @@ Additionally, errors on arrays with infinite entries are fixed and new unit test
 * The deprecated `dim` argument of `vietoris_rips()` has been removed.
 * The `p` argument of `vietoris_rips()` (non-functional in previous releases) has been replaced by `modulus`; passing `p` now errors to alert users to revisit its use.
 * The shared arguments now appear in the order `x`, `max_dim`, `threshold` before engine-specific arguments.
+* The `filtration` argument of `cubical()` is renamed to `construction`.
 
 ## data
 

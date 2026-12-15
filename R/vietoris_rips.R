@@ -11,6 +11,8 @@
 #' @param ... Arguments passed to methods.
 #' @param max_dim Integer; maximum dimension of persistent pairs to compute.
 #' @param threshold Numeric; diameter at which to censor the filtration.
+#' @param ratio Numeric; value \eqn{r} at which to include only persistent pairs
+#'   with death-to-birth ratio greater than \eqn{r}.
 #' @param modulus Integer; modulus of coefficient field (must be prime).
 #' @param dataset Deprecated; use `x` instead.
 #' @param data_dim desired end data dimension (for `"ts"`, defaults to obs/time
@@ -36,17 +38,34 @@
 #'   multi-time series is unclassed, then method dispatch will pass it to
 #'   `vietoris_rips.matrix`).
 #'
+#' @section Limits: Point cloud size \eqn{n} is bounded by the simplex index
+#'   used by `Ripser`: computing up to dimension \eqn{k} requires the binomial
+#'   coefficient \eqn{\binom{n}{k + 2}} to fit in a signed 64-bit integer
+#'   (\eqn{2^{63} - 1}) with default bindings, 56-bit (\eqn{2^{55} - 1}) with
+#'   coefficient fields enabled. Memory is quadratic with \eqn{n} and will limit
+#'   practical use.
+#' 
+#' @section Version: 
+#'   The package binds `Ripser` adapted from version `1.2.1+` at commit
+#'   `01add51ff64aaf40889483260cc5c3b7d0f2a1e7`.
+#' 
 #' @return `PHom` object
 #'
 #' @examples
 #'
-#' # create a 2-d point cloud of a circle (100 points)
-#' num.pts <- 100
-#' rand.angle <- runif(num.pts, 0, 2*pi)
-#' pt.cloud <- cbind(cos(rand.angle), sin(rand.angle))
-#'
-#' # calculate persistent homology (num.pts by 3 numeric matrix)
-#' pers.hom <- vietoris_rips(pt.cloud)
+#' # create a 2-D point cloud of a circle
+#' set.seed(946676)
+#' theta <- runif(100, 0, 2*pi)
+#' pc <- cbind(cos(theta), sin(theta))
+#' plot(pc, asp = 1)
+#' # calculate persistent homology
+#' ( ph <- vietoris_rips(pc) )
+#' # inspect features
+#' head(ph)
+#' tail(ph)
+#' # impose thresholds
+#' tail(vietoris_rips(pc, threshold = 1))
+#' tail(vietoris_rips(pc, threshold = .2))
 #' 
 #' # sliding window persistent homology
 #' ( ld.phom <- vietoris_rips(ldeaths, data_dim = 12) )
@@ -115,6 +134,7 @@ vietoris_rips.matrix <- function(
     x,
     max_dim = 1L,
     threshold = NULL,
+    ratio = 1.,
     modulus = 2L,
     ...,
     dataset = NULL
@@ -149,6 +169,7 @@ vietoris_rips.matrix <- function(
   validate_params_vr(
     max_dim = max_dim,
     threshold = threshold,
+    ratio = ratio,
     modulus = modulus
   )
   validate_mat_vr(x = x)
@@ -157,7 +178,7 @@ vietoris_rips.matrix <- function(
   x <- stats::dist(x)
   
   # calculate persistent homology
-  ans <- ripser_cpp_dist(x, max_dim, threshold, 1., modulus)
+  ans <- ripser_cpp_dist(x, max_dim, threshold, ratio, modulus)
   
   # coerce to 'PHom' class
   ans <- new_PHom(ripser_ans_to_df(ans))
@@ -172,6 +193,7 @@ vietoris_rips.dist <- function(
     x,
     max_dim = 1L,
     threshold = NULL,
+    ratio = 1.,
     modulus = 2L,
     ...,
     dataset = NULL
@@ -203,12 +225,13 @@ vietoris_rips.dist <- function(
   validate_params_vr(
     max_dim = max_dim,
     threshold = threshold,
+    ratio = ratio,
     modulus = modulus
   )
   validate_dist_vr(x = x)
   
   # calculate persistent homology
-  ans <- ripser_cpp_dist(x, max_dim, threshold, 1., modulus)
+  ans <- ripser_cpp_dist(x, max_dim, threshold, ratio, modulus)
   
   # coerce to 'PHom' class
   ans <- new_PHom(ripser_ans_to_df(ans))
