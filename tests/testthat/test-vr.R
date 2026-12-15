@@ -150,22 +150,45 @@ test_that("persistence metadata records time series embedding parameters", {
   # univariate time series
   ts_ph <- vietoris_rips(
     ldeaths,
-    data_dim = 12L, dim_lag = 2L, sample_lag = 2L,
+    embed_dim = 12L, embed_delay = 2L, stride = 2L,
     output = "persistence"
   )
   expect_named(
     ts_ph$metadata$parameters,
     c("max_dim", "threshold", "modulus",
-      "data_dim", "dim_lag", "sample_lag", "method")
+      "embed_dim", "embed_delay", "stride", "method")
   )
-  expect_equal(ts_ph$metadata$parameters$data_dim, 12L)
-  expect_equal(ts_ph$metadata$parameters$dim_lag, 2L)
-  expect_equal(ts_ph$metadata$parameters$sample_lag, 2L)
+  expect_equal(ts_ph$metadata$parameters$embed_dim, 12L)
+  expect_equal(ts_ph$metadata$parameters$embed_delay, 2L)
+  expect_equal(ts_ph$metadata$parameters$stride, 2L)
   expect_equal(ts_ph$metadata$parameters$method, "qa")
 
-  # multivariable time series (data_dim defaults from `tsp()`)
+  # multivariable time series (`embed_dim` defaults from `tsp()`)
   mts_ph <- vietoris_rips(Seatbelts[, 2:4], output = "persistence")
-  expect_equal(mts_ph$metadata$parameters$data_dim, 12)
+  expect_equal(mts_ph$metadata$parameters$embed_dim, 12)
+})
+
+test_that("character `embed_delay` methods are handled", {
+  expect_equal(
+    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = "autocorrelation"),
+    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = 3L)
+  )
+  expect_equal(
+    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = "quarterperiod"),
+    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = 3L)
+  )
+})
+
+test_that("deprecated time-series argument names still work", {
+  old <- NULL
+  expect_warning(
+    old <- vietoris_rips(ldeaths, data_dim = 12, dim_lag = 3L, sample_lag = 1L),
+    "deprecated"
+  )
+  expect_equal(
+    old,
+    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = 3L, stride = 1L)
+  )
 })
 
 test_that("sub-float, sup-double differences are detected", {
