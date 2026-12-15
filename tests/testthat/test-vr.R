@@ -104,6 +104,29 @@ test_that("consistency across generic methods for time series", {
   expect_equal(num_phom, ts_phom)
 })
 
+test_that("character `embed_delay` methods are handled", {
+  expect_equal(
+    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = "autocorrelation"),
+    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = 3L)
+  )
+  expect_equal(
+    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = "quarterperiod"),
+    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = 3L)
+  )
+})
+
+test_that("deprecated time-series argument names still work", {
+  old <- NULL
+  expect_warning(
+    old <- vietoris_rips(ldeaths, data_dim = 12, dim_lag = 3L, sample_lag = 1L),
+    "deprecated"
+  )
+  expect_equal(
+    old,
+    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = 3L, stride = 1L)
+  )
+})
+
 test_that("sub-float, sup-double differences are detected", {
   # equilateral triangle
   a <- rbind(

@@ -37,17 +37,29 @@ vietoris_rips(x, ..., dataset = NULL)
 
 \method{vietoris_rips}{numeric}(
   x,
-  data_dim = 2L,
-  dim_lag = 1L,
-  sample_lag = 1L,
+  embed_dim = 2L,
+  embed_delay = 1L,
+  stride = 1L,
   method = "qa",
   ...,
   dataset = NULL
 )
 
-\method{vietoris_rips}{ts}(x, data_dim = max(tsp(x)[3], 2), ..., dataset = NULL)
+\method{vietoris_rips}{ts}(
+  x,
+  embed_dim = max(tsp(x)[3], 2),
+  embed_delay = max(ceiling(tsp(x)[3]/4), 1),
+  ...,
+  dataset = NULL
+)
 
-\method{vietoris_rips}{mts}(x, data_dim = max(tsp(x)[3], 2), ..., dataset = NULL)
+\method{vietoris_rips}{mts}(
+  x,
+  embed_dim = max(tsp(x)[3], 2),
+  embed_delay = max(ceiling(tsp(x)[3]/4), 1),
+  ...,
+  dataset = NULL
+)
 
 \method{vietoris_rips}{default}(x, ..., dataset = NULL)
 }
@@ -67,12 +79,14 @@ with death-to-birth ratio greater than \eqn{r}.}
 
 \item{modulus}{Integer; modulus of coefficient field (must be prime).}
 
-\item{data_dim}{desired end data dimension (for \code{"ts"}, defaults to obs/time
-if > 1)}
+\item{embed_dim}{Integer; dimension of the embedding space (defaults to
+obs/time if > 1, else 2, for \code{ts}/\code{mts}).}
 
-\item{dim_lag}{time series lag factor between dimensions}
+\item{embed_delay}{Integer or one of \code{"autocorrelation"} and
+\code{"quarterperiod"}; delay lag between embedding dimensions, or a method to
+select it based on the input (defaults to obs/4*time, rounded up).}
 
-\item{sample_lag}{time series lag factor between samples (rows)}
+\item{stride}{Integer; lag between successive sliding windows.}
 
 \item{method}{currently only allows \code{"qa"} (quasi-attractor method)}
 }
@@ -99,9 +113,13 @@ transformed during dispatch, and \code{numeric}, to which uni- and multivariate
 \link[stats:ts]{time series} are transformed. Time series are transformed to
 matrices via the Takens (sliding window) embedding proposed in Perea &
 Harer (2015) \url{doi:10.1007/s10208-014-9206-z} and used to obtain
-quasi-attractors in Umeda (2017) \url{doi:10.1527/tjsai.D-G72}. (NB: If a
-multi-time series is unclassed, then method dispatch will pass it to
-\code{vietoris_rips.matrix}).
+quasi-attractors in Umeda (2017) \url{doi:10.1527/tjsai.D-G72}. In these cases,
+\code{embed_delay} may be selected automatically by the autocorrelation method
+(first local minimum of the absolute autocorrelation) or by the
+quarter-period method (one quarter the dominant period). The arguments
+\code{data_dim}, \code{dim_lag}, and \code{sample_lag} are deprecated; use \code{embed_dim},
+\code{embed_delay}, and \code{stride} instead. (NB: If a multi-time series is
+unclassed, then method dispatch will pass it to \code{vietoris_rips.matrix}).
 }
 \section{Limits}{
  Point cloud size \eqn{n} is bounded by the simplex index
@@ -135,7 +153,7 @@ tail(vietoris_rips(pc, threshold = 1))
 tail(vietoris_rips(pc, threshold = .2))
 
 # sliding window persistent homology
-( ld.phom <- vietoris_rips(ldeaths, data_dim = 12) )
+( ld.phom <- vietoris_rips(ldeaths, embed_dim = 12) )
 plot(
   ld.phom$birth, ld.phom$death,
   pch = ld.phom$dimension + 1, col = ld.phom$dimension + 1,
