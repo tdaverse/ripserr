@@ -84,9 +84,6 @@ select it based on the input (defaults to obs/4*time, rounded up).}
 \item{stride}{Integer; lag between successive sliding windows.}
 
 \item{method}{currently only allows \code{"qa"} (quasi-attractor method)}
-
-\item{data_dim, dim_lag, sample_lag}{Deprecated; use \code{embed_dim},
-\code{embed_delay}, and \code{stride} instead.}
 }
 \value{
 \code{PHom} object
@@ -114,9 +111,10 @@ Harer (2015) \url{doi:10.1007/s10208-014-9206-z} and used to obtain
 quasi-attractors in Umeda (2017) \url{doi:10.1527/tjsai.D-G72}. In these cases,
 \code{embed_delay} may be selected automatically by the autocorrelation method
 (first local minimum of the absolute autocorrelation) or by the
-quarter-period method (one quarter the dominant period). (NB: If a
-multi-time series is unclassed, then method dispatch will pass it to
-\code{vietoris_rips.matrix}).
+quarter-period method (one quarter the dominant period). The arguments
+\code{data_dim}, \code{dim_lag}, and \code{sample_lag} are deprecated; use \code{embed_dim},
+\code{embed_delay}, and \code{stride} instead. (NB: If a multi-time series is
+unclassed, then method dispatch will pass it to \code{vietoris_rips.matrix}).
 }
 \section{Limits}{
  Point cloud size \eqn{n} is bounded by the simplex index

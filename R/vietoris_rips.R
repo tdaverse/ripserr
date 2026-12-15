@@ -25,8 +25,6 @@
 #'   select it based on the input (defaults to obs/4*time, rounded up).
 #' @param stride Integer; lag between successive sliding windows.
 #' @param method currently only allows `"qa"` (quasi-attractor method)
-#' @param data_dim,dim_lag,sample_lag Deprecated; use `embed_dim`,
-#'   `embed_delay`, and `stride` instead.
 #'
 #' @details A _Vietoris-Rips complex_ \eqn{R_d(X)} is constructed on a point
 #'   cloud (a finite metric space) \eqn{X} for a diameter \eqn{d} as a simplex
@@ -44,9 +42,10 @@
 #'   quasi-attractors in Umeda (2017) <doi:10.1527/tjsai.D-G72>. In these cases,
 #'   `embed_delay` may be selected automatically by the autocorrelation method
 #'   (first local minimum of the absolute autocorrelation) or by the
-#'   quarter-period method (one quarter the dominant period). (NB: If a
-#'   multi-time series is unclassed, then method dispatch will pass it to
-#'   `vietoris_rips.matrix`).
+#'   quarter-period method (one quarter the dominant period). The arguments
+#'   `data_dim`, `dim_lag`, and `sample_lag` are deprecated; use `embed_dim`,
+#'   `embed_delay`, and `stride` instead. (NB: If a multi-time series is
+#'   unclassed, then method dispatch will pass it to `vietoris_rips.matrix`).
 #'
 #' @section Limits: Point cloud size \eqn{n} is bounded by the simplex index
 #'   used by `Ripser`: computing up to dimension \eqn{k} requires the binomial
