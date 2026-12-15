@@ -5,6 +5,27 @@ error_class <- function(var, param_name, desired_class) {
   }
 }
 
+# reconcile a deprecated argument passed via ...
+reconcile_deprecated_dots <- function(dots, old, new, new_value, new_missing) {
+  if (old %in% names(dots)) {
+    if (!new_missing) {
+      stop("Use `", new, "` instead of deprecated `", old, "`.", call. = FALSE)
+    }
+    warning("`", old, "` is deprecated; use `", new, "` instead.", call. = FALSE)
+    new_value <- dots[[old]]
+    dots[[old]] <- NULL
+  }
+  list(value = new_value, dots = dots)
+}
+
+reconcile_deprecated_dataset <- function(x, dataset, x_missing, dataset_missing) {
+  if (!dataset_missing) {
+    warning("`dataset` has been deprecated; use `x` instead.", call. = FALSE)
+    if (x_missing) x <- dataset
+  }
+  x
+}
+
 error_integer <- function(x, param_name) {
   error_class(x, param_name, c("integer", "numeric"))
   
@@ -61,55 +82,46 @@ validate_params_vr <- function(max_dim, threshold, ratio, modulus) {
 
 # make sure parameters for vietoris_rips time series make sense
 validate_params_ts_vr <- function(vec_len,
-                                  data_dim, max_dim,
-                                  dim_lag, sample_lag,
+                                  embed_dim,
+                                  embed_delay, stride,
                                   method) {
-  # data_dim checks
-  error_integer(data_dim, "data_dim")
-  if (data_dim < 2) {
-    stop(paste("data_dim parameter must be at least 2, passed value =",
-               data_dim))
+  # embed_dim checks
+  error_integer(embed_dim, "embed_dim")
+  if (embed_dim < 2) {
+    stop(paste("embed_dim parameter must be at least 2, passed value =",
+               embed_dim))
   }
   
-  # max_dim checks
-  # error_integer(max_dim, "max_dim")
-  # if (max_dim < 0) {
-  #   stop(paste("max_dim parameter must be non-negative, passed value =",
-  #              max_dim))
-  # } else if (max_dim > data_dim - 1) {
-  #   stop(paste("max_dim must be at least 1 less than data_dim, passed",
-  #              "data_dim =", data_dim, "and max_dim =", max_dim))
-  # }
-  
-  # dim_lag checks
-  error_integer(dim_lag, "dim_lag")
-  if (dim_lag < 1) {
-    stop(paste("dim_lag must be a positive integer, passed value =", dim_lag))
-  } else if (dim_lag > vec_len) {
-    stop(paste("dim_lag must be less than the number of elements in the time",
-               "series, passed dim_lag =", dim_lag, "and time series length =",
-               vec_len))
+  # embed_delay checks
+  error_integer(embed_delay, "embed_delay")
+  if (embed_delay < 1) {
+    stop(paste("embed_delay must be a positive integer, passed value =",
+               embed_delay))
+  } else if (embed_delay > vec_len) {
+    stop(paste("embed_delay must be less than the number of elements in the time",
+               "series, passed embed_delay =", embed_delay,
+               "and time series length =", vec_len))
   }
   
-  # sample_lag checks
-  error_integer(sample_lag, "sample_lag")
-  if (sample_lag < 1) {
-    stop(paste("sample_lag must be a positive integer, passed value =",
-               sample_lag))
-  } else if (sample_lag > vec_len) {
-    stop(paste("sample_lag must be less than the number of elements in the",
-               "time series, passed dim_lag =", dim_lag, "and time series",
-               "length =", vec_len))
+  # stride checks
+  error_integer(stride, "stride")
+  if (stride < 1) {
+    stop(paste("stride must be a positive integer, passed value =",
+               stride))
+  } else if (stride > vec_len) {
+    stop(paste("stride must be less than the number of elements in the",
+               "time series, passed stride =", stride,
+               "and time series length =", vec_len))
   }
   
   # math checks for combos
-  n_rows <- ceiling(vec_len / sample_lag) - (data_dim - 1) * dim_lag
+  n_rows <- ceiling(vec_len / stride) - (embed_dim - 1) * embed_delay
   if (n_rows < 3) {
     stop(paste0("With the provided parameters, the number of rows in the ",
          "resulting matrix will be ", n_rows, " (less than 2), passed values ",
          "of relevant variables are: time series length = ", vec_len,
-         "; sample_lag = ", sample_lag, "; data_dim = ", data_dim,
-         "; dim_lag = ", dim_lag))
+         "; stride = ", stride, "; embed_dim = ", embed_dim,
+         "; embed_delay = ", embed_delay))
   }
   
   # method checks; only quasi-attractor ("qa") implemented so far
@@ -225,19 +237,19 @@ validate_dist_vr <- function(x) {
 }
 
 numeric_vector_to_quasi_attractor <- function(
-    vec, data_dim, dim_lag, sample_lag
+    vec, embed_dim, embed_delay, stride
 ) {
   # sequence of terms to be included in final series
-  sample_seq <- seq(from = 1, to = length(vec), by = sample_lag)
+  sample_seq <- seq(from = 1, to = length(vec), by = stride)
   
   # setup matrix
   ans_mat <- matrix(NA,
-                    ncol = data_dim,
-                    nrow = length(sample_seq) - dim_lag * (data_dim - 1))
+                    ncol = embed_dim,
+                    nrow = length(sample_seq) - embed_delay * (embed_dim - 1))
   
   # fill in matrix column-wise
   for (curr_col in seq_len(ncol(ans_mat))) {
-    start_seq <- 1 + dim_lag * (curr_col - 1)
+    start_seq <- 1 + embed_delay * (curr_col - 1)
     end_seq <- start_seq + nrow(ans_mat) - 1
     
     curr_seq <- sample_seq[start_seq : end_seq]
@@ -251,28 +263,72 @@ numeric_vector_to_quasi_attractor <- function(
 }
 
 numeric_matrix_to_quasi_attractor <- function(
-    mat, data_dim, dim_lag, sample_lag
+    mat, embed_dim, embed_delay, stride
 ) {
   # convert vector to single-column matrix
   mat <- as.matrix(mat)
   
   # initialize matrix
-  sample_seq <- seq(from = 1, to = nrow(mat), by = sample_lag)
+  sample_seq <- seq(from = 1, to = nrow(mat), by = stride)
   ans_mat <- matrix(
     NA_real_,
-    nrow = length(sample_seq) - dim_lag * (data_dim - 1L),
-    ncol = ncol(mat) * data_dim
+    nrow = length(sample_seq) - embed_delay * (embed_dim - 1L),
+    ncol = ncol(mat) * embed_dim
   )
   
   # fill in matrix window-wise
-  for (col_c in seq_len(data_dim)) {
-    seq_c <- sample_seq[1 + dim_lag * (col_c - 1L) + seq(nrow(ans_mat)) - 1L]
+  for (col_c in seq_len(embed_dim)) {
+    seq_c <- sample_seq[1 + embed_delay * (col_c - 1L) + seq(nrow(ans_mat)) - 1L]
     val_c <- mat[seq_c, , drop = FALSE]
     ans_mat[, (col_c - 1L) * ncol(mat) + seq(ncol(mat))] <- val_c
   }
   
   # return matrix
   ans_mat
+}
+
+# autocorrelation method: first local absolute minimum
+delay_autocorrelation <- function(x) {
+  ac <- stats::acf(x, plot = FALSE)
+  dacf <- diff(abs(ac$acf))
+  which(dacf[-1L] > 0 & dacf[-length(dacf)] < 0)[1L]
+}
+# quarter-period method: maximum spectral density / 4
+delay_quarterperiod <- function(x) {
+  x <- as.numeric(x)
+  spec <- stats::spectrum(x, plot = FALSE)
+  nz_freq <- spec$freq > 0
+  dom_freq <- spec$freq[nz_freq][which.max(spec$spec[nz_freq])]
+  round(1 / dom_freq / 4)
+}
+
+resolve_embed_delay <- function(embed_delay, x) {
+  if (!is.character(embed_delay)) return(embed_delay)
+  choices <- c("autocorrelation", "quarterperiod")
+  if (length(embed_delay) != 1L || !(embed_delay %in% choices)) {
+    stop("`embed_delay` must be a positive integer or one of: ",
+         paste(sprintf("\"%s\"", choices), collapse = ", "), ".",
+         call. = FALSE)
+  }
+  delay_fun <- switch(
+    embed_delay,
+    autocorrelation = delay_autocorrelation,
+    quarterperiod = delay_quarterperiod
+  )
+  if (is.matrix(x)) {
+    delays <- vapply(seq_len(ncol(x)), function(j) delay_fun(x[, j]), 0.)
+    embed_delay <- as.integer(round(stats::median(delays, na.rm = TRUE)))
+  } else {
+    embed_delay <- as.integer(round(delay_fun(as.numeric(x))))
+  }
+  if (length(embed_delay) != 1L ||
+      is.na(embed_delay) ||
+      !is.finite(embed_delay) ||
+      embed_delay < 1L) {
+    stop("Could not select a valid `embed_delay`; choose a positive integer.",
+         call. = FALSE)
+  }
+  embed_delay
 }
 
 # convert a list of 2-column matrices to a 3-column data frame

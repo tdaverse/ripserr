@@ -22,10 +22,14 @@ A single infinite degree-0 feature for the connected component is associated wit
 
 ### sliding window embeddings of multivariable time series
 
+The time-series embedding arguments are renamed to `embed_dim`, `embed_delay`, and `stride`; the old names are deprecated with warnings.
+
 Previously only univariable time series could be passed to `vietoris_rips()` via the sliding window embedding (used for quasi-attractor detection).
 An additional unexported embedding function has been written to handle multivariable time series, dispatched via `vietoris_rips.mts()`. (It underperforms the original function on univariable time series, which therefore continue to rely on the original.)
 
-Furthermore, whereas `data_dim` previously defaulted to `2`, it now defaults to the number of observations per time unit of a time series as recovered by `tsp()`, if at least `2`. (The behavior for unclassed numeric vectors remains unchanged.)
+Furthermore, whereas `embed_dim` previously defaulted to `2`, it now defaults to the number of observations per time unit of a time series as recovered by `tsp()`, if at least `2`.
+
+Two character-valued methods may be passed to `embed_delay`, which also now defaults to a quarter-period for time series.
 
 ### new arguments
 

@@ -15,10 +15,12 @@
 #'   with death-to-birth ratio greater than \eqn{r}.
 #' @param modulus Integer; modulus of coefficient field (must be prime).
 #' @param dataset Deprecated; use `x` instead.
-#' @param data_dim desired end data dimension (for `"ts"`, defaults to obs/time
-#'   if > 1)
-#' @param dim_lag time series lag factor between dimensions
-#' @param sample_lag time series lag factor between samples (rows)
+#' @param embed_dim Integer; dimension of the embedding space (defaults to
+#'   obs/time if > 1, else 2, for `ts`/`mts`).
+#' @param embed_delay Integer or one of `"autocorrelation"` and
+#'   `"quarterperiod"`; delay lag between embedding dimensions, or a method to
+#'   select it based on the input (defaults to obs/4*time, rounded up).
+#' @param stride Integer; lag between successive sliding windows.
 #' @param method currently only allows `"qa"` (quasi-attractor method)
 #'
 #' @details A _Vietoris-Rips complex_ \eqn{R_d(X)} is constructed on a point
@@ -34,9 +36,13 @@
 #'   [time series][stats::ts] are transformed. Time series are transformed to
 #'   matrices via the Takens (sliding window) embedding proposed in Perea &
 #'   Harer (2015) <doi:10.1007/s10208-014-9206-z> and used to obtain
-#'   quasi-attractors in Umeda (2017) <doi:10.1527/tjsai.D-G72>. (NB: If a
-#'   multi-time series is unclassed, then method dispatch will pass it to
-#'   `vietoris_rips.matrix`).
+#'   quasi-attractors in Umeda (2017) <doi:10.1527/tjsai.D-G72>. In these cases,
+#'   `embed_delay` may be selected automatically by the autocorrelation method
+#'   (first local minimum of the absolute autocorrelation) or by the
+#'   quarter-period method (one quarter the dominant period). The arguments
+#'   `data_dim`, `dim_lag`, and `sample_lag` are deprecated; use `embed_dim`,
+#'   `embed_delay`, and `stride` instead. (NB: If a multi-time series is
+#'   unclassed, then method dispatch will pass it to `vietoris_rips.matrix`).
 #'
 #' @section Limits: Point cloud size \eqn{n} is bounded by the simplex index
 #'   used by `Ripser`: computing up to dimension \eqn{k} requires the binomial
@@ -68,7 +74,7 @@
 #' tail(vietoris_rips(pc, threshold = .2))
 #' 
 #' # sliding window persistent homology
-#' ( ld.phom <- vietoris_rips(ldeaths, data_dim = 12) )
+#' ( ld.phom <- vietoris_rips(ldeaths, embed_dim = 12) )
 #' plot(
 #'   ld.phom$birth, ld.phom$death,
 #'   pch = ld.phom$dimension + 1, col = ld.phom$dimension + 1,
@@ -244,26 +250,33 @@ vietoris_rips.dist <- function(
 #' @export
 vietoris_rips.numeric <- function(
     x,
-    data_dim = 2L,
-    dim_lag = 1L, sample_lag = 1L,
+    embed_dim = 2L,
+    embed_delay = 1L,
+    stride = 1L,
     method = "qa",
     ...,
     dataset = NULL
 ) {
   
-  # handle deprecated `dataset` argument
-  if (!missing(dataset)) {
-    warning("`dataset` has been deprecated; use `x` instead.",
-            call. = FALSE)
-    if (missing(x)) x <- dataset
-  }
+  dots <- list(...)
+  dep <- reconcile_deprecated_dots(dots, "data_dim", "embed_dim",
+                                  embed_dim, missing(embed_dim))
+  embed_dim <- dep$value; dots <- dep$dots
+  dep <- reconcile_deprecated_dots(dots, "dim_lag", "embed_delay",
+                                  embed_delay, missing(embed_delay))
+  embed_delay <- dep$value; dots <- dep$dots
+  dep <- reconcile_deprecated_dots(dots, "sample_lag", "stride",
+                                  stride, missing(stride))
+  stride <- dep$value; dots <- dep$dots
+  x <- reconcile_deprecated_dataset(x, dataset, missing(x), missing(dataset))
+  embed_delay <- resolve_embed_delay(embed_delay, x)
   
   # ensure valid arguments passed
   validate_params_ts_vr(
     vec_len = if (is.matrix(x)) nrow(x) else length(x),
-    data_dim = data_dim,
-    dim_lag = dim_lag,
-    sample_lag = sample_lag,
+    embed_dim = embed_dim,
+    embed_delay = embed_delay,
+    stride = stride,
     method = method
   )
   
@@ -271,21 +284,15 @@ vietoris_rips.numeric <- function(
   converted <- switch(
     method,
     qa = if (is.matrix(x)) {
-      numeric_matrix_to_quasi_attractor(
-        x, data_dim,
-        dim_lag, sample_lag
-      )
+      numeric_matrix_to_quasi_attractor(x, embed_dim, embed_delay, stride)
     } else {
-      numeric_vector_to_quasi_attractor(
-        x, data_dim,
-        dim_lag, sample_lag
-      )
+      numeric_vector_to_quasi_attractor(x, embed_dim, embed_delay, stride)
     },
     stop(paste("invalid method; this line of code should never be reached"))
   )
   
   # pass matrix to vietoris_rips.matrix
-  ans <- vietoris_rips.matrix(converted, ...)
+  ans <- do.call(vietoris_rips.matrix, c(list(converted), dots))
   
   # return
   return(ans)
@@ -295,22 +302,24 @@ vietoris_rips.numeric <- function(
 #' @export
 vietoris_rips.ts <- function(
     x,
-    data_dim = max(tsp(x)[3], 2),
+    embed_dim = max(tsp(x)[3], 2),
+    embed_delay = max(ceiling(tsp(x)[3] / 4), 1),
     ...,
     dataset = NULL
 ) {
-  
-  # handle deprecated `dataset` argument
-  if (!missing(dataset)) {
-    warning("`dataset` has been deprecated; use `x` instead.",
-            call. = FALSE)
-    if (missing(x)) x <- dataset
-  }
-  
-  # convert to numeric vector and pass to vietoris_rips.numeric
-  ans <- vietoris_rips.numeric(as.numeric(x), data_dim = data_dim, ...)
-  
-  # return
+  dots <- list(...)
+  dep <- reconcile_deprecated_dots(dots, "data_dim", "embed_dim",
+                                  embed_dim, missing(embed_dim))
+  embed_dim <- dep$value; dots <- dep$dots
+  dep <- reconcile_deprecated_dots(dots, "dim_lag", "embed_delay",
+                                  embed_delay, missing(embed_delay))
+  embed_delay <- dep$value; dots <- dep$dots
+  x <- reconcile_deprecated_dataset(x, dataset, missing(x), missing(dataset))
+  ans <- do.call(
+    vietoris_rips.numeric,
+    c(list(as.numeric(x), embed_dim = embed_dim, embed_delay = embed_delay),
+      dots)
+  )
   return(ans)
 }
 
@@ -318,22 +327,24 @@ vietoris_rips.ts <- function(
 #' @export
 vietoris_rips.mts <- function(
     x,
-    data_dim = max(tsp(x)[3], 2),
+    embed_dim = max(tsp(x)[3], 2),
+    embed_delay = max(ceiling(tsp(x)[3] / 4), 1),
     ...,
     dataset = NULL
 ) {
-  
-  # handle deprecated `dataset` argument
-  if (!missing(dataset)) {
-    warning("`dataset` has been deprecated; use `x` instead.",
-            call. = FALSE)
-    if (missing(x)) x <- dataset
-  }
-  
-  # convert to numeric matrix and pass to vietoris_rips.numeric
-  ans <- vietoris_rips.numeric(as.matrix(x), data_dim = data_dim, ...)
-  
-  # return
+  dots <- list(...)
+  dep <- reconcile_deprecated_dots(dots, "data_dim", "embed_dim",
+                                  embed_dim, missing(embed_dim))
+  embed_dim <- dep$value; dots <- dep$dots
+  dep <- reconcile_deprecated_dots(dots, "dim_lag", "embed_delay",
+                                  embed_delay, missing(embed_delay))
+  embed_delay <- dep$value; dots <- dep$dots
+  x <- reconcile_deprecated_dataset(x, dataset, missing(x), missing(dataset))
+  ans <- do.call(
+    vietoris_rips.numeric,
+    c(list(as.matrix(x), embed_dim = embed_dim, embed_delay = embed_delay),
+      dots)
+  )
   return(ans)
 }
 
