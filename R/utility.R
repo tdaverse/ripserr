@@ -24,13 +24,22 @@ close_to_integer <- function(x, epsilon = 1e-6) {
   return(abs(x - round(x)) < epsilon)
 }
 
-validate_params_vr <- function(max_dim, threshold, modulus) {
+validate_params_vr <- function(max_dim, threshold, ratio, modulus) {
   # stuff for max_dim
   error_integer(max_dim, "max_dim")
   
   if (max_dim < 0) {
     stop(paste("max_dim parameter must be non-negative, passed value =",
                max_dim))
+  }
+  
+  # stuff for ratio
+  if (
+    length(ratio) != 1L ||
+    ! is.numeric(ratio) || is.na(ratio) ||
+    ratio < 1 || is.infinite(ratio)
+  ) {
+    stop("`ratio` must be a single finite number, 1 or greater.")
   }
   
   # stuff for threshold

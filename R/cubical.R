@@ -10,7 +10,7 @@
 #'   greater than the dimension of the complex minus one are ignored (no error);
 #'   a negative value is an error.
 #' @param threshold Numeric; value at which to censor the filtration.
-#' @param filtration Character, case-insensitive; whether to use the `"V"`
+#' @param construction Character, case-insensitive; whether to use the `"V"`
 #'   (vertex; default) or `"T"` (top-dimensional) construction.
 #' @param top_dim Logical; whether to compute only the top homology dimension
 #'   using Alexander duality; incompatible with `max_dim`.
@@ -37,39 +37,39 @@
 #'   Note that the superlevel set filtration (`sublevel = FALSE`) will yield
 #'   persistent pairs with `death` preceding `birth`.
 #'
-#' @section Limits:
-#'   The planar fast path is used for 1-D and 2-D arrays unless Alexander
-#'   duality (`top_dim = TRUE`) is applied to an array with at least two
-#'   dimensions greater than 1. Otherwise, the 15-bit C++ coordinate encoding
-#'   bounds each dimension to 32760.
-#'
+#' @section Limits: Arrays are limited to \eqn{2^32 - 2} entries with the planar
+#'   fast path. This is used for 1-D and 2-D arrays unless Alexander duality
+#'   (`top_dim = TRUE`) is applied to an array with at least two dimensions
+#'   greater than 1. Otherwise, the 15-bit C++ coordinate encoding bounds each
+#'   dimension to 32,760.
+#' 
+#' @section Version: 
+#'   The package binds `CubicalRipser` adapted from version `0.0.39+` at commit
+#'   `ded0196fd01d6502b6c748376b9d0b845352c034`.
+#' 
 #' @return `PHom` object
 #'
 #' @examples 
 #'
-#' # 1-dim example
+#' # 1-dimensional example
 #' dataset <- rnorm(1500)
 #' dim(dataset) <- 1500
-#' cubical_hom1 <- cubical(dataset)
+#' cubical(dataset)
 #' 
-#' # 2-dim example
-#' dataset <- rnorm(10 ^ 2)
-#' dim(dataset) <- rep(10, 2)
-#' cubical_hom2 <- cubical(dataset)
-#' 
-#' # 3-dim example
-#' dataset <- rnorm(8 ^ 3)
-#' dim(dataset) <- rep(8, 3)
-#' cubical_hom3 <- cubical(dataset)
-#' 
-#' # 4-dim example
-#' dataset <- rnorm(5 ^ 4)
+#' # 4-dimensional example
+#' dataset <- rnorm(5^4)
 #' dim(dataset) <- rep(5, 4)
-#' cubical_hom4 <- cubical(dataset)
+#' cubical(dataset)
+#' # limit the dimension
+#' cubical(dataset, max_dim = 1)
 #' 
 #' # sublevel versus superlevel
 #' cubical(volcano)
 #' cubical(volcano, sublevel = FALSE)
+#'
+#' # V- versus T-construction
+#' cubical(volcano, sublevel = FALSE)
+#' cubical(volcano, sublevel = FALSE, construction = "T")
 #'
 #' @rdname cubical
 #' @export
@@ -87,7 +87,7 @@ cubical.array <- function(
     x,
     max_dim = 3L,
     threshold = NULL,
-    filtration = "V",
+    construction = "V",
     top_dim = FALSE,
     embedded = FALSE,
     sublevel = TRUE,
@@ -132,9 +132,9 @@ cubical.array <- function(
     )
   }
   
-  # validate and normalize `filtration` (mirrors cubicalripserq's API)
-  filtration <- match.arg(toupper(filtration), c("V", "T"))
-  tconstruction <- identical(filtration, "T")
+  # validate and normalize `construction` (mirrors cubicalripserq's API)
+  construction <- match.arg(toupper(construction), c("V", "T"))
+  tconstruction <- identical(construction, "T")
   
   # ensure valid arguments passed
   validate_params_cub(threshold = threshold)
