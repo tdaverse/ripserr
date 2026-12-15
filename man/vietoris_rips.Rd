@@ -19,6 +19,7 @@ vietoris_rips(x, ..., dataset = NULL)
   x,
   max_dim = 1L,
   threshold = NULL,
+  ratio = 1,
   modulus = 2L,
   output = c("PHom", "persistence"),
   ...,
@@ -29,6 +30,7 @@ vietoris_rips(x, ..., dataset = NULL)
   x,
   max_dim = 1L,
   threshold = NULL,
+  ratio = 1,
   modulus = 2L,
   output = c("PHom", "persistence"),
   ...,
@@ -61,6 +63,9 @@ vietoris_rips(x, ..., dataset = NULL)
 \item{max_dim}{Integer; maximum dimension of persistent pairs to compute.}
 
 \item{threshold}{Numeric; diameter at which to censor the filtration.}
+
+\item{ratio}{Numeric; value \eqn{r} at which to include only persistent pairs
+with death-to-birth ratio greater than \eqn{r}.}
 
 \item{modulus}{Integer; modulus of coefficient field (must be prime).}
 
