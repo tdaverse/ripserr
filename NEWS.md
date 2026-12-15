@@ -6,7 +6,7 @@ Almost all changes in this version are breaking in that code produces different 
 
 ### float to double
 
-Ripser (the C++ library) stores values of the `value_t` type and `ratio` as floats. This is not incompatible with R, but R users are likely to expect numeric values to be handled as doubles. The C++ code in ripserr now stores and handles both values as doubles.
+`Ripser` (the C++ library) stores values of the `value_t` type and `ratio` as floats. This is not incompatible with R, but R users are likely to expect numeric values to be handled as doubles. The C++ code in ripserr now stores and handles both values as doubles.
 
 ### threshold default and censored death values
 
@@ -25,11 +25,15 @@ Furthermore, whereas `embed_dim` previously defaulted to `2`, it now defaults to
 
 Two character-valued methods may be passed to `embed_delay`, which also now defaults to a quarter-period for time series.
 
+### new arguments
+
+The newly exposed `vietoris_rips(ratio)` parameter limits the collection of persistent pairs to those above a given death-to-birth ratio.
+
 ## cubical PH
 
 ### source code upgrade
 
-The CubicalRipser C++ library has been replaced with a more recent version.
+The `CubicalRipser` C++ library has been replaced with a more recent version.
 This deprecates `cubical(method)`, which now triggers a warning when passed, since only the link join method is supported.
 
 #### threshold default and censored death values
@@ -39,11 +43,9 @@ Features with death at the threshold are filtered from the return value and reco
 
 #### new arguments
 
-The new `cubical(filtration)` parameter takes `"V"` (the default) or `"T"`.
-The new `cubical(max_dim)` parameter caps the homology dimensions computed.
-The new `cubical(top_dim)` and `cubical(embedded)` parameters control
-Alexander-duality top-dimension computation and the embedded construction,
-respectively.
+The newly exposed `cubical(construction)` parameter takes `"V"` (the default) or `"T"`.
+The newly exposed `cubical(max_dim)` parameter caps the homology dimensions computed.
+The newly exposed `cubical(top_dim)` and `cubical(embedded)` parameters control Alexander-duality top-dimension computation and the embedded construction, respectively.
 
 ### functionality for time series and 1-dimensional arrays
 
