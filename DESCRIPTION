@@ -84,6 +84,8 @@ Imports:
     Rcpp (>= 1.0),
     stats (>= 3.0),
     utils (>= 3.0),
+    lifecycle,
+    phutil,
     lattice
 Suggests: 
     covr (>= 3.5),

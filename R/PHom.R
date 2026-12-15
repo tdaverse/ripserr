@@ -4,6 +4,13 @@ new_PHom <- function(x = data.frame(dimension = integer(0),
                      dim_col = 1,
                      b_col = 2,
                      d_col = 3) {
+  lifecycle::deprecate_soft(
+    "1.1.0",
+    I("'PHom' class"),
+    with = I("'persistence' from the {phutil} package"),
+    id = "PHom"
+  )
+  
   # parameter validity checked in PHom helper
   
   # construct df for PHom object
@@ -111,6 +118,13 @@ valid_colval <- function(df, val, val_name) {
 #' print.data.frame(df_phom)
 #' @export
 PHom <- function(x, dim_col = 1, birth_col = 2, death_col = 3) {
+  lifecycle::deprecate_soft(
+    "1.1.0",
+    I("'PHom' class"),
+    with = I("'persistence' from the {phutil} package"),
+    id = "PHom"
+  )
+  
   ## basic parameter checks (column nums/names are valid, etc.)
   if (!is.data.frame(x)) {
     x <- as.data.frame(x)
@@ -157,6 +171,13 @@ PHom <- function(x, dim_col = 1, birth_col = 2, death_col = 3) {
 #' print.data.frame(df_phom)
 #' @export
 as.PHom <- function(x, dim_col = 1, birth_col = 2, death_col = 3) {
+  lifecycle::deprecate_soft(
+    "1.1.0",
+    I("'PHom' class"),
+    with = I("'persistence' from the {phutil} package"),
+    id = "PHom"
+  )
+  
   x <- as.data.frame(x)
   
   return(PHom(x))
@@ -187,6 +208,13 @@ as.PHom <- function(x, dim_col = 1, birth_col = 2, death_col = 3) {
 #' is.PHom(df)
 #' @export
 is.PHom <- function(x) {
+  lifecycle::deprecate_soft(
+    "1.1.0",
+    I("'PHom' class"),
+    with = I("'persistence' from the {phutil} package"),
+    id = "PHom"
+  )
+  
   # use validate to implement checks
   return(
     validate_PHom(x = x, error = FALSE)
@@ -254,7 +282,7 @@ print.PHom <- function(x, ...) {
                         "; max = ",
                         signif(max(x$death[is.finite(x$death)], na.rm = TRUE),
                                digits = 5),
-                        "."),
+                        ".\n"),
                  "")
   
   cat(paste(ans1, ans2, ans3, sep = "\n\n"))

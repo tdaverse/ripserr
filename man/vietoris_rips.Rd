@@ -21,6 +21,7 @@ vietoris_rips(x, ..., dataset = NULL)
   threshold = NULL,
   ratio = 1,
   modulus = 2L,
+  output = c("PHom", "persistence"),
   ...,
   dataset = NULL
 )
@@ -31,6 +32,7 @@ vietoris_rips(x, ..., dataset = NULL)
   threshold = NULL,
   ratio = 1,
   modulus = 2L,
+  output = c("PHom", "persistence"),
   ...,
   dataset = NULL
 )
@@ -79,6 +81,10 @@ with death-to-birth ratio greater than \eqn{r}.}
 
 \item{modulus}{Integer; modulus of coefficient field (must be prime).}
 
+\item{output}{class of output object; either \code{PHom} (default; legacy)
+or \code{persistence} (from the
+\strong{\href{https://cran.r-project.org/package=phutil}{phutil}} package)}
+
 \item{embed_dim}{Integer; dimension of the embedding space (defaults to
 obs/time if > 1, else 2, for \code{ts}/\code{mts}).}
 
@@ -91,7 +97,7 @@ select it based on the input (defaults to obs/4*time, rounded up).}
 \item{method}{currently only allows \code{"qa"} (quasi-attractor method)}
 }
 \value{
-\code{PHom} object
+\code{PHom} or \code{\link[phutil:persistence]{persistence}} object
 }
 \description{
 Compute the persistent homology of a Vietoris-Rips filtration

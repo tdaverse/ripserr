@@ -27,6 +27,9 @@
 #'   select it based on the input (defaults to obs/4*time, rounded up).
 #' @param stride Integer; lag between successive sliding windows.
 #' @param method currently only allows `"qa"` (quasi-attractor method)
+#' @param output class of output object; either `PHom` (default; legacy)
+#'   or `persistence` (from the
+#'   **[phutil](https://cran.r-project.org/package=phutil)** package)
 #'
 #' @details A _Vietoris-Rips complex_ \eqn{R_d(X)} is constructed on a point
 #'   cloud (a finite metric space) \eqn{X} for a diameter \eqn{d} as a simplex
@@ -60,7 +63,7 @@
 #'   The package binds `Ripser` adapted from version `1.2.1+` at commit
 #'   `01add51ff64aaf40889483260cc5c3b7d0f2a1e7`.
 #' 
-#' @return `PHom` object
+#' @return `PHom` or [`persistence`][phutil::as_persistence] object
 #'
 #' @examples
 #'
@@ -133,6 +136,7 @@ vietoris_rips.matrix <- function(
     threshold = NULL,
     ratio = 1.,
     modulus = 2L,
+    output = c("PHom", "persistence"),
     ...,
     dataset = NULL
 ) {
@@ -144,16 +148,46 @@ vietoris_rips.matrix <- function(
     if (missing(x)) x <- dataset
   }
   
+  # capture additional parameters passed by time series methods
+  dots <- list(...)
   # handle retired `p` argument
-  if ("p" %in% names(list(...))) {
+  if ("p" %in% names(dots)) {
     stop("The coefficient field order should be specified using `modulus`; ",
          "the `p` argument was previously non-functional should not be used.",
          call. = FALSE)
   }
+  extra_parameters <- dots[[".parameters"]]
+  if (is.null(extra_parameters)) extra_parameters <- list()
   
   # shortcut for special case (only 1 row should return empty PHom)
-  if (nrow(x) == 1L) return(new_PHom())
-  
+  if (nrow(x) == 1L) {
+    return(switch(
+      match.arg(output),
+      PHom = {
+        lifecycle::deprecate_soft(
+          "1.1.0",
+          I("'PHom' class"),
+          with = I("'persistence' from the {phutil} package"),
+          id = "PHom"
+        )
+        new_PHom()
+      },
+      persistence = phutil::as_persistence(
+        matrix(NA_real_, nrow = 0L, ncol = 3L),
+        engine = "ripserr::vietoris_rips",
+        filtration = "Vietoris-Rips",
+        parameters = c(
+          list(
+            max_dim = max_dim,
+            threshold = threshold,
+            modulus = modulus
+          ),
+          extra_parameters
+        )
+      )
+    ))
+  }
+
   # convert no-threshold value
   if (is.null(threshold)) threshold <- Inf
   # previous default
@@ -178,7 +212,31 @@ vietoris_rips.matrix <- function(
   ans <- ripser_cpp_dist(x, max_dim, threshold, ratio, modulus)
   
   # coerce to 'PHom' class
-  ans <- new_PHom(ripser_ans_to_df(ans))
+  ans <- switch(
+    match.arg(output),
+    PHom = {
+      lifecycle::deprecate_soft(
+        "1.1.0",
+        I("'PHom' class"),
+        with = I("'persistence' from the {phutil} package"),
+        id = "PHom"
+      )
+      new_PHom(ripser_ans_to_df(ans))
+    },
+    persistence = phutil::as_persistence(
+      ans,
+      engine = "ripserr::vietoris_rips",
+      filtration = "Vietoris-Rips",
+      parameters = c(
+        list(
+          max_dim = max_dim,
+          threshold = threshold,
+          modulus = modulus
+        ),
+        extra_parameters
+      )
+    )
+  )
   
   # return
   return(ans)
@@ -192,6 +250,7 @@ vietoris_rips.dist <- function(
     threshold = NULL,
     ratio = 1.,
     modulus = 2L,
+    output = c("PHom", "persistence"),
     ...,
     dataset = NULL
 ) {
@@ -231,7 +290,28 @@ vietoris_rips.dist <- function(
   ans <- ripser_cpp_dist(x, max_dim, threshold, ratio, modulus)
   
   # coerce to 'PHom' class
-  ans <- new_PHom(ripser_ans_to_df(ans))
+  ans <- switch(
+    match.arg(output),
+    PHom = {
+      lifecycle::deprecate_soft(
+        "1.1.0",
+        I("'PHom' class"),
+        with = I("'persistence' from the {phutil} package"),
+        id = "PHom"
+      )
+      new_PHom(ripser_ans_to_df(ans))
+    },
+    persistence = phutil::as_persistence(
+      ans,
+      engine = "ripserr::vietoris_rips",
+      filtration = "Vietoris-Rips",
+      parameters = list(
+        max_dim = max_dim,
+        threshold = threshold,
+        modulus = modulus
+      )
+    )
+  )
   
   # return
   return(ans)
@@ -283,7 +363,19 @@ vietoris_rips.numeric <- function(
   )
   
   # pass matrix to vietoris_rips.matrix
-  ans <- do.call(vietoris_rips.matrix, c(list(converted), dots))
+  ans <- do.call(
+    vietoris_rips.matrix,
+    c(
+      list(converted),
+      list(.parameters = list(
+        embed_dim = embed_dim,
+        embed_delay = embed_delay,
+        stride = stride,
+        method = method
+      )),
+      dots
+    )
+  )
   
   # return
   return(ans)

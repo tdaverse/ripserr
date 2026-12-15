@@ -104,6 +104,70 @@ test_that("consistency across generic methods for time series", {
   expect_equal(num_phom, ts_phom)
 })
 
+test_that("specified class is returned", {
+  # calculate 'PHom' object for each class
+  expect_s3_class(vietoris_rips(circle_mat, output = "PHom"),
+                  "PHom")
+  expect_s3_class(vietoris_rips(circle_df, output = "PHom"),
+                  "PHom")
+  expect_s3_class(vietoris_rips(circle_dist, output = "PHom"),
+                  "PHom")
+  
+  # calculate 'persistence' object for each class
+  expect_s3_class(vietoris_rips(circle_mat, output = "persistence"),
+                  "persistence")
+  expect_s3_class(vietoris_rips(circle_df, output = "persistence"),
+                  "persistence")
+  expect_s3_class(vietoris_rips(circle_dist, output = "persistence"),
+                  "persistence")
+})
+
+test_that("persistence metadata records computation parameters", {
+  # distance method
+  dist_ph <- vietoris_rips(circle_dist, output = "persistence")
+  expect_named(
+    dist_ph$metadata$parameters,
+    c("max_dim", "threshold", "modulus")
+  )
+  expect_equal(dist_ph$metadata$parameters$threshold, Inf)
+
+  # matrix and data frame methods
+  mat_ph <- vietoris_rips(
+    circle_mat,
+    max_dim = 2L, threshold = 1, modulus = 3L,
+    output = "persistence"
+  )
+  expect_named(
+    mat_ph$metadata$parameters,
+    c("max_dim", "threshold", "modulus")
+  )
+  expect_equal(mat_ph$metadata$parameters$max_dim, 2L)
+  expect_equal(mat_ph$metadata$parameters$threshold, 1)
+  expect_equal(mat_ph$metadata$parameters$modulus, 3L)
+})
+
+test_that("persistence metadata records time series embedding parameters", {
+  # univariate time series
+  ts_ph <- vietoris_rips(
+    ldeaths,
+    embed_dim = 12L, embed_delay = 2L, stride = 2L,
+    output = "persistence"
+  )
+  expect_named(
+    ts_ph$metadata$parameters,
+    c("max_dim", "threshold", "modulus",
+      "embed_dim", "embed_delay", "stride", "method")
+  )
+  expect_equal(ts_ph$metadata$parameters$embed_dim, 12L)
+  expect_equal(ts_ph$metadata$parameters$embed_delay, 2L)
+  expect_equal(ts_ph$metadata$parameters$stride, 2L)
+  expect_equal(ts_ph$metadata$parameters$method, "qa")
+
+  # multivariable time series (`embed_dim` defaults from `tsp()`)
+  mts_ph <- vietoris_rips(Seatbelts[, 2:4], output = "persistence")
+  expect_equal(mts_ph$metadata$parameters$embed_dim, 12)
+})
+
 test_that("character `embed_delay` methods are handled", {
   expect_equal(
     vietoris_rips(ldeaths, embed_dim = 12, embed_delay = "autocorrelation"),

@@ -78,6 +78,11 @@ Additionally, errors on arrays with infinite entries are fixed and new unit test
 * The shared arguments now appear in the order `x`, `max_dim`, `threshold` before engine-specific arguments.
 * The `filtration` argument of `cubical()` is renamed to `construction`.
 
+## output class
+
+The new `output` parameter allows the user to specify whether to output persistence data in the legacy `'PHom'` class or the `'persistence'` class from {phutil}.
+It defaults to `'PHom'` but will switch to `'persistence'` when the `'PHom'` class is deprecated in a future version.
+
 ## data
 
 `aegypti` and `case_predictors` are now bundled as `aegypti_prediction`; a single `data("aegypti_prediction")` call loads both objects.

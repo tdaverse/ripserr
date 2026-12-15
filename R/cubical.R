@@ -22,6 +22,9 @@
 #' @param dataset Deprecated; use `x` instead.
 #' @param method Deprecated and ignored; the upgraded C++ backend uses Link Join
 #'   only.
+#' @param output class of output object; either `PHom` (default; legacy)
+#'   or `persistence` (from the
+#'   **[phutil](https://cran.r-project.org/package=phutil)** package)
 #'
 #' @details A _cubical filtration_ is constructed from values on a cubical
 #'   lattice by either assigning the values to vertices and inferring values at
@@ -47,7 +50,7 @@
 #'   The package binds `CubicalRipser` adapted from version `0.0.39+` at commit
 #'   `ded0196fd01d6502b6c748376b9d0b845352c034`.
 #' 
-#' @return `PHom` object
+#' @return `PHom` or [`persistence`][phutil::as_persistence] object
 #'
 #' @examples 
 #'
@@ -91,6 +94,7 @@ cubical.array <- function(
     top_dim = FALSE,
     embedded = FALSE,
     sublevel = TRUE,
+    output = c("PHom", "persistence"),
     ...,
     dataset = NULL,
     method = NULL
@@ -103,6 +107,9 @@ cubical.array <- function(
     if (missing(x)) x <- dataset
   }
   
+  # record the user-facing threshold before transformations
+  threshold_param <- threshold
+
   # do this before checks since it modifies `x`
   if (! is.logical(sublevel) || is.na(sublevel))
     stop("`sublevel` must be `TRUE` or `FALSE`.")
@@ -169,7 +176,31 @@ cubical.array <- function(
   ans$dimension <- as.integer(ans$dimension)
   
   # convert data frame to a PHom object
-  ans <- new_PHom(ans)
+  ans <- switch(
+    match.arg(output),
+    PHom = {
+      lifecycle::deprecate_soft(
+        "1.1.0",
+        I("'PHom' class"),
+        with = I("'persistence' from the {phutil} package"),
+        id = "PHom"
+      )
+      new_PHom(ans)
+    },
+    persistence = phutil::as_persistence(
+      ans,
+      engine = "ripserr::cubical",
+      filtration = "cubical",
+      parameters = list(
+        max_dim = max_dim,
+        threshold = threshold_param,
+        construction = construction,
+        top_dim = top_dim,
+        embedded = embedded,
+        sublevel = sublevel
+      )
+    )
+  )
   
   # return
   return(ans)

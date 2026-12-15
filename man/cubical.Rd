@@ -18,6 +18,7 @@ cubical(x, ..., dataset = NULL)
   top_dim = FALSE,
   embedded = FALSE,
   sublevel = TRUE,
+  output = c("PHom", "persistence"),
   ...,
   dataset = NULL,
   method = NULL
@@ -54,11 +55,15 @@ Alexander duality.}
 \item{sublevel}{Logical; whether to take the sublevel set filtration or else
 the superlevel set filtration.}
 
+\item{output}{class of output object; either \code{PHom} (default; legacy)
+or \code{persistence} (from the
+\strong{\href{https://cran.r-project.org/package=phutil}{phutil}} package)}
+
 \item{method}{Deprecated and ignored; the upgraded C++ backend uses Link Join
 only.}
 }
 \value{
-\code{PHom} object
+\code{PHom} or \code{\link[phutil:as_persistence]{persistence}} object
 }
 \description{
 Compute the persistent homology of a cubical filtration
