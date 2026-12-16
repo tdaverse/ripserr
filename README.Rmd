@@ -52,7 +52,7 @@ For example, sample a point cloud from an embedded torus:
 
 ```{r torus}
 s <- tdaunif::sample_sphere(dim = 2, n = 120)
-pairs(s, asp = 1)
+pairs(s, asp = 1, pch = 19, cex = .5)
 ```
 
 The VR filtration recovers topological features at different scales:

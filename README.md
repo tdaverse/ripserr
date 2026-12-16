@@ -49,7 +49,7 @@ point cloud from an embedded torus:
 
 ``` r
 s <- tdaunif::sample_sphere(dim = 2, n = 120)
-pairs(s, asp = 1)
+pairs(s, asp = 1, pch = 19, cex = .5)
 ```
 
 <img src="man/figures/README-torus-1.png" alt="" width="70%" style="display: block; margin: auto;" />
@@ -59,14 +59,14 @@ The VR filtration recovers topological features at different scales:
 ``` r
 vr <- vietoris_rips(s, max_dim = 2L)
 vr
-#> PHom object containing persistence data for 153 features.
+#> PHom object containing persistence data for 151 features.
 #> 
 #> Contains:
 #> * 120 0-dim features
-#> * 32 1-dim features
+#> * 30 1-dim features
 #> * 1 2-dim feature
 #> 
-#> Radius/diameter: min = 0; max = 1.6539.
+#> Radius/diameter: min = 0; max = 1.6621.
 ```
 
 A persistence barcode tracks the births and deaths of the features of
@@ -176,19 +176,19 @@ inherits `data.frame` methods:
 ``` r
 head(vr)
 #>   dimension birth      death
-#> 1         0     0 0.03825927
-#> 2         0     0 0.04776583
-#> 3         0     0 0.06129201
-#> 4         0     0 0.07160159
-#> 5         0     0 0.07561176
-#> 6         0     0 0.07578843
+#> 1         0     0 0.01237335
+#> 2         0     0 0.01299361
+#> 3         0     0 0.02137145
+#> 4         0     0 0.02251144
+#> 5         0     0 0.02946983
+#> 6         0     0 0.03175545
 subset(vr, dimension == 1)
-#> PHom object containing persistence data for 32 features.
+#> PHom object containing persistence data for 30 features.
 #> 
 #> Contains:
-#> * 32 1-dim features
+#> * 30 1-dim features
 #> 
-#> Radius/diameter: min = 0.30675; max = 0.72898.
+#> Radius/diameter: min = 0.21203; max = 0.88348.
 ```
 
 ## Citation
