@@ -20,7 +20,6 @@ export(cubical)
 export(is.PHom)
 export(vietoris_rips)
 importFrom(Rcpp,sourceCpp)
-importFrom(lattice,levelplot)
 importFrom(stats,tsp)
 importFrom(utils,
   head,
