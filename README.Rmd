@@ -72,7 +72,7 @@ TDA::plot.diagram(vr, barcode = TRUE)
 ### Cubical
 
 `cubical()` calls [`CubicalRipser`](https://github.com/shizuo-kaji/CubicalRipser) to compute PH using cubical filtrations.
-For example, elevation data for a gorilla habitat:
+For example, here are elevation data for a gorilla habitat:
 
 ```{r habitat}
 hab <- spatstat.data::gorillas.extra$elevation$v

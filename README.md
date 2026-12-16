@@ -62,14 +62,14 @@ The VR filtration recovers topological features at different scales:
 ``` r
 vr <- vietoris_rips(s, max_dim = 2L)
 vr
-#> PHom object containing persistence data for 154 features.
+#> PHom object containing persistence data for 153 features.
 #> 
 #> Contains:
 #> * 120 0-dim features
 #> * 32 1-dim features
-#> * 2 2-dim features
+#> * 1 2-dim feature
 #> 
-#> Radius/diameter: min = 0; max = 1.6567.
+#> Radius/diameter: min = 0; max = 1.6632.
 ```
 
 A persistence barcode tracks the births and deaths of the features of
@@ -85,8 +85,8 @@ TDA::plot.diagram(vr, barcode = TRUE)
 
 `cubical()` calls
 [`CubicalRipser`](https://github.com/shizuo-kaji/CubicalRipser) to
-compute PH using cubical filtrations. For example, elevation data for a
-gorilla habitat:
+compute PH using cubical filtrations. For example, here are elevation
+data for a gorilla habitat:
 
 ``` r
 hab <- spatstat.data::gorillas.extra$elevation$v
@@ -182,19 +182,19 @@ inherits `data.frame` methods:
 ``` r
 head(vr)
 #>   dimension birth      death
-#> 1         0     0 0.01492103
-#> 2         0     0 0.03735483
-#> 3         0     0 0.04344874
-#> 4         0     0 0.04417151
-#> 5         0     0 0.04855303
-#> 6         0     0 0.05516757
+#> 1         0     0 0.01675758
+#> 2         0     0 0.03424955
+#> 3         0     0 0.03633560
+#> 4         0     0 0.05630988
+#> 5         0     0 0.06835708
+#> 6         0     0 0.07030226
 subset(vr, dimension == 1)
 #> PHom object containing persistence data for 32 features.
 #> 
 #> Contains:
 #> * 32 1-dim features
 #> 
-#> Radius/diameter: min = 0.30358; max = 0.87533.
+#> Radius/diameter: min = 0.1862; max = 0.76394.
 ```
 
 ## Citation
