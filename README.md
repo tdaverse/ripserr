@@ -32,11 +32,14 @@ install.packages("ripserr")
 ## Examples
 
 In addition to ripserr, the examples will use
-[tdaunif](https://github.com/tdaverse/tdaunif/) for sampling and
-[TDA](https://github.com/compTAG/r-tda) for plotting.
+[tdaunif](https://github.com/tdaverse/tdaunif/) for sampling,
+[spatstat.data](https://github.com/spatstat/spatstat.data) for an
+example data set, and [TDA](https://github.com/compTAG/r-tda) for
+plotting.
 
 ``` r
 # install.packages("tdaunif")
+# install.packages("spatstat.data")
 # install.packages("TDA")
 library(ripserr)
 ```
@@ -59,14 +62,14 @@ The VR filtration recovers topological features at different scales:
 ``` r
 vr <- vietoris_rips(s, max_dim = 2L)
 vr
-#> PHom object containing persistence data for 151 features.
+#> PHom object containing persistence data for 154 features.
 #> 
 #> Contains:
 #> * 120 0-dim features
-#> * 30 1-dim features
-#> * 1 2-dim feature
+#> * 32 1-dim features
+#> * 2 2-dim features
 #> 
-#> Radius/diameter: min = 0; max = 1.6621.
+#> Radius/diameter: min = 0; max = 1.6567.
 ```
 
 A persistence barcode tracks the births and deaths of the features of
@@ -82,28 +85,31 @@ TDA::plot.diagram(vr, barcode = TRUE)
 
 `cubical()` calls
 [`CubicalRipser`](https://github.com/shizuo-kaji/CubicalRipser) to
-compute PH using cubical filtrations. For example, an image of the Milky
-Way galaxy’s black hole:
+compute PH using cubical filtrations. For example, elevation data for a
+gorilla habitat:
 
 ``` r
-image(sagAstar, asp = 1, col = gray.colors(n = 100, start = 0, end = 1))
+hab <- spatstat.data::gorillas.extra$elevation$v
+image(hab, asp = 1, col = gray.colors(n = 100, start = 0, end = 1))
 ```
 
-<img src="man/figures/README-sagA*-1.png" alt="" width="70%" style="display: block; margin: auto;" />
+<img src="man/figures/README-habitat-1.png" alt="" width="70%" style="display: block; margin: auto;" />
 
 The default cubical filtration takes sublevel sets, so features are born
-at darker colors:
+at lower elevations; for these data, we infinitize missing values so
+that they neither create nor destroy features:
 
 ``` r
-cub <- cubical(sagAstar)
+hab[is.na(hab)] <- Inf
+cub <- cubical(hab)
 cub
-#> PHom object containing persistence data for 515 features.
+#> PHom object containing persistence data for 497 features.
 #> 
 #> Contains:
-#> * 309 0-dim features
-#> * 206 1-dim features
+#> * 383 0-dim features
+#> * 114 1-dim features
 #> 
-#> Radius/diameter: min = 0; max = 0.99608.
+#> Radius/diameter: min = 1165; max = 2062.
 ```
 
 A persistence diagram helps distinguish the features with the strongest
@@ -176,19 +182,19 @@ inherits `data.frame` methods:
 ``` r
 head(vr)
 #>   dimension birth      death
-#> 1         0     0 0.01237335
-#> 2         0     0 0.01299361
-#> 3         0     0 0.02137145
-#> 4         0     0 0.02251144
-#> 5         0     0 0.02946983
-#> 6         0     0 0.03175545
+#> 1         0     0 0.01492103
+#> 2         0     0 0.03735483
+#> 3         0     0 0.04344874
+#> 4         0     0 0.04417151
+#> 5         0     0 0.04855303
+#> 6         0     0 0.05516757
 subset(vr, dimension == 1)
-#> PHom object containing persistence data for 30 features.
+#> PHom object containing persistence data for 32 features.
 #> 
 #> Contains:
-#> * 30 1-dim features
+#> * 32 1-dim features
 #> 
-#> Radius/diameter: min = 0.21203; max = 0.88348.
+#> Radius/diameter: min = 0.30358; max = 0.87533.
 ```
 
 ## Citation
