@@ -7,6 +7,3 @@
 #' @importFrom Rcpp sourceCpp
 #' @name ripserr
 "_PACKAGE"
-
-#' @importFrom lattice levelplot
-NULL
