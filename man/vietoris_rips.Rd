@@ -138,30 +138,43 @@ The package binds \code{Ripser} adapted from version \verb{1.2.1+} at commit
 
 \examples{
 
-# create a 2-D point cloud of a circle
-set.seed(946676)
-theta <- runif(100, 0, 2*pi)
-pc <- cbind(cos(theta), sin(theta))
-plot(pc, asp = 1)
-# calculate persistent homology
-( ph <- vietoris_rips(pc) )
-# inspect features
-head(ph)
-tail(ph)
-# impose thresholds
-tail(vietoris_rips(pc, threshold = 1))
-tail(vietoris_rips(pc, threshold = .2))
+# VR persistent homology of a pseudometric space
+plot(cmdscale(eurodist), asp = 1)
+( euro_vr <- vietoris_rips(eurodist, max_dim = 0) )
+# equivalent to single-linkage clustering in degree 0
+( euro_sl <- hclust(eurodist, method = "single") )
+cbind(
+  euro_sl$height,
+  subset(euro_vr, is.finite(death))$death
+)
 
-# sliding window persistent homology
-( ld.phom <- vietoris_rips(ldeaths, embed_dim = 12) )
+# transforms point clouds (coordinates) to `dist` using euclidean distance
+plot(quakes[, 1:2], asp = 1)
+quake_vr <- vietoris_rips(
+  subset(quakes, select = c(lat, long)),
+  ratio = 1.2
+)
+quake_vr
+quake_vr1 <- subset(quake_vr, dimension == 1L)
 plot(
-  ld.phom$birth, ld.phom$death,
-  pch = ld.phom$dimension + 1, col = ld.phom$dimension + 1,
-  xlim = c(0, 3200), ylim = c(0, 3200), asp = 1
+  quake_vr1$birth, quake_vr1$death,
+  asp = 1,
+  pch = 2, col = 2,
+  xlim = c(0, 6), ylim = c(0, 6)
 )
 abline(a = 0, b = 1)
 
-# multiple time series; window defaults to period
+# send time series through a sliding window embedding
+plot(ldeaths)
+( ld_vr <- vietoris_rips(ldeaths, embed_dim = 4) )
+plot(
+  ld_vr$birth, ld_vr$death,
+  pch = ld_vr$dimension + 1, col = ld_vr$dimension + 1,
+  xlim = c(0, 1600), ylim = c(0, 1600), asp = 1
+)
+abline(a = 0, b = 1)
+
+# embedding dimension defaults to quarter-period
 ( sb.phom <- vietoris_rips(Seatbelts[, 2:4]) )
 plot(
   sb.phom$birth, sb.phom$death,
