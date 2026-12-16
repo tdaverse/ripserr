@@ -58,7 +58,7 @@ the superlevel set filtration.}
 only.}
 }
 \value{
-\code{PHom} object
+A \code{PHom} object.
 }
 \description{
 Compute the persistent homology of a cubical filtration

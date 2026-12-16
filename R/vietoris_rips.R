@@ -60,7 +60,7 @@
 #'   The package binds `Ripser` adapted from version `1.2.1+` at commit
 #'   `01add51ff64aaf40889483260cc5c3b7d0f2a1e7`.
 #' 
-#' @return `PHom` object
+#' @return A `PHom` object.
 #'
 #' @examples
 #'
@@ -110,6 +110,8 @@ vietoris_rips <- function(x, ..., dataset = NULL) {
 #' @rdname vietoris_rips
 #' @export
 vietoris_rips.data.frame <- function(x, ..., dataset = NULL) {
+  call <- match.call()
+  call[[1L]] <- as.name("vietoris_rips")
   
   # handle deprecated `dataset` argument
   if (!missing(dataset)) {
@@ -120,6 +122,7 @@ vietoris_rips.data.frame <- function(x, ..., dataset = NULL) {
   
   # convert to matrix and pass to vietoris_rips.matrix
   ans <- vietoris_rips.matrix(as.matrix(x), ...)
+  attr(ans, "call") <- call
   
   # return
   return(ans)
@@ -136,6 +139,8 @@ vietoris_rips.matrix <- function(
     ...,
     dataset = NULL
 ) {
+  call <- match.call()
+  call[[1L]] <- as.name("vietoris_rips")
   
   # handle deprecated `dataset` argument
   if (!missing(dataset)) {
@@ -152,7 +157,11 @@ vietoris_rips.matrix <- function(
   }
   
   # shortcut for special case (only 1 row should return empty PHom)
-  if (nrow(x) == 1L) return(new_PHom())
+  if (nrow(x) == 1L) {
+    ans <- new_PHom()
+    attr(ans, "call") <- call
+    return(ans)
+  }
   
   # convert no-threshold value
   if (is.null(threshold)) threshold <- Inf
@@ -179,6 +188,7 @@ vietoris_rips.matrix <- function(
   
   # coerce to 'PHom' class
   ans <- new_PHom(ripser_ans_to_df(ans))
+  attr(ans, "call") <- call
   
   # return
   return(ans)
@@ -195,6 +205,8 @@ vietoris_rips.dist <- function(
     ...,
     dataset = NULL
 ) {
+  call <- match.call()
+  call[[1L]] <- as.name("vietoris_rips")
   
   # handle deprecated `dataset` argument
   if (!missing(dataset)) {
@@ -232,6 +244,7 @@ vietoris_rips.dist <- function(
   
   # coerce to 'PHom' class
   ans <- new_PHom(ripser_ans_to_df(ans))
+  attr(ans, "call") <- call
   
   # return
   return(ans)
@@ -248,7 +261,8 @@ vietoris_rips.numeric <- function(
     ...,
     dataset = NULL
 ) {
-  
+  call <- match.call()
+  call[[1L]] <- as.name("vietoris_rips")
   dots <- list(...)
   dep <- reconcile_deprecated_dots(dots, "data_dim", "embed_dim",
                                   embed_dim, missing(embed_dim))
@@ -284,6 +298,7 @@ vietoris_rips.numeric <- function(
   
   # pass matrix to vietoris_rips.matrix
   ans <- do.call(vietoris_rips.matrix, c(list(converted), dots))
+  attr(ans, "call") <- call
   
   # return
   return(ans)
@@ -298,6 +313,8 @@ vietoris_rips.ts <- function(
     ...,
     dataset = NULL
 ) {
+  call <- match.call()
+  call[[1L]] <- as.name("vietoris_rips")
   dots <- list(...)
   dep <- reconcile_deprecated_dots(dots, "data_dim", "embed_dim",
                                   embed_dim, missing(embed_dim))
@@ -311,6 +328,7 @@ vietoris_rips.ts <- function(
     c(list(as.numeric(x), embed_dim = embed_dim, embed_delay = embed_delay),
       dots)
   )
+  attr(ans, "call") <- call
   return(ans)
 }
 
@@ -323,6 +341,8 @@ vietoris_rips.mts <- function(
     ...,
     dataset = NULL
 ) {
+  call <- match.call()
+  call[[1L]] <- as.name("vietoris_rips")
   dots <- list(...)
   dep <- reconcile_deprecated_dots(dots, "data_dim", "embed_dim",
                                   embed_dim, missing(embed_dim))
@@ -336,6 +356,7 @@ vietoris_rips.mts <- function(
     c(list(as.matrix(x), embed_dim = embed_dim, embed_delay = embed_delay),
       dots)
   )
+  attr(ans, "call") <- call
   return(ans)
 }
 
