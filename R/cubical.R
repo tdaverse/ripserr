@@ -47,28 +47,40 @@
 #'   The package binds `CubicalRipser` adapted from version `0.0.39+` at commit
 #'   `ded0196fd01d6502b6c748376b9d0b845352c034`.
 #' 
-#' @return `PHom` object
+#' @return A `PHom` object.
 #'
 #' @examples 
-#'
-#' # 1-dimensional example
-#' dataset <- rnorm(1500)
-#' dim(dataset) <- 1500
-#' cubical(dataset)
 #' 
-#' # 4-dimensional example
+#' # cubical persistent homology of a function on a grid
+#' image(powehi, asp = 1, col = gray.colors(n = 100, start = 0, end = 1))
+#' ( powehi_cub <- cubical(powehi) )
+#' head(powehi_cub)
+#' tail(powehi_cub)
+#' plot(
+#'   powehi_cub$birth, powehi_cub$death,
+#'   pch = powehi_cub$dimension + 1, col = powehi_cub$dimension + 1,
+#'   xlim = c(0, 1), ylim = c(0, 1), asp = 1
+#' )
+#' abline(a = 0, b = 1)
+#' 
+#' # handle 4-dimensional arrays
 #' dataset <- rnorm(5^4)
 #' dim(dataset) <- rep(5, 4)
 #' cubical(dataset)
 #' # limit the dimension
 #' cubical(dataset, max_dim = 1)
 #' 
-#' # sublevel versus superlevel
+#' # treat univariate time series as functions
+#' plot(ldeaths)
+#' ( ld_cub <- cubical(ldeaths, threshold = 3500) )
+#' as.data.frame(ld_cub)
+#' 
+#' # detect trenches with sublevel set persistence (default)
+#' image(volcano, asp = 1, col = terrain.colors(n = 100))
 #' cubical(volcano)
+#' # detect peaks with superlevel set persistence
 #' cubical(volcano, sublevel = FALSE)
-#'
-#' # V- versus T-construction
-#' cubical(volcano, sublevel = FALSE)
+#' # the T-construction treats array entries as cubes rather than vertices
 #' cubical(volcano, sublevel = FALSE, construction = "T")
 #'
 #' @rdname cubical
@@ -95,6 +107,7 @@ cubical.array <- function(
     dataset = NULL,
     method = NULL
 ) {
+  call <- match.call()
   
   # handle deprecated `dataset` argument
   if (!missing(dataset)) {
@@ -121,7 +134,6 @@ cubical.array <- function(
   }
   
   # warn if both max_dim and top_dim are supplied (max_dim is ignored then)
-  call <- match.call()
   max_dim_passed <- "max_dim" %in% names(call)
   top_dim_passed <- "top_dim" %in% names(call)
   if (max_dim_passed && top_dim_passed) {
@@ -170,6 +182,8 @@ cubical.array <- function(
   
   # convert data frame to a PHom object
   ans <- new_PHom(ans)
+  call[[1L]] <- as.name("cubical")
+  attr(ans, "call") <- call
   
   # return
   return(ans)
@@ -178,6 +192,8 @@ cubical.array <- function(
 #' @rdname cubical
 #' @export
 cubical.matrix <- function(x, ..., dataset = NULL) {
+  call <- match.call()
+  call[[1L]] <- as.name("cubical")
   
   # handle deprecated `dataset` argument
   if (!missing(dataset)) {
@@ -194,6 +210,7 @@ cubical.matrix <- function(x, ..., dataset = NULL) {
   
   # calculate persistent homology using cubical.array
   ans <- cubical.array(x, ...)
+  attr(ans, "call") <- call
   
   # return
   return(ans)
@@ -202,6 +219,8 @@ cubical.matrix <- function(x, ..., dataset = NULL) {
 #' @rdname cubical
 #' @export
 cubical.numeric <- function(x, ..., dataset = NULL) {
+  call <- match.call()
+  call[[1L]] <- as.name("cubical")
   
   # handle deprecated `dataset` argument
   if (!missing(dataset)) {
@@ -215,6 +234,7 @@ cubical.numeric <- function(x, ..., dataset = NULL) {
   
   # calculate persistent homology using cubical.array
   ans <- cubical.array(x, ...)
+  attr(ans, "call") <- call
   
   return(ans)
 }
@@ -222,6 +242,8 @@ cubical.numeric <- function(x, ..., dataset = NULL) {
 #' @rdname cubical
 #' @export
 cubical.ts <- function(x, ..., dataset = NULL) {
+  call <- match.call()
+  call[[1L]] <- as.name("cubical")
   
   # handle deprecated `dataset` argument
   if (!missing(dataset)) {
@@ -239,6 +261,7 @@ cubical.ts <- function(x, ..., dataset = NULL) {
   
   # calculate persistent homology using cubical.numeric
   ans <- cubical.numeric(x, ...)
+  attr(ans, "call") <- call
   
   return(ans)
 }

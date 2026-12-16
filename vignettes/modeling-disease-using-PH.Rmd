@@ -165,7 +165,7 @@ pairs(caseModel, pch = 16L)
 ### First fit: Model without Topological Features
 
 First, we fit a linear model to log-transformed case counts predicted by population, temperature, precipitation, and H0 (the number of _aegypti_ occurrences).
-We reject the null hypothesis of no predictive value ($p = 0.0199$).
+We reject the null hypothesis of no predictive value ($p = 0.0198$).
 
 ```{r}
 fit.1 <- lm(log(CASE) ~ POP + TEMP + PRECIP + H0, data = caseModel)
@@ -183,15 +183,24 @@ plot(fit.1, which = 1)
 plot(fit.1, which = 2)
 ```
 
-Next, we use the likelihood ratio test (LRT) to assess if we should drop the precipitation predictor `PRECIP`.
-In the LRT, $p = 0.8135$, which fails to reject the nested model.
+Next, we use a likelihood ratio test (LRT) to assess if we should drop the precipitation predictor `PRECIP`.[^lmtest]
+
+```{r}
+lrt <- function(fit1, fit2) {
+  chi2 <- 2 * (as.numeric(logLik(fit2)) - as.numeric(logLik(fit1)))
+  df   <- attr(logLik(fit2), "df") - attr(logLik(fit1), "df")
+  list(chisq = chi2, df = df, p = pchisq(chi2, df, lower.tail = FALSE))
+}
+```
+
+In the LRT, $p = 0.81$, which fails to reject the nested model.
 This result suggests that the simpler model without `PRECIP` is better.
 We therefore replace the original model with this more parsimonious one.
 Even though `TEMP` is not statistically significant, we preserve it in the model as temperature is an effectual predictor in most epidemiology modeling, and one whose point estimate we may want to be able to report.
 
 ```{r}
 fit.nested <- lm(log(CASE) ~ POP + TEMP + H0, data = caseModel)
-lmtest::lrtest(fit.nested, fit.1)
+lrt(fit.nested, fit.1)
 fit.1 <- lm(log(CASE) ~ POP + TEMP + H0, data = caseModel)
 summary(fit.1)
 ```
@@ -199,7 +208,7 @@ summary(fit.1)
 ### Second fit: Model with Topological Features
 
 Let's add `H1`, `H1ML`, and `H1MD` to our current regression model and name it `fit.2`.
-From the summary output of the second model, $F = 3.268$ and $p = 0.01878$.
+From the summary output of the second model, $p = 0.011$.
 We know that coefficients of these predictors are not all 0.
 However, we might overfit the data as many predictors are not statistically significant.
 Thus, we prefer to exclude irrelevant variables.
@@ -219,14 +228,14 @@ plot(fit.2, which = 1)
 plot(fit.2, which = 2)
 ```
 
-Using LRT to see if `H1MD` is a useful predictor, we fail to reject the nested model when H1MD is absent ($p = 0.4126$).
+Using LRT to see if `H1MD` is a useful predictor, we fail to reject the nested model when H1MD is absent ($p = 0.42$).
 Therefore, we leave out `H1MD` in our model.
 
 ```{r}
 fit.test0 <- lm(log(CASE) ~ POP + TEMP + H0 + H1 + H1ML,
                 data = caseModel)
 summary(fit.test0)
-lmtest::lrtest(fit.test0, fit.2)
+lrt(fit.test0, fit.2)
 ```
 
 We observe that coefficients of both H0 and H1 are not statistically significant.
@@ -236,10 +245,10 @@ We decide to test the model without `H1`, as it seems to correlate with H0 and c
 ```{r}
 fit.test1 <- lm(log(CASE) ~ POP + TEMP + H0 + H1ML, data = caseModel)
 summary(fit.test1)
-lmtest::lrtest(fit.test1, fit.test0)
+lrt(fit.test1, fit.test0)
 ```
 
-The likelihood ratio test suggests that we need to choose the simpler model without `H1` ($p = 0.2161$).
+The likelihood ratio test suggests that we need to choose the simpler model without `H1` ($p = 0.22$).
 In this case, we only need H1ML as our topological predictor.
 
 ```{r}
@@ -341,3 +350,5 @@ Epidemiológico. ISSN 2358-9450. https://web.archive.org/web/20210209122713/http
 [^population]: Brazilian Institute of Geography and Statistics. 2015. Retrieved from https://ftp.ibge.gov.br/Estimativas_de_Populacao/
 
 [^area]: Brazilian Institute of Geography and Statistics. 2020. https://www.ibge.gov.br/geociencias/organizacao-do-territorio/estrutura-territorial/15761-areas-dos-municipios.html?edicao=30133&t=acesso-ao-produto
+
+[^lmtest]: The lmtest package provides the more robust function `lrtest()` for likelihood ratio tests.

@@ -83,13 +83,11 @@ Depends: R (>= 3.5.0)
 Imports: 
     Rcpp (>= 1.0),
     stats (>= 3.0),
-    utils (>= 3.0),
-    lattice
+    utils (>= 3.0)
 Suggests: 
     covr (>= 3.5),
     knitr (>= 1.29),
     rmarkdown (>= 2.3),
-    testthat (>= 2.3),
-    lmtest
+    testthat (>= 2.3)
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
