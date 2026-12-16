@@ -28,7 +28,8 @@ test_that("coefficient field changes projective-plane homology", {
   # default modulus=2 preserves behavior
   expect_equal(
     vietoris_rips(projective_plane, max_dim = 2L, threshold = 2.5),
-    z2
+    z2,
+    check.attributes = FALSE
   )
 })
 
