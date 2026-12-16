@@ -69,8 +69,29 @@ test_that("consistency across generic methods for tidy data", {
   dist_phom <- vietoris_rips(circle_dist)
   
   # compare persistent homology across classes
-  expect_equal(mat_phom, df_phom)
-  expect_equal(mat_phom, dist_phom)
+  expect_equal(mat_phom, df_phom, check.attributes = FALSE)
+  expect_equal(mat_phom, dist_phom, check.attributes = FALSE)
+})
+
+test_that("call is retained across generic methods", {
+  set.seed(42)
+  call_num <- runif(50)
+  call_ts <- ts(call_num)
+  mat_call <- vietoris_rips(circle_mat, max_dim = 0L)
+  df_call <- vietoris_rips(circle_df, max_dim = 0L)
+  dist_call <- vietoris_rips(circle_dist, max_dim = 0L)
+  num_call <- vietoris_rips(call_num, embed_dim = 2L)
+  ts_call <- vietoris_rips(call_ts, embed_dim = 2L)
+  expect_equal(attr(mat_call, "call"),
+               quote(vietoris_rips(x = circle_mat, max_dim = 0L)))
+  expect_equal(attr(df_call, "call"),
+               quote(vietoris_rips(x = circle_df, max_dim = 0L)))
+  expect_equal(attr(dist_call, "call"),
+               quote(vietoris_rips(x = circle_dist, max_dim = 0L)))
+  expect_equal(attr(num_call, "call"),
+               quote(vietoris_rips(x = call_num, embed_dim = 2L)))
+  expect_equal(attr(ts_call, "call"),
+               quote(vietoris_rips(x = call_ts, embed_dim = 2L)))
 })
 
 test_that("`dataset` is deprecated (but still works)", {
@@ -78,8 +99,10 @@ test_that("`dataset` is deprecated (but still works)", {
   dist_warned <- NULL
   expect_warning(mat_warned <- vietoris_rips(dataset = circle_mat), "dataset")
   expect_warning(dist_warned <- vietoris_rips(dataset = circle_dist), "dataset")
-  expect_equal(mat_warned, vietoris_rips(circle_mat))
-  expect_equal(dist_warned, vietoris_rips(circle_dist))
+  expect_equal(mat_warned, vietoris_rips(circle_mat),
+               check.attributes = FALSE)
+  expect_equal(dist_warned, vietoris_rips(circle_dist),
+               check.attributes = FALSE)
 })
 
 test_that("`p` errors and `modulus` replaces it", {
@@ -98,17 +121,19 @@ test_that("consistency across generic methods for time series", {
   ts_phom <- vietoris_rips(val_ts)
   
   # compare persistent homology across classes
-  expect_equal(num_phom, ts_phom)
+  expect_equal(num_phom, ts_phom, check.attributes = FALSE)
 })
 
 test_that("character `embed_delay` methods are handled", {
   expect_equal(
     vietoris_rips(ldeaths, embed_dim = 12, embed_delay = "autocorrelation"),
-    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = 3L)
+    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = 3L),
+    check.attributes = FALSE
   )
   expect_equal(
     vietoris_rips(ldeaths, embed_dim = 12, embed_delay = "quarterperiod"),
-    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = 3L)
+    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = 3L),
+    check.attributes = FALSE
   )
 })
 
@@ -120,7 +145,8 @@ test_that("deprecated time-series argument names still work", {
   )
   expect_equal(
     old,
-    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = 3L, stride = 1L)
+    vietoris_rips(ldeaths, embed_dim = 12, embed_delay = 3L, stride = 1L),
+    check.attributes = FALSE
   )
 })
 

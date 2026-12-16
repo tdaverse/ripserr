@@ -115,5 +115,23 @@ test_that("`dataset` is deprecated (but still works)", {
   
   warned <- NULL
   expect_warning(warned <- cubical(dataset = test_data), "dataset")
-  expect_equal(warned, cubical(test_data))
+  expect_equal(warned, cubical(test_data), check.attributes = FALSE)
+})
+
+test_that("call is retained across generic methods", {
+  set.seed(42)
+  test_data <- rnorm(10 ^ 2)
+  dim(test_data) <- rep(10, 2)
+  arr_call <- cubical(test_data, max_dim = 1L)
+  mat_call <- cubical(as.matrix(test_data), max_dim = 1L)
+  num_call <- cubical(as.numeric(test_data), max_dim = 1L)
+  ts_call <- cubical(ts(as.numeric(test_data)), max_dim = 1L)
+  expect_equal(attr(arr_call, "call"),
+               quote(cubical(x = test_data, max_dim = 1L)))
+  expect_equal(attr(mat_call, "call"),
+               quote(cubical(x = as.matrix(test_data), max_dim = 1L)))
+  expect_equal(attr(num_call, "call"),
+               quote(cubical(x = as.numeric(test_data), max_dim = 1L)))
+  expect_equal(attr(ts_call, "call"),
+               quote(cubical(x = ts(as.numeric(test_data)), max_dim = 1L)))
 })

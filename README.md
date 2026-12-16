@@ -31,216 +31,92 @@ install.packages("ripserr")
 
 ## Examples
 
+In addition to ripserr, the examples will use
+[tdaunif](https://github.com/tdaverse/tdaunif/) for sampling and
+[TDA](https://github.com/compTAG/r-tda) for plotting.
+
 ``` r
+# install.packages("tdaunif")
+# install.packages("TDA")
 library(ripserr)
 ```
 
 ### Vietoris–Rips
 
-[`Ripser`](https://github.com/Ripser/ripser) computes PH using the
-Vietoris-Rips filtration. `vietoris_rips()` calls `Ripser` on `dist`
-(distance matrix) objects:
+`vietoris_rips()` calls [`Ripser`](https://github.com/Ripser/ripser) to
+compute PH using the Vietoris-Rips filtration. For example, sample a
+point cloud from an embedded torus:
 
 ``` r
-plot(cmdscale(eurodist), asp = 1)
+s <- tdaunif::sample_sphere(dim = 2, n = 120)
+pairs(s, asp = 1)
 ```
 
-<img src="man/figures/README-vr-dist-1.png" alt="" width="70%" style="display: block; margin: auto;" />
+<img src="man/figures/README-torus-1.png" alt="" width="70%" style="display: block; margin: auto;" />
+
+The VR filtration recovers topological features at different scales:
 
 ``` r
-( euro_vr <- vietoris_rips(eurodist) )
-#> PHom object containing persistence data for 24 features.
+vr <- vietoris_rips(s, max_dim = 2L)
+vr
+#> PHom object containing persistence data for 153 features.
 #> 
 #> Contains:
-#> * 21 0-dim features
-#> * 3 1-dim features
+#> * 120 0-dim features
+#> * 32 1-dim features
+#> * 1 2-dim feature
 #> 
-#> Radius/diameter: min = 0; max = 1281.
-head(euro_vr)
-#>   dimension birth death
-#> 1         0     0   158
-#> 2         0     0   172
-#> 3         0     0   204
-#> 4         0     0   206
-#> 5         0     0   269
-#> 6         0     0   280
-tail(euro_vr)
-#>    dimension birth death
-#> 19         0     0   676
-#> 20         0     0   817
-#> 21         0     0   Inf
-#> 22         1  1178  1281
-#> 23         1   583   724
-#> 24         1   460   550
+#> Radius/diameter: min = 0; max = 1.6539.
 ```
 
-`vietoris_rips()` transforms point clouds (matrices and data frames of
-coordinates) to `dist` under the euclidean distance:
+A persistence barcode tracks the births and deaths of the features of
+each dimension:
 
 ``` r
-plot(quakes[, 1:2], asp = 1)
+TDA::plot.diagram(vr, barcode = TRUE)
 ```
 
-<img src="man/figures/README-vr-matrix-1.png" alt="" width="70%" style="display: block; margin: auto;" />
-
-``` r
-( quake_vr <- vietoris_rips(subset(quakes, select = c(lat, long))) )
-#> PHom object containing persistence data for 1160 features.
-#> 
-#> Contains:
-#> * 998 0-dim features
-#> * 162 1-dim features
-#> 
-#> Radius/diameter: min = 0; max = 5.7823.
-head(quake_vr)
-#>   dimension birth death
-#> 1         0     0  0.01
-#> 2         0     0  0.01
-#> 3         0     0  0.01
-#> 4         0     0  0.01
-#> 5         0     0  0.01
-#> 6         0     0  0.01
-tail(quake_vr)
-#>      dimension      birth      death
-#> 1155         1 0.08062258 0.09219544
-#> 1156         1 0.07810250 0.08602325
-#> 1157         1 0.07810250 0.08000000
-#> 1158         1 0.06082763 0.06403124
-#> 1159         1 0.06000000 0.06403124
-#> 1160         1 0.05000000 0.05000000
-```
-
-`vietoris_rips()` applies the Takens embedding to (univariate or
-multivariate) time series before computing PH:
-
-``` r
-plot(ldeaths)
-```
-
-<img src="man/figures/README-vr-ts-1.png" alt="" width="70%" style="display: block; margin: auto;" />
-
-``` r
-( lung_death_vr <- vietoris_rips(ldeaths, data_dim = 12) )
-#> PHom object containing persistence data for 82 features.
-#> 
-#> Contains:
-#> * 61 0-dim features
-#> * 21 1-dim features
-#> 
-#> Radius/diameter: min = 0; max = 3116.6.
-head(lung_death_vr)
-#>   dimension birth    death
-#> 1         0     0 604.4758
-#> 2         0     0 630.9128
-#> 3         0     0 681.4066
-#> 4         0     0 685.1233
-#> 5         0     0 689.3671
-#> 6         0     0 697.0215
-tail(lung_death_vr)
-#>    dimension     birth    death
-#> 77         1 1072.8975 1119.322
-#> 78         1 1047.1891 1250.020
-#> 79         1 1045.2115 1095.322
-#> 80         1 1014.6852 1220.864
-#> 81         1 1012.5270 1148.769
-#> 82         1  982.3212 1016.238
-```
+<img src="man/figures/README-pd-1.png" alt="" width="70%" style="display: block; margin: auto;" />
 
 ### Cubical
 
-[`CubicalRipser`](https://github.com/shizuo-kaji/CubicalRipser) computes
-PH using cubical filtrations. `cubical()` calls `CubicalRipser` on
-`array` objects:
+`cubical()` calls
+[`CubicalRipser`](https://github.com/shizuo-kaji/CubicalRipser) to
+compute PH using cubical filtrations. For example, an image of the Milky
+Way galaxy’s black hole:
 
 ``` r
-image(powehi, asp = 1, col = gray.colors(n = 100, start = 0, end = 1))
+image(sagAstar, asp = 1, col = gray.colors(n = 100, start = 0, end = 1))
 ```
 
-<img src="man/figures/README-cub-array-1.png" alt="" width="70%" style="display: block; margin: auto;" />
+<img src="man/figures/README-sagA*-1.png" alt="" width="70%" style="display: block; margin: auto;" />
+
+The default cubical filtration takes sublevel sets, so features are born
+at darker colors:
 
 ``` r
-( powehi_cub <- cubical(powehi) )
-#> PHom object containing persistence data for 639 features.
+cub <- cubical(sagAstar)
+cub
+#> PHom object containing persistence data for 515 features.
 #> 
 #> Contains:
-#> * 417 0-dim features
-#> * 222 1-dim features
+#> * 309 0-dim features
+#> * 206 1-dim features
 #> 
-#> Radius/diameter: min = 0.015686; max = 0.98431.
-head(powehi_cub)
-#>   dimension      birth      death
-#> 1         0 0.01960784 0.02352941
-#> 2         0 0.01960784 0.02352941
-#> 3         0 0.01960784 0.02352941
-#> 4         0 0.01960784 0.02352941
-#> 5         0 0.01960784 0.02352941
-#> 6         0 0.01960784 0.02352941
-tail(powehi_cub)
-#>     dimension      birth      death
-#> 634         1 0.02352941 0.02745098
-#> 635         1 0.02352941 0.02745098
-#> 636         1 0.02352941 0.02745098
-#> 637         1 0.02352941 0.02745098
-#> 638         1 0.02352941 0.02745098
-#> 639         1 0.02352941 0.02745098
+#> Radius/diameter: min = 0; max = 0.99608.
 ```
 
-`cubical()` treats univariate time series as functions over a
-1-dimensional grid:
+A persistence diagram helps distinguish the features with the strongest
+signals:
 
 ``` r
-plot(AirPassengers)
+TDA::plot.diagram(cub, asp = 1)
 ```
 
-<img src="man/figures/README-cub-ts-1.png" alt="" width="70%" style="display: block; margin: auto;" />
+<img src="man/figures/README-bar-1.png" alt="" width="70%" style="display: block; margin: auto;" />
 
-``` r
-air_passengers_cub <- cubical(AirPassengers)
-head(air_passengers_cub)
-#>   dimension birth death
-#> 1         0   115   118
-#> 2         0   121   132
-#> 3         0   125   141
-#> 4         0   112   148
-#> 5         0   114   170
-#> 6         0   163   178
-tail(air_passengers_cub)
-#>    dimension birth death
-#> 26         0   391   417
-#> 27         0   305   467
-#> 28         0   310   505
-#> 29         0   362   559
-#> 30         0   390   622
-#> 31         0   104   Inf
-```
-
-`cubical()` can also compute PH for superlevel set filtrations and use
-T- rather than V-constructions:
-
-``` r
-image(volcano, asp = 1, col = terrain.colors(n = 100))
-```
-
-<img src="man/figures/README-cub-args-1.png" alt="" width="70%" style="display: block; margin: auto;" />
-
-``` r
-( volcano_cub <- cubical(volcano, construction = "T", sublevel = FALSE) )
-#> PHom object containing persistence data for 6 features.
-#> 
-#> Contains:
-#> * 5 0-dim features
-#> * 1 1-dim feature
-#> 
-#> Radius/diameter: min = 108; max = 176.
-as.data.frame(volcano_cub)
-#>   dimension birth death
-#> 1         0   180   176
-#> 2         0   170   169
-#> 3         0   170   166
-#> 4         0   108   107
-#> 5         0   195  -Inf
-#> 6         1   168   148
-```
+See the documentation for more diverse examples and the titular vignette
+for a more detailed treatment of simple examples.
 
 ### Arguments
 
@@ -273,24 +149,47 @@ vietoris_rips(randu, max_dim = 1)
 ```
 
 ``` r
-image(sagAstar, asp = 1, col = gray.colors(n = 100, start = 0, end = 1))
+image(powehi, asp = 1, col = gray.colors(n = 100, start = 0, end = 1))
 ```
 
 <img src="man/figures/README-arg-cub-1.png" alt="" width="70%" style="display: block; margin: auto;" />
 
 ``` r
-cubical(sagAstar, threshold = .1, sublevel = FALSE)
-#> PHom object containing persistence data for 10 features.
+cubical(powehi, threshold = .1, sublevel = FALSE)
+#> PHom object containing persistence data for 12 features.
 #> 
 #> Contains:
-#> * 9 0-dim features (2 censored)
-#> * 1 1-dim feature (1 censored)
+#> * 9 0-dim features (1 censored)
+#> * 3 1-dim features (1 censored)
 #> 
-#> Radius/diameter: min = 0.10196; max = 0.99216.
+#> Radius/diameter: min = 0.1098; max = 0.97647.
 ```
 
 Other arguments, which depend on the program and method, are explained
 in the documentation.
+
+### Class
+
+The output `PHom` class is a light wrapper around a data frame and
+inherits `data.frame` methods:
+
+``` r
+head(vr)
+#>   dimension birth      death
+#> 1         0     0 0.03825927
+#> 2         0     0 0.04776583
+#> 3         0     0 0.06129201
+#> 4         0     0 0.07160159
+#> 5         0     0 0.07561176
+#> 6         0     0 0.07578843
+subset(vr, dimension == 1)
+#> PHom object containing persistence data for 32 features.
+#> 
+#> Contains:
+#> * 32 1-dim features
+#> 
+#> Radius/diameter: min = 0.30675; max = 0.72898.
+```
 
 ## Citation
 

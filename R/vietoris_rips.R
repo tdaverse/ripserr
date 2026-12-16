@@ -55,34 +55,47 @@
 #'   The package binds `Ripser` adapted from version `1.2.1+` at commit
 #'   `01add51ff64aaf40889483260cc5c3b7d0f2a1e7`.
 #' 
-#' @return `PHom` object
+#' @return A `PHom` object.
 #'
 #' @examples
-#'
-#' # create a 2-D point cloud of a circle
-#' set.seed(946676)
-#' theta <- runif(100, 0, 2*pi)
-#' pc <- cbind(cos(theta), sin(theta))
-#' plot(pc, asp = 1)
-#' # calculate persistent homology
-#' ( ph <- vietoris_rips(pc) )
-#' # inspect features
-#' head(ph)
-#' tail(ph)
-#' # impose thresholds
-#' tail(vietoris_rips(pc, threshold = 1))
-#' tail(vietoris_rips(pc, threshold = .2))
 #' 
-#' # sliding window persistent homology
-#' ( ld.phom <- vietoris_rips(ldeaths, embed_dim = 12) )
+#' # VR persistent homology of a pseudometric space
+#' plot(cmdscale(eurodist), asp = 1)
+#' ( euro_vr <- vietoris_rips(eurodist, max_dim = 0) )
+#' # equivalent to single-linkage clustering in degree 0
+#' ( euro_sl <- hclust(eurodist, method = "single") )
+#' cbind(
+#'   euro_sl$height,
+#'   subset(euro_vr, is.finite(death))$death
+#' )
+#' 
+#' # transforms point clouds (coordinates) to `dist` using euclidean distance
+#' plot(quakes[, 1:2], asp = 1)
+#' quake_vr <- vietoris_rips(
+#'   subset(quakes, select = c(lat, long)),
+#'   ratio = 1.2
+#' )
+#' quake_vr
+#' quake_vr1 <- subset(quake_vr, dimension == 1L)
 #' plot(
-#'   ld.phom$birth, ld.phom$death,
-#'   pch = ld.phom$dimension + 1, col = ld.phom$dimension + 1,
-#'   xlim = c(0, 3200), ylim = c(0, 3200), asp = 1
+#'   quake_vr1$birth, quake_vr1$death,
+#'   asp = 1,
+#'   pch = 2, col = 2,
+#'   xlim = c(0, 6), ylim = c(0, 6)
 #' )
 #' abline(a = 0, b = 1)
 #' 
-#' # multiple time series; window defaults to period
+#' # send time series through a sliding window embedding
+#' plot(ldeaths)
+#' ( ld_vr <- vietoris_rips(ldeaths, embed_dim = 4) )
+#' plot(
+#'   ld_vr$birth, ld_vr$death,
+#'   pch = ld_vr$dimension + 1, col = ld_vr$dimension + 1,
+#'   xlim = c(0, 1600), ylim = c(0, 1600), asp = 1
+#' )
+#' abline(a = 0, b = 1)
+#' 
+#' # embedding dimension defaults to quarter-period
 #' ( sb.phom <- vietoris_rips(Seatbelts[, 2:4]) )
 #' plot(
 #'   sb.phom$birth, sb.phom$death,
@@ -119,6 +132,8 @@ ripser_cpp_dist <- function(dataset, dim, thresh, ratio, p) {
 #' @rdname vietoris_rips
 #' @export
 vietoris_rips.data.frame <- function(x, ..., dataset = NULL) {
+  call <- match.call()
+  call[[1L]] <- as.name("vietoris_rips")
   
   # handle deprecated `dataset` argument
   if (!missing(dataset)) {
@@ -129,6 +144,7 @@ vietoris_rips.data.frame <- function(x, ..., dataset = NULL) {
   
   # convert to matrix and pass to vietoris_rips.matrix
   ans <- vietoris_rips.matrix(as.matrix(x), ...)
+  attr(ans, "call") <- call
   
   # return
   return(ans)
@@ -145,6 +161,8 @@ vietoris_rips.matrix <- function(
     ...,
     dataset = NULL
 ) {
+  call <- match.call()
+  call[[1L]] <- as.name("vietoris_rips")
   
   # handle deprecated `dataset` argument
   if (!missing(dataset)) {
@@ -161,7 +179,11 @@ vietoris_rips.matrix <- function(
   }
   
   # shortcut for special case (only 1 row should return empty PHom)
-  if (nrow(x) == 1L) return(new_PHom())
+  if (nrow(x) == 1L) {
+    ans <- new_PHom()
+    attr(ans, "call") <- call
+    return(ans)
+  }
   
   # convert no-threshold value
   if (is.null(threshold)) threshold <- Inf
@@ -188,6 +210,7 @@ vietoris_rips.matrix <- function(
   
   # coerce to 'PHom' class
   ans <- new_PHom(ripser_ans_to_df(ans))
+  attr(ans, "call") <- call
   
   # return
   return(ans)
@@ -204,6 +227,8 @@ vietoris_rips.dist <- function(
     ...,
     dataset = NULL
 ) {
+  call <- match.call()
+  call[[1L]] <- as.name("vietoris_rips")
   
   # handle deprecated `dataset` argument
   if (!missing(dataset)) {
@@ -241,6 +266,7 @@ vietoris_rips.dist <- function(
   
   # coerce to 'PHom' class
   ans <- new_PHom(ripser_ans_to_df(ans))
+  attr(ans, "call") <- call
   
   # return
   return(ans)
@@ -257,7 +283,8 @@ vietoris_rips.numeric <- function(
     ...,
     dataset = NULL
 ) {
-  
+  call <- match.call()
+  call[[1L]] <- as.name("vietoris_rips")
   dots <- list(...)
   dep <- reconcile_deprecated_dots(dots, "data_dim", "embed_dim",
                                   embed_dim, missing(embed_dim))
@@ -293,6 +320,7 @@ vietoris_rips.numeric <- function(
   
   # pass matrix to vietoris_rips.matrix
   ans <- do.call(vietoris_rips.matrix, c(list(converted), dots))
+  attr(ans, "call") <- call
   
   # return
   return(ans)
@@ -307,6 +335,8 @@ vietoris_rips.ts <- function(
     ...,
     dataset = NULL
 ) {
+  call <- match.call()
+  call[[1L]] <- as.name("vietoris_rips")
   dots <- list(...)
   dep <- reconcile_deprecated_dots(dots, "data_dim", "embed_dim",
                                   embed_dim, missing(embed_dim))
@@ -320,6 +350,7 @@ vietoris_rips.ts <- function(
     c(list(as.numeric(x), embed_dim = embed_dim, embed_delay = embed_delay),
       dots)
   )
+  attr(ans, "call") <- call
   return(ans)
 }
 
@@ -332,6 +363,8 @@ vietoris_rips.mts <- function(
     ...,
     dataset = NULL
 ) {
+  call <- match.call()
+  call[[1L]] <- as.name("vietoris_rips")
   dots <- list(...)
   dep <- reconcile_deprecated_dots(dots, "data_dim", "embed_dim",
                                   embed_dim, missing(embed_dim))
@@ -345,6 +378,7 @@ vietoris_rips.mts <- function(
     c(list(as.matrix(x), embed_dim = embed_dim, embed_delay = embed_delay),
       dots)
   )
+  attr(ans, "call") <- call
   return(ans)
 }
 

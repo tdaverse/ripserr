@@ -91,7 +91,7 @@ The legacy calls `data("aegypti")` and `data("case_predictors")` no longer work.
 
 The `print()` method for the `PHom` class is more concise, printing only feature counts and the parameter range.
 
-The **lattice** package is imported for likelihood ratio tests in a vignette.
+Likelihood ratio tests are now performed manually in a vignette; the **lmtest** dependency is removed.
 
 A new vignette illustrates cubical persistence for medical image analysis.
 
