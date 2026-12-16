@@ -91,7 +91,7 @@ select it based on the input (defaults to obs/4*time, rounded up).}
 \item{method}{currently only allows \code{"qa"} (quasi-attractor method)}
 }
 \value{
-\code{PHom} object
+A \code{PHom} object.
 }
 \description{
 Compute the persistent homology of a Vietoris-Rips filtration

@@ -47,7 +47,7 @@
 #'   The package binds `CubicalRipser` adapted from version `0.0.39+` at commit
 #'   `ded0196fd01d6502b6c748376b9d0b845352c034`.
 #' 
-#' @return `PHom` object
+#' @return A `PHom` object.
 #'
 #' @examples 
 #'
@@ -95,6 +95,7 @@ cubical.array <- function(
     dataset = NULL,
     method = NULL
 ) {
+  call <- match.call()
   
   # handle deprecated `dataset` argument
   if (!missing(dataset)) {
@@ -121,7 +122,6 @@ cubical.array <- function(
   }
   
   # warn if both max_dim and top_dim are supplied (max_dim is ignored then)
-  call <- match.call()
   max_dim_passed <- "max_dim" %in% names(call)
   top_dim_passed <- "top_dim" %in% names(call)
   if (max_dim_passed && top_dim_passed) {
@@ -170,6 +170,8 @@ cubical.array <- function(
   
   # convert data frame to a PHom object
   ans <- new_PHom(ans)
+  call[[1L]] <- as.name("cubical")
+  attr(ans, "call") <- call
   
   # return
   return(ans)
@@ -178,6 +180,8 @@ cubical.array <- function(
 #' @rdname cubical
 #' @export
 cubical.matrix <- function(x, ..., dataset = NULL) {
+  call <- match.call()
+  call[[1L]] <- as.name("cubical")
   
   # handle deprecated `dataset` argument
   if (!missing(dataset)) {
@@ -194,6 +198,7 @@ cubical.matrix <- function(x, ..., dataset = NULL) {
   
   # calculate persistent homology using cubical.array
   ans <- cubical.array(x, ...)
+  attr(ans, "call") <- call
   
   # return
   return(ans)
@@ -202,6 +207,8 @@ cubical.matrix <- function(x, ..., dataset = NULL) {
 #' @rdname cubical
 #' @export
 cubical.numeric <- function(x, ..., dataset = NULL) {
+  call <- match.call()
+  call[[1L]] <- as.name("cubical")
   
   # handle deprecated `dataset` argument
   if (!missing(dataset)) {
@@ -215,6 +222,7 @@ cubical.numeric <- function(x, ..., dataset = NULL) {
   
   # calculate persistent homology using cubical.array
   ans <- cubical.array(x, ...)
+  attr(ans, "call") <- call
   
   return(ans)
 }
@@ -222,6 +230,8 @@ cubical.numeric <- function(x, ..., dataset = NULL) {
 #' @rdname cubical
 #' @export
 cubical.ts <- function(x, ..., dataset = NULL) {
+  call <- match.call()
+  call[[1L]] <- as.name("cubical")
   
   # handle deprecated `dataset` argument
   if (!missing(dataset)) {
@@ -239,6 +249,7 @@ cubical.ts <- function(x, ..., dataset = NULL) {
   
   # calculate persistent homology using cubical.numeric
   ans <- cubical.numeric(x, ...)
+  attr(ans, "call") <- call
   
   return(ans)
 }
