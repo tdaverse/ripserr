@@ -48,11 +48,8 @@ close_to_integer <- function(x, epsilon = 1e-6) {
 }
 
 #####PARAMETER VALIDATION FUNCTIONS#####
-# BRACE: Merge note for `coefficients`: it adds a `p < 2` check in
-# validate_params_vr(); rename that check and its message to `modulus` and
-# retain it.
 # make sure parameters for vietoris_rips make sense
-validate_params_vr <- function(max_dim, threshold, ratio, modulus) {
+validate_params_vr <- function(max_dim, threshold, min_ratio, modulus) {
   # stuff for max_dim
   error_integer(max_dim, "max_dim")
   
@@ -61,13 +58,13 @@ validate_params_vr <- function(max_dim, threshold, ratio, modulus) {
                max_dim))
   }
   
-  # stuff for ratio
+  # stuff for min_ratio
   if (
-    length(ratio) != 1L ||
-    ! is.numeric(ratio) || is.na(ratio) ||
-    ratio < 1 || is.infinite(ratio)
+    length(min_ratio) != 1L ||
+    ! is.numeric(min_ratio) || is.na(min_ratio) ||
+    min_ratio < 1 || is.infinite(min_ratio)
   ) {
-    stop("`ratio` must be a single finite number, 1 or greater.")
+    stop("`min_ratio` must be a single finite number, 1 or greater.")
   }
   
   # stuff for threshold

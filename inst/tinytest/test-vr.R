@@ -35,11 +35,12 @@ expect_equal(
 )
 expect_equal(length(which(is.infinite(euro_vr$death))), 1L)
 
-euro_loops <- subset(vietoris_rips(eurodist, ratio = 1.), dimension == 1)
-euro_loops_cut <- subset(vietoris_rips(eurodist, ratio = 1.2), dimension == 1)
+euro_loops <- subset(vietoris_rips(eurodist, min_ratio = 1.), dimension == 1)
+euro_loops_cut <-
+  subset(vietoris_rips(eurodist, min_ratio = 1.2), dimension == 1)
 expect_equal(nrow(euro_loops), 3L)
 expect_equal(nrow(euro_loops_cut), 1L)
-expect_error(vietoris_rips(eurodist, ratio = Inf))
+expect_error(vietoris_rips(eurodist, min_ratio = Inf))
 
 # consistency across generic methods for tidy data
 set.seed(42)
@@ -82,10 +83,6 @@ expect_warning(mat_warned <- vietoris_rips(dataset = circle_mat), "dataset")
 expect_warning(dist_warned <- vietoris_rips(dataset = circle_dist), "dataset")
 expect_equivalent(mat_warned, vietoris_rips(circle_mat))
 expect_equivalent(dist_warned, vietoris_rips(circle_dist))
-
-# BRACE: Merge note for `coefficients`: update its new test-vr-modulus.R from `p
-# =` to `modulus =`; replace its `p` validation tests with the new "p now
-# errors" test.
 
 # `p` errors and `modulus` replaces it
 expect_error(vietoris_rips(circle_mat, p = 5L), "modulus")
