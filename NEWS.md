@@ -27,7 +27,7 @@ Two character-valued methods may be passed to `embed_delay`, which also now defa
 
 ### new arguments
 
-The newly exposed `vietoris_rips(ratio)` parameter limits the collection of persistent pairs to those above a given death-to-birth ratio.
+The newly exposed `vietoris_rips(min_ratio)` parameter limits the collection of persistent pairs to those above a given death-to-birth ratio.
 
 ## cubical PH
 
@@ -67,8 +67,6 @@ Enabling this, an assertion that all `birth < death` has been removed from check
 
 As with `vietoris_rips()`, `cubical()` now also encodes censored deaths as `NA` and the essential degree-0 feature as `Inf` (or `-Inf` if `sublevel = FALSE`).
 Additionally, errors on arrays with infinite entries are fixed and new unit tests added.
-
-<!-- # BRACE: Merge note for `coefficients`: retain its new "### coefficient fields" subsection under "## Vietoris-Rips PH"; place this argument-change section separately. -->
 
 ## argument changes
 

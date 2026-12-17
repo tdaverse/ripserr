@@ -21,8 +21,6 @@ export(is.PHom)
 export(vietoris_rips)
 importFrom(Rcpp,sourceCpp)
 importFrom(stats,tsp)
-importFrom(utils,
-  head,
-  tail
-)
+importFrom(utils,head)
+importFrom(utils,tail)
 useDynLib(ripserr, .registration = TRUE)

@@ -12,7 +12,7 @@ from C++ to R using the Rcpp package.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/tdaverse/ripserr/}
+  \item \url{https://tdaverse.github.io/ripserr/}
   \item Report bugs at \url{https://github.com/tdaverse/ripserr/issues}
 }
 
@@ -22,7 +22,6 @@ Useful links:
 
 Authors:
 \itemize{
-  \item Jason Cory Brunson \email{cornelioid@gmail.com} (\href{https://orcid.org/0000-0003-3126-9494}{ORCID})
   \item Raoul R. Wadhwa \email{raoulwadhwa@gmail.com} (\href{https://orcid.org/0000-0003-0503-9580}{ORCID})
   \item Matt Piekenbrock \email{matt.piekenbrock@gmail.com}
   \item Xinyi Zhang \email{ezhang0927@gmail.com}
@@ -40,6 +39,7 @@ Other contributors:
   \item James Golabek \email{jamesgolabek@gmail.com} [contributor]
   \item Jacob G. Scott (\href{https://orcid.org/0000-0003-2971-7673}{ORCID}) [laboratory director]
   \item Ulrich Bauer (Ripser; MIT license) [copyright holder, contributor]
+  \item Shizuo Kaji (Cubical Ripser; GPL-3 license) [copyright holder, contributor]
   \item Takeki Sudo (Cubical Ripser; GPL-3 license) [copyright holder, contributor]
   \item Kazushi Ahara (Cubical Ripser; GPL-3 license) [copyright holder, contributor]
 }
