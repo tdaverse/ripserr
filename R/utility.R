@@ -1,4 +1,3 @@
-#####AUTO-ERROR MESSAGES#####
 error_class <- function(var, param_name, desired_class) {
   if (all(!(desired_class %in% class(var)))) {
     stop(paste0(param_name, " parameter must be of class ", desired_class,
@@ -36,7 +35,6 @@ error_integer <- function(x, param_name) {
   }
 }
 
-#####NUMERICAL STUFF#####
 # check if two numeric vars are close enough to be considered equal
 close_numeric <- function(x, y, epsilon = 1e-6) {
   return(abs(x - y) < epsilon)
@@ -47,11 +45,6 @@ close_to_integer <- function(x, epsilon = 1e-6) {
   return(abs(x - round(x)) < epsilon)
 }
 
-#####PARAMETER VALIDATION FUNCTIONS#####
-# BRACE: Merge note for `coefficients`: it adds a `p < 2` check in
-# validate_params_vr(); rename that check and its message to `modulus` and
-# retain it.
-# make sure parameters for vietoris_rips make sense
 validate_params_vr <- function(max_dim, threshold, ratio, modulus) {
   # stuff for max_dim
   error_integer(max_dim, "max_dim")
@@ -79,6 +72,12 @@ validate_params_vr <- function(max_dim, threshold, ratio, modulus) {
   # stuff for modulus
   # primality is checked in C++
   error_integer(modulus, "modulus")
+  if (modulus < 2) {
+    stop(paste(
+      "`modulus` parameter must be a positive integer >= 2, passed value =",
+      modulus
+    ))
+  }
 }
 
 # make sure parameters for vietoris_rips time series make sense
@@ -237,13 +236,6 @@ validate_dist_vr <- function(x) {
   }
 }
 
-#####DATA FORMATTING#####
-
-# convert time series to matrix for persistent homology
-#   calculation based on quasi-attractor method in:
-#     Umeda Y. Time Series Classification via Topological Data Analysis.
-#     Transactions of the Japanese Society for Artificial Intelligence. 2017;
-#     32(3): DG72 1-12. doi: 10.1527/tjsai.D-G72
 numeric_vector_to_quasi_attractor <- function(
     vec, embed_dim, embed_delay, stride
 ) {
@@ -269,6 +261,7 @@ numeric_vector_to_quasi_attractor <- function(
   # return
   return(ans_mat)
 }
+
 numeric_matrix_to_quasi_attractor <- function(
     mat, embed_dim, embed_delay, stride
 ) {

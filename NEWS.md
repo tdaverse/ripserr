@@ -4,6 +4,12 @@ Almost all changes in this version are breaking in that code produces different 
 
 ## Vietoris-Rips PH
 
+### coefficient fields
+
+Repeated compilation with different compile-time option settings is used to expose a prime-modulus-coefficients binding alongside the default mod-2 binding, which are dispatched at run time by the a helper to the S3 wrapper methods (see #41).
+
+The new `projective_plane` data set is taken from Ripser to illustrate that the two bindings differ.
+
 ### float to double
 
 `Ripser` (the C++ library) stores values of the `value_t` type and `ratio` as floats. This is not incompatible with R, but R users are likely to expect numeric values to be handled as doubles. The C++ code in ripserr now stores and handles both values as doubles.
@@ -67,8 +73,6 @@ Enabling this, an assertion that all `birth < death` has been removed from check
 
 As with `vietoris_rips()`, `cubical()` now also encodes censored deaths as `NA` and the essential degree-0 feature as `Inf` (or `-Inf` if `sublevel = FALSE`).
 Additionally, errors on arrays with infinite entries are fixed and new unit tests added.
-
-<!-- # BRACE: Merge note for `coefficients`: retain its new "### coefficient fields" subsection under "## Vietoris-Rips PH"; place this argument-change section separately. -->
 
 ## argument changes
 
