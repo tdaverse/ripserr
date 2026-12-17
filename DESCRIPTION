@@ -98,6 +98,6 @@ Suggests:
     covr (>= 3.5),
     knitr (>= 1.29),
     rmarkdown (>= 2.3),
-    testthat (>= 2.3)
+    tinytest
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
