@@ -95,9 +95,8 @@ Imports:
     stats (>= 3.0),
     utils (>= 3.0)
 Suggests: 
-    covr (>= 3.5),
+    tinytest,
     knitr (>= 1.29),
-    rmarkdown (>= 2.3),
-    tinytest
+    rmarkdown (>= 2.3)
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
