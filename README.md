@@ -62,14 +62,14 @@ The VR filtration recovers topological features at different scales:
 ``` r
 vr <- vietoris_rips(s, max_dim = 2L)
 vr
-#> PHom object containing persistence data for 153 features.
+#> PHom object containing persistence data for 158 features.
 #> 
 #> Contains:
 #> * 120 0-dim features
-#> * 32 1-dim features
-#> * 1 2-dim feature
+#> * 36 1-dim features
+#> * 2 2-dim features
 #> 
-#> Radius/diameter: min = 0; max = 1.6632.
+#> Radius/diameter: min = 0; max = 1.6567.
 ```
 
 A persistence barcode tracks the births and deaths of the features of
@@ -181,20 +181,20 @@ inherits `data.frame` methods:
 
 ``` r
 head(vr)
-#>   dimension birth      death
-#> 1         0     0 0.01675758
-#> 2         0     0 0.03424955
-#> 3         0     0 0.03633560
-#> 4         0     0 0.05630988
-#> 5         0     0 0.06835708
-#> 6         0     0 0.07030226
+#>   dimension birth       death
+#> 1         0     0 0.006213563
+#> 2         0     0 0.034279872
+#> 3         0     0 0.038200309
+#> 4         0     0 0.043226065
+#> 5         0     0 0.056002815
+#> 6         0     0 0.070309942
 subset(vr, dimension == 1)
-#> PHom object containing persistence data for 32 features.
+#> PHom object containing persistence data for 36 features.
 #> 
 #> Contains:
-#> * 32 1-dim features
+#> * 36 1-dim features
 #> 
-#> Radius/diameter: min = 0.1862; max = 0.76394.
+#> Radius/diameter: min = 0.21198; max = 0.92993.
 ```
 
 ## Citation
