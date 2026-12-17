@@ -159,6 +159,8 @@ PHom <- function(x, dim_col = 1, birth_col = 2, death_col = 3) {
 as.PHom <- function(x, dim_col = 1, birth_col = 2, death_col = 3) {
   x <- as.data.frame(x)
   
+  x <- x[, c(dim_col, birth_col, death_col), drop = FALSE]
+  
   return(PHom(x))
 }
 

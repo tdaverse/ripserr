@@ -37,10 +37,11 @@ install.packages("ripserr")
 
 ## Examples
 
-In addition to ripserr, the examples will use [tdaunif](https://github.com/tdaverse/tdaunif/) for sampling and [TDA](https://github.com/compTAG/r-tda) for plotting.
+In addition to ripserr, the examples will use [tdaunif](https://github.com/tdaverse/tdaunif/) for sampling, [spatstat.data](https://github.com/spatstat/spatstat.data) for an example data set, and [TDA](https://github.com/compTAG/r-tda) for plotting.
 
 ```{r attach}
 # install.packages("tdaunif")
+# install.packages("spatstat.data")
 # install.packages("TDA")
 library(ripserr)
 ```
@@ -71,16 +72,18 @@ TDA::plot.diagram(vr, barcode = TRUE)
 ### Cubical
 
 `cubical()` calls [`CubicalRipser`](https://github.com/shizuo-kaji/CubicalRipser) to compute PH using cubical filtrations.
-For example, an image of the Milky Way galaxy's black hole:
+For example, here are elevation data for a gorilla habitat:
 
-```{r sagA*}
-image(sagAstar, asp = 1, col = gray.colors(n = 100, start = 0, end = 1))
+```{r habitat}
+hab <- spatstat.data::gorillas.extra$elevation$v
+image(hab, asp = 1, col = gray.colors(n = 100, start = 0, end = 1))
 ```
 
-The default cubical filtration takes sublevel sets, so features are born at darker colors:
+The default cubical filtration takes sublevel sets, so features are born at lower elevations; for these data, we infinitize missing values so that they neither create nor destroy features:
 
 ```{r cub}
-cub <- cubical(sagAstar)
+hab[is.na(hab)] <- Inf
+cub <- cubical(hab)
 cub
 ```
 

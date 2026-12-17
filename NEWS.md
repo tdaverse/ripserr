@@ -91,6 +91,9 @@ The legacy calls `data("aegypti")` and `data("case_predictors")` no longer work.
 
 The `print()` method for the `PHom` class is more concise, printing only feature counts and the parameter range.
 
+The test suite and the infrastructure supporting it have been converted from **testthat** to **tinytest**.
+Along the way, a bug in `as.PHom()` that failed to select and reorder specified columns was fixed.
+
 Likelihood ratio tests are now performed manually in a vignette; the **lmtest** dependency is removed.
 
 A new vignette illustrates cubical persistence for medical image analysis.

@@ -58,6 +58,9 @@ Authors@R:
       person(given = "Ulrich", family = "Bauer",
              role = c("cph", "ctb"),
              comment = "Ripser; MIT license"),
+      person(given = "Shizuo", family = "Kaji",
+             role = c("cph", "ctb"),
+             comment = "Cubical Ripser; GPL-3 license"),
       person(given = "Takeki", family = "Sudo",
              role = c("cph", "ctb"),
              comment = "Cubical Ripser; GPL-3 license"),
@@ -65,18 +68,25 @@ Authors@R:
              role = c("cph", "ctb"),
              comment = "Cubical Ripser; GPL-3 license")
                             )
-Description: Ports the Ripser <doi:10.48550/arXiv.1908.02518>
-    and Cubical Ripser <doi:10.48550/arXiv.2005.12692>
-    persistent homology calculation engines from C++.
-    Can be used as a rapid calculation tool in topological data analysis
-    pipelines.
+Description: Persistent homology is the primary statistical technique of
+    topological data analysis and an essential component of many methods and
+    workflows; see Otter, Porter, Tillmann, Grindrod, and Harrington
+    <doi:10.1140/epjds/s13688-017-0109-5> for a computational introduction.
+    The Ripser <doi:10.1007/s41468-021-00071-5> and CubicalRipser
+    <doi:10.48550/arXiv.2005.12692> C++ programs compute persistent homology
+    of Vietoris-Rips filtrations on point distances and of cubical filtrations
+    on value arrays, using various mathematical and computational techniques to
+    limit run time and storage.
+    'ripserr' provides 'Rcpp' bindings to both programs with user-facing
+    arguments to control most native options and S3 methods to handle several
+    common data formats. It is now part of the 'TDAverse' package collection.
 License: GPL-3
 Encoding: UTF-8
 NeedsCompilation: yes
 SystemRequirements: C++17
 LazyData: true
 Roxygen: list(markdown = TRUE)
-URL: https://github.com/tdaverse/ripserr/
+URL: https://tdaverse.github.io/ripserr/
 BugReports: https://github.com/tdaverse/ripserr/issues
 LinkingTo: Rcpp
 Depends: R (>= 3.5.0)
@@ -88,6 +98,6 @@ Suggests:
     covr (>= 3.5),
     knitr (>= 1.29),
     rmarkdown (>= 2.3),
-    testthat (>= 2.3)
+    tinytest
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.1.0
