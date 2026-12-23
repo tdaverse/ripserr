@@ -17,12 +17,15 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">ripserr</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2.0.0</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav"><li>
+  <a href="../articles/ripserr.html">Get started</a>
+</li>
+<li>
   <a href="../reference/index.html">Reference</a>
 </li>
 <li class="dropdown">
@@ -32,13 +35,10 @@
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu"><li>
-      <a href="../articles/cubical.html">Calculating Persistent Homology with a Cubical Complex</a>
+      <a href="../articles/medical-image-analysis.html">Modeling Lung Cancer Survival with Persistent Feature Curves</a>
     </li>
     <li>
       <a href="../articles/modeling-disease-using-PH.html">Modeling Cases of Mosquito-Borne Disease Using Persistent Homology</a>
-    </li>
-    <li>
-      <a href="../articles/vietoris-rips.html">Calculating Persistent Homology with a Vietoris-Rips Complex</a>
     </li>
   </ul></li>
 <li>
@@ -63,6 +63,88 @@
       <small>Source: <a href="https://github.com/tdaverse/ripserr/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="page-header" data-toc-text="2.0.0" id="ripserr-200">ripserr 2.0.0<a class="anchor" aria-label="anchor" href="#ripserr-200"></a></h2>
+<p>Most changes in this version are breaking in that code produces different output under certain conditions.</p>
+<div class="section level3">
+<h3 id="vietoris-rips-ph-2-0-0">Vietoris-Rips PH<a class="anchor" aria-label="anchor" href="#vietoris-rips-ph-2-0-0"></a></h3>
+<div class="section level4">
+<h4 id="coefficient-fields-2-0-0">coefficient fields<a class="anchor" aria-label="anchor" href="#coefficient-fields-2-0-0"></a></h4>
+<p>Repeated compilation with different compile-time option settings is used to expose a prime-modulus-coefficients binding alongside the default mod-2 binding, which are dispatched at run time by the a helper to the S3 wrapper methods (see <a href="https://github.com/tdaverse/ripserr/issues/41" class="external-link">#41</a>).</p>
+<p>The new <code>projective_plane</code> data set is taken from Ripser to illustrate that the two bindings differ.</p>
+</div>
+<div class="section level4">
+<h4 id="float-to-double-2-0-0">float to double<a class="anchor" aria-label="anchor" href="#float-to-double-2-0-0"></a></h4>
+<p><code>Ripser</code> (the C++ library) stores values of the <code>value_t</code> type and <code>ratio</code> as floats. This is not incompatible with R, but R users are likely to expect numeric values to be handled as doubles. The C++ code in ripserr now stores and handles both values as doubles.</p>
+</div>
+<div class="section level4">
+<h4 id="threshold-default-and-censored-death-values-2-0-0">threshold default and censored death values<a class="anchor" aria-label="anchor" href="#threshold-default-and-censored-death-values-2-0-0"></a></h4>
+<p><code>vietoris_rips(threshold)</code> now defaults to <code>NULL</code>, in which case it internally resets to <code>Inf</code>. This version addresses <a href="https://github.com/tdaverse/ripserr/issues/39" class="external-link">#39</a> by encoding deaths that exceed the threshold as undefined (<code>NaN</code>) rather than infinite (<code>Inf</code>) then converting these values to missing (<code>NA_REAL</code>) while populating the <code>Rcpp::NumericMatrix</code> returned to R. A single infinite degree-0 feature for the connected component is associated with the point of first index.</p>
+</div>
+<div class="section level4">
+<h4 id="sliding-window-embeddings-of-multivariable-time-series-2-0-0">sliding window embeddings of multivariable time series<a class="anchor" aria-label="anchor" href="#sliding-window-embeddings-of-multivariable-time-series-2-0-0"></a></h4>
+<p>The time-series embedding arguments are renamed to <code>embed_dim</code>, <code>embed_delay</code>, and <code>stride</code>; the old names are deprecated with warnings.</p>
+<p>Previously only univariable time series could be passed to <code><a href="../reference/vietoris_rips.html">vietoris_rips()</a></code> via the sliding window embedding (used for quasi-attractor detection). An additional unexported embedding function has been written to handle multivariable time series, dispatched via <code><a href="../reference/vietoris_rips.html">vietoris_rips.mts()</a></code>. (It underperforms the original function on univariable time series, which therefore continue to rely on the original.)</p>
+<p>Furthermore, whereas <code>embed_dim</code> previously defaulted to <code>2</code>, it now defaults to the number of observations per time unit of a time series as recovered by <code><a href="https://rdrr.io/r/stats/tsp.html" class="external-link">tsp()</a></code>, if at least <code>2</code>.</p>
+<p>Two character-valued methods may be passed to <code>embed_delay</code>, which also now defaults to a quarter-period for time series.</p>
+</div>
+<div class="section level4">
+<h4 id="new-arguments-2-0-0">new arguments<a class="anchor" aria-label="anchor" href="#new-arguments-2-0-0"></a></h4>
+<p>The newly exposed <code>vietoris_rips(min_ratio)</code> parameter limits the collection of persistent pairs to those above a given death-to-birth ratio.</p>
+</div>
+</div>
+<div class="section level3">
+<h3 id="cubical-ph-2-0-0">cubical PH<a class="anchor" aria-label="anchor" href="#cubical-ph-2-0-0"></a></h3>
+<div class="section level4">
+<h4 id="source-code-upgrade-2-0-0">source code upgrade<a class="anchor" aria-label="anchor" href="#source-code-upgrade-2-0-0"></a></h4>
+<p>The <code>CubicalRipser</code> C++ library has been replaced with a more recent version. This deprecates <code>cubical(method)</code>, which now triggers a warning when passed, since only the link join method is supported.</p>
+<div class="section level5">
+<h5 id="threshold-default-and-censored-death-values-2-0-0-1">threshold default and censored death values<a class="anchor" aria-label="anchor" href="#threshold-default-and-censored-death-values-2-0-0-1"></a></h5>
+<p><code>cubical(threshold)</code> now defaults to <code>NULL</code>, in which case it internally resets to <code>.Machine$double.xmax</code> (no effective cutoff). Features with death at the threshold are filtered from the return value and recoded to <code>NA</code>.</p>
+</div>
+<div class="section level5">
+<h5 id="new-arguments-2-0-0-1">new arguments<a class="anchor" aria-label="anchor" href="#new-arguments-2-0-0-1"></a></h5>
+<p>The newly exposed <code>cubical(construction)</code> parameter takes <code>"V"</code> (the default) or <code>"T"</code>. The newly exposed <code>cubical(max_dim)</code> parameter caps the homology dimensions computed. The newly exposed <code>cubical(top_dim)</code> and <code>cubical(embedded)</code> parameters control Alexander-duality top-dimension computation and the embedded construction, respectively.</p>
+</div>
+</div>
+<div class="section level4">
+<h4 id="functionality-for-time-series-and-dimensional-arrays-2-0-0">functionality for time series and 1-dimensional arrays<a class="anchor" aria-label="anchor" href="#functionality-for-time-series-and-dimensional-arrays-2-0-0"></a></h4>
+<p><code><a href="../reference/cubical.html">cubical()</a></code> can now handle 1-dimensional arrays (for which no dedicated source code previously existed) by treating them as 2-dimensional (with an expanse of 1 in the second dimension). This enables the new method <code><a href="../reference/cubical.html">cubical.numeric()</a></code> to accept vectors.</p>
+<p>The new <code><a href="../reference/cubical.html">cubical.ts()</a></code> method checks that the input is not multivariate (erring if it is) and passes the un-classed object to <code><a href="../reference/cubical.html">cubical.numeric()</a></code>.</p>
+</div>
+<div class="section level4">
+<h4 id="array-size-limits-2-0-0">array size limits<a class="anchor" aria-label="anchor" href="#array-size-limits-2-0-0"></a></h4>
+<p>Previous caps on array sizes have been relaxed following the source code upgrade.</p>
+</div>
+<div class="section level4">
+<h4 id="deaths-before-births-and-superlevel-set-filtrations-2-0-0">deaths before births and superlevel set filtrations<a class="anchor" aria-label="anchor" href="#deaths-before-births-and-superlevel-set-filtrations-2-0-0"></a></h4>
+<p>A character argument <code>level_set</code> has been added to <code>cubical</code> that, when passed <code>"superlevel"</code>, will pre- and post-transform <code>x</code> (and <code>threshold</code>) in order to obtain superlevel set persistent homology. It replaces the logical <code>sublevel</code> argument, which was long available in the development version. Enabling this, an assertion that all <code>birth &lt; death</code> has been removed from checks of persistence data.</p>
+</div>
+<div class="section level4">
+<h4 id="censored-and-infinite-features-2-0-0">censored and infinite features<a class="anchor" aria-label="anchor" href="#censored-and-infinite-features-2-0-0"></a></h4>
+<p>As with <code><a href="../reference/vietoris_rips.html">vietoris_rips()</a></code>, <code><a href="../reference/cubical.html">cubical()</a></code> now also encodes censored deaths as <code>NA</code> and the essential degree-0 feature as <code>Inf</code> (or <code>-Inf</code> if <code>level_set = "superlevel"</code>). Additionally, errors on arrays with infinite entries are fixed and new unit tests added.</p>
+</div>
+</div>
+<div class="section level3">
+<h3 id="argument-changes-2-0-0">argument changes<a class="anchor" aria-label="anchor" href="#argument-changes-2-0-0"></a></h3>
+<ul><li>The <code>dataset</code> argument of <code><a href="../reference/vietoris_rips.html">vietoris_rips()</a></code> and <code><a href="../reference/cubical.html">cubical()</a></code> is deprecated in favor of <code>x</code>.</li>
+<li>The deprecated <code>dim</code> argument of <code><a href="../reference/vietoris_rips.html">vietoris_rips()</a></code> has been removed.</li>
+<li>The <code>p</code> argument of <code><a href="../reference/vietoris_rips.html">vietoris_rips()</a></code> (non-functional in previous releases) has been replaced by <code>modulus</code>; passing <code>p</code> now errors to alert users to revisit its use.</li>
+<li>The shared arguments now appear in the order <code>x</code>, <code>max_dim</code>, <code>threshold</code> before engine-specific arguments.</li>
+<li>The <code>filtration</code> argument of <code><a href="../reference/cubical.html">cubical()</a></code> is renamed to <code>construction</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="data-2-0-0">data<a class="anchor" aria-label="anchor" href="#data-2-0-0"></a></h3>
+<p><code>aegypti</code> and <code>case_predictors</code> are now bundled as <code>aegypti_prediction</code>; a single <code>data("aegypti_prediction")</code> call loads both objects. The legacy calls <code>data("aegypti")</code> and <code>data("case_predictors")</code> no longer work.</p>
+</div>
+<div class="section level3">
+<h3 id="additional-changes-2-0-0">additional changes<a class="anchor" aria-label="anchor" href="#additional-changes-2-0-0"></a></h3>
+<p>The <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> method for the <code>PHom</code> class is more concise, printing only feature counts and the parameter range.</p>
+<p>The test suite and the infrastructure supporting it have been converted from <strong>testthat</strong> to <strong>tinytest</strong>. Along the way, a bug in <code><a href="../reference/as.PHom.html">as.PHom()</a></code> that failed to select and reorder specified columns was fixed.</p>
+<p>Likelihood ratio tests are now performed manually in a vignette; the <strong>lmtest</strong> dependency is removed.</p>
+<p>A new vignette illustrates cubical persistence for medical image analysis.</p>
+</div>
+</div>
     <div class="section level2">
 <h2 class="page-header" data-toc-text="1.0.0" id="ripserr-100">ripserr 1.0.0<small>2025-06-27</small><a class="anchor" aria-label="anchor" href="#ripserr-100"></a></h2>
 <p>This major version replaces an outdated version of the Ripser C++ library with its current version.</p>
@@ -122,11 +204,11 @@
 
 
       <footer><div class="copyright">
-  <p></p><p>Developed by Raoul R. Wadhwa, Matt Piekenbrock, Jason Cory Brunson, Xinyi Zhang, Alice Zhang, Kent Phipps, Sean Hershkowitz.</p>
+  <p></p><p>Developed by Raoul R. Wadhwa, Matt Piekenbrock, Jason Cory Brunson, Xinyi Zhang, Alice Zhang, Kent Phipps, Sean Hershkowitz, Veronica Igwe.</p>
 </div>
 
 <div class="pkgdown">
-  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.3.</p>
+  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
       </footer></div>

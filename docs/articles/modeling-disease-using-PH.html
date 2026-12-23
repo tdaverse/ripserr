@@ -32,12 +32,15 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">ripserr</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2.0.0</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
+<li>
+  <a href="../articles/ripserr.html">Get started</a>
+</li>
 <li>
   <a href="../reference/index.html">Reference</a>
 </li>
@@ -49,13 +52,10 @@
   </a>
   <ul class="dropdown-menu" role="menu">
 <li>
-      <a href="../articles/cubical.html">Calculating Persistent Homology with a Cubical Complex</a>
+      <a href="../articles/medical-image-analysis.html">Modeling Lung Cancer Survival with Persistent Feature Curves</a>
     </li>
     <li>
       <a href="../articles/modeling-disease-using-PH.html">Modeling Cases of Mosquito-Borne Disease Using Persistent Homology</a>
-    </li>
-    <li>
-      <a href="../articles/vietoris-rips.html">Calculating Persistent Homology with a Vietoris-Rips Complex</a>
     </li>
   </ul>
 </li>
@@ -88,7 +88,7 @@ Persistent Homology</h1>
                         <h4 data-toc-skip class="author">Xinyi Zhang,
 Jason Cory Brunson</h4>
             
-            <h4 data-toc-skip class="date">2025-09-30</h4>
+            <h4 data-toc-skip class="date">2026-12-23</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/tdaverse/ripserr/blob/HEAD/vignettes/modeling-disease-using-PH.Rmd" class="external-link"><code>vignettes/modeling-disease-using-PH.Rmd</code></a></small>
       <div class="hidden name"><code>modeling-disease-using-PH.Rmd</code></div>
@@ -151,20 +151,20 @@ improve upon the effect of H1ML demonstrated by Lo and Park.</p>
 <div class="section level3">
 <h3 id="datasets">Datasets<a class="anchor" aria-label="anchor" href="#datasets"></a>
 </h3>
-<p>First, we load the <code>aegypti</code> dataset containing geographic
-locations of <em>A. aegypti</em> mosquitoes. Also, we load the
-<code>case_predictors</code> dataset to obtain human population density,
-average temperature, precipitation level, and the number of cases in
-each state.</p>
+<p>We load the <code>aegypti_prediction</code> data set, comprising the
+data frames <code>aegypti</code> and <code>case_predictors</code>. The
+former contains the geographic locations of <em>A. aegypti</em>
+mosquitoes; the latter includes human population density, average
+temperature, precipitation level, and the number of cases in each
+state.</p>
 <p>We will use state abbreviations to join elements from these two data
-sets and from the PH calculations. The vector <code>stateAbbSort</code>,
-de-duplicated from the <em>A. aegypti</em> dataset, provides a
-convenient tool for these tasks.</p>
+frames and from the PH calculations. The vector
+<code>stateAbbSort</code>, de-duplicated from the <em>A. aegypti</em>
+dataset, provides a convenient tool for these tasks.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">aegypti</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">case_predictors</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">aegypti_prediction</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">stateAbbSort</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">aegypti</span><span class="op">$</span><span class="va">state_code</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated</a></span><span class="op">(</span><span class="va">aegypti</span><span class="op">$</span><span class="va">state_code</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> </span></code></pre></div>
+<span><span class="va">stateAbbSort</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">aegypti</span><span class="op">$</span><span class="va">state_code</span><span class="op">[</span><span class="op">!</span> <span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated</a></span><span class="op">(</span><span class="va">aegypti</span><span class="op">$</span><span class="va">state_code</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <p>We will incrementally add the predictive variables to the data frame
 <code>caseModel</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
@@ -199,7 +199,7 @@ respectively.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fl">0</span>, b <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">AC_rips</span><span class="op">[</span><span class="va">AC_rips</span><span class="op">$</span><span class="va">dimension</span> <span class="op">==</span> <span class="fl">0L</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"birth"</span>, <span class="st">"death"</span><span class="op">)</span><span class="op">]</span>, pch <span class="op">=</span> <span class="fl">16L</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">AC_rips</span><span class="op">[</span><span class="va">AC_rips</span><span class="op">$</span><span class="va">dimension</span> <span class="op">==</span> <span class="fl">1L</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"birth"</span>, <span class="st">"death"</span><span class="op">)</span><span class="op">]</span>, pch <span class="op">=</span> <span class="fl">17L</span><span class="op">)</span></span></code></pre></div>
-<p><img src="modeling-disease-using-PH_files/figure-html/unnamed-chunk-3-1.png" width="384"></p>
+<p><img src="modeling-disease-using-PH_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="384"></p>
 <p>For reference, we can also plot the mosquito occurrences based on
 their latitudes and longitudes in the <em>aegypti</em> dataset. Note,
 however, that the plot is not exactly faithful to the geography, since
@@ -209,7 +209,7 @@ limitation applies to the analysis of Lo and Park.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">AC_coord</span><span class="op">$</span><span class="va">x</span>, y <span class="op">=</span> <span class="va">AC_coord</span><span class="op">$</span><span class="va">y</span>, asp <span class="op">=</span> <span class="fl">1</span>, xlab <span class="op">=</span> <span class="st">"X"</span>, ylab <span class="op">=</span> <span class="st">"Y"</span>,</span>
 <span>     main <span class="op">=</span> <span class="st">"Aedes Aegypti Occurrences in AC"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="modeling-disease-using-PH_files/figure-html/unnamed-chunk-4-1.png" width="384"></p>
+<p><img src="modeling-disease-using-PH_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="384"></p>
 <p>The following function takes in a single state’s persistence data and
 returns a vector consisting of the values H0, H1, H1ML, and H1MD.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
@@ -252,12 +252,12 @@ within this data frame.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">caseModel</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">stateAbbSort</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">caseModel</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##     H0  H1       H1MD       H1ML        POP     TEMP    PRECIP  CASE</span></span>
-<span><span class="co">## AC  14   2 0.06063393 0.07681638   4.729529 25.66136 169.20068  2568</span></span>
-<span><span class="co">## AL 102  29 0.03059556 0.12310635 118.607876 24.67370  96.40583 11296</span></span>
-<span><span class="co">## AM  30   3 1.24451733 1.24898100   2.442278 26.49226 198.98254 17832</span></span>
-<span><span class="co">## AP  13   1 0.28318882 0.28318882   5.158925 26.22867 224.78617  1708</span></span>
-<span><span class="co">## BA 413 145 0.04901767 0.31302834  26.638086 23.88865  80.96277  6111</span></span>
-<span><span class="co">## CE 180  63 0.04965019 0.27650332  58.958386 26.22163  78.03878 30219</span></span></code></pre>
+<span><span class="co">## AC  14   2 0.06063392 0.07681639   4.729529 25.66136 169.20068  2568</span></span>
+<span><span class="co">## AL 102  29 0.03059555 0.12310635 118.607876 24.67370  96.40583 11296</span></span>
+<span><span class="co">## AM  30   3 1.24451720 1.24898089   2.442278 26.49226 198.98254 17832</span></span>
+<span><span class="co">## AP  13   1 0.28318879 0.28318879   5.158925 26.22867 224.78617  1708</span></span>
+<span><span class="co">## BA 413 147 0.04711213 0.31302836  26.638086 23.88865  80.96277  6111</span></span>
+<span><span class="co">## CE 180  63 0.04965020 0.27650333  58.958386 26.22163  78.03878 30219</span></span></code></pre>
 </div>
 <div class="section level3">
 <h3 id="cases-visualization">Cases Visualization<a class="anchor" aria-label="anchor" href="#cases-visualization"></a>
@@ -272,7 +272,7 @@ cases to reduce data skew and the influence of outliers.</p>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">caseModel</span><span class="op">$</span><span class="va">CASE</span><span class="op">)</span>, </span>
 <span>     main <span class="op">=</span> <span class="st">"Distribution of Log-Transformed Case Counts"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="modeling-disease-using-PH_files/figure-html/unnamed-chunk-8-1.png" width="576"></p>
+<p><img src="modeling-disease-using-PH_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="576"></p>
 <p>We use the following plot to check if there is any correlation
 between predictors. We see that H0 and H1 are linearly related to each
 other, so H1 may not be a necessary predictor. During the model
@@ -280,7 +280,7 @@ selection process, there will be a comparison testing inclusion of H1 as
 a predictor and decisions will be made at that point.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/pairs.html" class="external-link">pairs</a></span><span class="op">(</span><span class="va">caseModel</span>, pch <span class="op">=</span> <span class="fl">16L</span><span class="op">)</span></span></code></pre></div>
-<p><img src="modeling-disease-using-PH_files/figure-html/unnamed-chunk-9-1.png" width="480"></p>
+<p><img src="modeling-disease-using-PH_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="480"></p>
 </div>
 <div class="section level3">
 <h3 id="first-fit-model-without-topological-features">First fit: Model without Topological Features<a class="anchor" aria-label="anchor" href="#first-fit-model-without-topological-features"></a>
@@ -289,7 +289,7 @@ a predictor and decisions will be made at that point.</p>
 by population, temperature, precipitation, and H0 (the number of
 <em>aegypti</em> occurrences). We reject the null hypothesis of no
 predictive value
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.0199</mn></mrow><annotation encoding="application/x-tex">p = 0.0199</annotation></semantics></math>).</p>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.0198</mn></mrow><annotation encoding="application/x-tex">p = 0.0198</annotation></semantics></math>).</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit.1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">CASE</span><span class="op">)</span> <span class="op">~</span> <span class="va">POP</span> <span class="op">+</span> <span class="va">TEMP</span> <span class="op">+</span> <span class="va">PRECIP</span> <span class="op">+</span> <span class="va">H0</span>, data <span class="op">=</span> <span class="va">caseModel</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit.1</span><span class="op">)</span></span></code></pre></div>
@@ -326,10 +326,17 @@ on the error term is satisfied.</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="fl">2L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit.1</span>, which <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit.1</span>, which <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<p><img src="modeling-disease-using-PH_files/figure-html/unnamed-chunk-11-1.png" width="768"></p>
-<p>Next, we use the likelihood ratio test (LRT) to assess if we should
-drop the precipitation predictor <code>PRECIP</code>. In the LRT,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.8135</mn></mrow><annotation encoding="application/x-tex">p = 0.8135</annotation></semantics></math>,
+<p><img src="modeling-disease-using-PH_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="768"></p>
+<p>Next, we use a likelihood ratio test (LRT) to assess if we should
+drop the precipitation predictor <code>PRECIP</code>.<a href="#fn10" class="footnote-ref" id="fnref10"><sup>10</sup></a></p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">lrt</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">fit1</span>, <span class="va">fit2</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">chi2</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">df</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span>, <span class="st">"df"</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit1</span><span class="op">)</span>, <span class="st">"df"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>chisq <span class="op">=</span> <span class="va">chi2</span>, df <span class="op">=</span> <span class="va">df</span>, p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Chisquare.html" class="external-link">pchisq</a></span><span class="op">(</span><span class="va">chi2</span>, <span class="va">df</span>, lower.tail <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>In the LRT,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.81</mn></mrow><annotation encoding="application/x-tex">p = 0.81</annotation></semantics></math>,
 which fails to reject the nested model. This result suggests that the
 simpler model without <code>PRECIP</code> is better. We therefore
 replace the original model with this more parsimonious one. Even though
@@ -337,17 +344,18 @@ replace the original model with this more parsimonious one. Even though
 the model as temperature is an effectual predictor in most epidemiology
 modeling, and one whose point estimate we may want to be able to
 report.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit.nested</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">CASE</span><span class="op">)</span> <span class="op">~</span> <span class="va">POP</span> <span class="op">+</span> <span class="va">TEMP</span> <span class="op">+</span> <span class="va">H0</span>, data <span class="op">=</span> <span class="va">caseModel</span><span class="op">)</span></span>
-<span><span class="fu">lmtest</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lmtest/man/lrtest.html" class="external-link">lrtest</a></span><span class="op">(</span><span class="va">fit.nested</span>, <span class="va">fit.1</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Likelihood ratio test</span></span>
+<span><span class="fu">lrt</span><span class="op">(</span><span class="va">fit.nested</span>, <span class="va">fit.1</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## $chisq</span></span>
+<span><span class="co">## [1] 0.05626898</span></span>
 <span><span class="co">## </span></span>
-<span><span class="co">## Model 1: log(CASE) ~ POP + TEMP + H0</span></span>
-<span><span class="co">## Model 2: log(CASE) ~ POP + TEMP + PRECIP + H0</span></span>
-<span><span class="co">##   #Df  LogLik Df  Chisq Pr(&gt;Chisq)</span></span>
-<span><span class="co">## 1   5 -48.831                     </span></span>
-<span><span class="co">## 2   6 -48.803  1 0.0563     0.8125</span></span></code></pre>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<span><span class="co">## $df</span></span>
+<span><span class="co">## [1] 1</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $p</span></span>
+<span><span class="co">## [1] 0.8124932</span></span></code></pre>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit.1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">CASE</span><span class="op">)</span> <span class="op">~</span> <span class="va">POP</span> <span class="op">+</span> <span class="va">TEMP</span> <span class="op">+</span> <span class="va">H0</span>, data <span class="op">=</span> <span class="va">caseModel</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit.1</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
@@ -377,13 +385,11 @@ report.</p>
 <p>Let’s add <code>H1</code>, <code>H1ML</code>, and <code>H1MD</code>
 to our current regression model and name it <code>fit.2</code>. From the
 summary output of the second model,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>3.268</mn></mrow><annotation encoding="application/x-tex">F = 3.268</annotation></semantics></math>
-and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.01878</mn></mrow><annotation encoding="application/x-tex">p = 0.01878</annotation></semantics></math>.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.011</mn></mrow><annotation encoding="application/x-tex">p = 0.011</annotation></semantics></math>.
 We know that coefficients of these predictors are not all 0. However, we
 might overfit the data as many predictors are not statistically
 significant. Thus, we prefer to exclude irrelevant variables.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit.2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">CASE</span><span class="op">)</span> <span class="op">~</span> <span class="va">POP</span> <span class="op">+</span> <span class="va">TEMP</span> <span class="op">+</span> <span class="va">H0</span> <span class="op">+</span> <span class="va">H1</span> <span class="op">+</span> <span class="va">H1ML</span> <span class="op">+</span> <span class="va">H1MD</span>,</span>
 <span>            data <span class="op">=</span> <span class="va">caseModel</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit.2</span><span class="op">)</span></span></code></pre></div>
@@ -394,37 +400,37 @@ significant. Thus, we prefer to exclude irrelevant variables.</p>
 <span><span class="co">## </span></span>
 <span><span class="co">## Residuals:</span></span>
 <span><span class="co">##     Min      1Q  Median      3Q     Max </span></span>
-<span><span class="co">## -1.9556 -1.1606  0.2781  0.5272  3.0658 </span></span>
+<span><span class="co">## -2.0110 -1.1550  0.2472  0.5812  3.0713 </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## Coefficients:</span></span>
 <span><span class="co">##              Estimate Std. Error t value Pr(&gt;|t|)   </span></span>
-<span><span class="co">## (Intercept)  3.231339   3.466734   0.932  0.36240   </span></span>
-<span><span class="co">## POP          0.009540   0.003137   3.042  0.00644 **</span></span>
-<span><span class="co">## TEMP         0.156633   0.137891   1.136  0.26942   </span></span>
-<span><span class="co">## H0          -0.022641   0.023373  -0.969  0.34428   </span></span>
-<span><span class="co">## H1           0.080924   0.063805   1.268  0.21926   </span></span>
-<span><span class="co">## H1ML         3.606118   1.752755   2.057  0.05292 . </span></span>
-<span><span class="co">## H1MD        -1.345753   1.927491  -0.698  0.49310   </span></span>
+<span><span class="co">## (Intercept)  3.242158   3.480415   0.932  0.36268   </span></span>
+<span><span class="co">## POP          0.009504   0.003148   3.019  0.00678 **</span></span>
+<span><span class="co">## TEMP         0.155697   0.138315   1.126  0.27363   </span></span>
+<span><span class="co">## H0          -0.021359   0.023327  -0.916  0.37077   </span></span>
+<span><span class="co">## H1           0.076646   0.063047   1.216  0.23825   </span></span>
+<span><span class="co">## H1ML         3.618526   1.768109   2.047  0.05407 . </span></span>
+<span><span class="co">## H1MD        -1.366372   1.942685  -0.703  0.48995   </span></span>
 <span><span class="co">## ---</span></span>
 <span><span class="co">## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span>
 <span><span class="co">## </span></span>
-<span><span class="co">## Residual standard error: 1.505 on 20 degrees of freedom</span></span>
-<span><span class="co">## Multiple R-squared:  0.5368, Adjusted R-squared:  0.3979 </span></span>
-<span><span class="co">## F-statistic: 3.864 on 6 and 20 DF,  p-value: 0.01009</span></span></code></pre>
+<span><span class="co">## Residual standard error: 1.509 on 20 degrees of freedom</span></span>
+<span><span class="co">## Multiple R-squared:  0.534,  Adjusted R-squared:  0.3942 </span></span>
+<span><span class="co">## F-statistic: 3.819 on 6 and 20 DF,  p-value: 0.01064</span></span></code></pre>
 <p>Similarly, the two plots below exhibit that error terms from the
 regression model are normally distributed and centered at zero. There
 are a few outliers from the Q-Q plot, but their effects are trivial in
 our regression model.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="fl">2L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit.2</span>, which <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit.2</span>, which <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<p><img src="modeling-disease-using-PH_files/figure-html/unnamed-chunk-14-1.png" width="768"></p>
+<p><img src="modeling-disease-using-PH_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="768"></p>
 <p>Using LRT to see if <code>H1MD</code> is a useful predictor, we fail
 to reject the nested model when H1MD is absent
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.4126</mn></mrow><annotation encoding="application/x-tex">p = 0.4126</annotation></semantics></math>).
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.42</mn></mrow><annotation encoding="application/x-tex">p = 0.42</annotation></semantics></math>).
 Therefore, we leave out <code>H1MD</code> in our model.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit.test0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">CASE</span><span class="op">)</span> <span class="op">~</span> <span class="va">POP</span> <span class="op">+</span> <span class="va">TEMP</span> <span class="op">+</span> <span class="va">H0</span> <span class="op">+</span> <span class="va">H1</span> <span class="op">+</span> <span class="va">H1ML</span>,</span>
 <span>                data <span class="op">=</span> <span class="va">caseModel</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit.test0</span><span class="op">)</span></span></code></pre></div>
@@ -434,38 +440,39 @@ Therefore, we leave out <code>H1MD</code> in our model.</p>
 <span><span class="co">## </span></span>
 <span><span class="co">## Residuals:</span></span>
 <span><span class="co">##     Min      1Q  Median      3Q     Max </span></span>
-<span><span class="co">## -1.9543 -0.9471  0.2150  0.5538  3.0678 </span></span>
+<span><span class="co">## -1.9963 -0.9402  0.1690  0.6080  3.0739 </span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## Coefficients:</span></span>
 <span><span class="co">##              Estimate Std. Error t value Pr(&gt;|t|)   </span></span>
-<span><span class="co">## (Intercept)  3.131348   3.421244   0.915  0.37044   </span></span>
-<span><span class="co">## POP          0.009410   0.003092   3.043  0.00618 **</span></span>
-<span><span class="co">## TEMP         0.161011   0.136057   1.183  0.24987   </span></span>
-<span><span class="co">## H0          -0.018619   0.022374  -0.832  0.41467   </span></span>
-<span><span class="co">## H1           0.070886   0.061401   1.154  0.26128   </span></span>
-<span><span class="co">## H1ML         2.731621   1.211053   2.256  0.03489 * </span></span>
+<span><span class="co">## (Intercept)  3.131442   3.434768   0.912   0.3723   </span></span>
+<span><span class="co">## POP          0.009381   0.003105   3.021   0.0065 **</span></span>
+<span><span class="co">## TEMP         0.160230   0.136493   1.174   0.2536   </span></span>
+<span><span class="co">## H0          -0.017012   0.022221  -0.766   0.4525   </span></span>
+<span><span class="co">## H1           0.065834   0.060404   1.090   0.2881   </span></span>
+<span><span class="co">## H1ML         2.726074   1.216425   2.241   0.0360 * </span></span>
 <span><span class="co">## ---</span></span>
 <span><span class="co">## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span>
 <span><span class="co">## </span></span>
-<span><span class="co">## Residual standard error: 1.486 on 21 degrees of freedom</span></span>
-<span><span class="co">## Multiple R-squared:  0.5255, Adjusted R-squared:  0.4126 </span></span>
-<span><span class="co">## F-statistic: 4.652 on 5 and 21 DF,  p-value: 0.005153</span></span></code></pre>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">lmtest</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lmtest/man/lrtest.html" class="external-link">lrtest</a></span><span class="op">(</span><span class="va">fit.test0</span>, <span class="va">fit.2</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Likelihood ratio test</span></span>
+<span><span class="co">## Residual standard error: 1.491 on 21 degrees of freedom</span></span>
+<span><span class="co">## Multiple R-squared:  0.5225, Adjusted R-squared:  0.4087 </span></span>
+<span><span class="co">## F-statistic: 4.595 on 5 and 21 DF,  p-value: 0.005476</span></span></code></pre>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">lrt</span><span class="op">(</span><span class="va">fit.test0</span>, <span class="va">fit.2</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## $chisq</span></span>
+<span><span class="co">## [1] 0.6597062</span></span>
 <span><span class="co">## </span></span>
-<span><span class="co">## Model 1: log(CASE) ~ POP + TEMP + H0 + H1 + H1ML</span></span>
-<span><span class="co">## Model 2: log(CASE) ~ POP + TEMP + H0 + H1 + H1ML + H1MD</span></span>
-<span><span class="co">##   #Df  LogLik Df  Chisq Pr(&gt;Chisq)</span></span>
-<span><span class="co">## 1   7 -45.616                     </span></span>
-<span><span class="co">## 2   8 -45.291  1 0.6502       0.42</span></span></code></pre>
+<span><span class="co">## $df</span></span>
+<span><span class="co">## [1] 1</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $p</span></span>
+<span><span class="co">## [1] 0.4166637</span></span></code></pre>
 <p>We observe that coefficients of both H0 and H1 are not statistically
 significant. Also, it is concerning because the coefficient of H0 in the
 nested model above is negative, which means more mosquito occurrences
 tend to decrease the number of cases. We decide to test the model
 without <code>H1</code>, as it seems to correlate with H0 and cause
 confounding.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit.test1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">CASE</span><span class="op">)</span> <span class="op">~</span> <span class="va">POP</span> <span class="op">+</span> <span class="va">TEMP</span> <span class="op">+</span> <span class="va">H0</span> <span class="op">+</span> <span class="va">H1ML</span>, data <span class="op">=</span> <span class="va">caseModel</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit.test1</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
@@ -478,7 +485,7 @@ confounding.</p>
 <span><span class="co">## </span></span>
 <span><span class="co">## Coefficients:</span></span>
 <span><span class="co">##             Estimate Std. Error t value Pr(&gt;|t|)   </span></span>
-<span><span class="co">## (Intercept) 2.698803   3.426291   0.788  0.43929   </span></span>
+<span><span class="co">## (Intercept) 2.698804   3.426291   0.788  0.43929   </span></span>
 <span><span class="co">## POP         0.009618   0.003111   3.092  0.00532 **</span></span>
 <span><span class="co">## TEMP        0.158484   0.137065   1.156  0.25997   </span></span>
 <span><span class="co">## H0          0.007119   0.001902   3.744  0.00112 **</span></span>
@@ -489,20 +496,21 @@ confounding.</p>
 <span><span class="co">## Residual standard error: 1.497 on 22 degrees of freedom</span></span>
 <span><span class="co">## Multiple R-squared:  0.4954, Adjusted R-squared:  0.4037 </span></span>
 <span><span class="co">## F-statistic: 5.401 on 4 and 22 DF,  p-value: 0.00348</span></span></code></pre>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">lmtest</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lmtest/man/lrtest.html" class="external-link">lrtest</a></span><span class="op">(</span><span class="va">fit.test1</span>, <span class="va">fit.test0</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Likelihood ratio test</span></span>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">lrt</span><span class="op">(</span><span class="va">fit.test1</span>, <span class="va">fit.test0</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## $chisq</span></span>
+<span><span class="co">## [1] 1.485646</span></span>
 <span><span class="co">## </span></span>
-<span><span class="co">## Model 1: log(CASE) ~ POP + TEMP + H0 + H1ML</span></span>
-<span><span class="co">## Model 2: log(CASE) ~ POP + TEMP + H0 + H1 + H1ML</span></span>
-<span><span class="co">##   #Df  LogLik Df  Chisq Pr(&gt;Chisq)</span></span>
-<span><span class="co">## 1   6 -46.447                     </span></span>
-<span><span class="co">## 2   7 -45.616  1 1.6614     0.1974</span></span></code></pre>
+<span><span class="co">## $df</span></span>
+<span><span class="co">## [1] 1</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $p</span></span>
+<span><span class="co">## [1] 0.2228933</span></span></code></pre>
 <p>The likelihood ratio test suggests that we need to choose the simpler
 model without <code>H1</code>
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.2161</mn></mrow><annotation encoding="application/x-tex">p = 0.2161</annotation></semantics></math>).
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.22</mn></mrow><annotation encoding="application/x-tex">p = 0.22</annotation></semantics></math>).
 In this case, we only need H1ML as our topological predictor.</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit.2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">CASE</span><span class="op">)</span> <span class="op">~</span> <span class="va">POP</span> <span class="op">+</span> <span class="va">TEMP</span> <span class="op">+</span> <span class="va">H0</span> <span class="op">+</span> <span class="va">H1ML</span>, data <span class="op">=</span> <span class="va">caseModel</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -511,7 +519,7 @@ In this case, we only need H1ML as our topological predictor.</p>
 <p>We compare regression summaries of our final first and second models
 and observe an improvement of the adjusted R-squared when adding
 <code>H1ML</code> as an additional predictor.</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit.1</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
 <span><span class="co">## Call:</span></span>
@@ -533,7 +541,7 @@ and observe an improvement of the adjusted R-squared when adding
 <span><span class="co">## Residual standard error: 1.6 on 23 degrees of freedom</span></span>
 <span><span class="co">## Multiple R-squared:  0.398,  Adjusted R-squared:  0.3194 </span></span>
 <span><span class="co">## F-statistic: 5.068 on 3 and 23 DF,  p-value: 0.007698</span></span></code></pre>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit.2</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
 <span><span class="co">## Call:</span></span>
@@ -545,7 +553,7 @@ and observe an improvement of the adjusted R-squared when adding
 <span><span class="co">## </span></span>
 <span><span class="co">## Coefficients:</span></span>
 <span><span class="co">##             Estimate Std. Error t value Pr(&gt;|t|)   </span></span>
-<span><span class="co">## (Intercept) 2.698803   3.426291   0.788  0.43929   </span></span>
+<span><span class="co">## (Intercept) 2.698804   3.426291   0.788  0.43929   </span></span>
 <span><span class="co">## POP         0.009618   0.003111   3.092  0.00532 **</span></span>
 <span><span class="co">## TEMP        0.158484   0.137065   1.156  0.25997   </span></span>
 <span><span class="co">## H0          0.007119   0.001902   3.744  0.00112 **</span></span>
@@ -573,7 +581,7 @@ print out <code>H0</code>, <code>H1ML</code>, <code>POP</code>, and
 <code>H0</code> on case numbers and <code>H1ML</code>, <code>H0</code>
 is fixed since <code>H0</code> for three selected states all fall into
 the range around 200.</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Example_States</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PE"</span>, <span class="st">"CE"</span>, <span class="st">"GO"</span><span class="op">)</span></span>
 <span><span class="va">Coord_Example</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="kw">for</span><span class="op">(</span><span class="va">val</span> <span class="kw">in</span> <span class="va">Example_States</span><span class="op">)</span><span class="op">{</span></span>
@@ -593,7 +601,7 @@ of cases. To achieve this, we plot <em>A. aegypti</em> occurrences on an
 xy-axis. We also limit the range of the x-axis to 10 in all three plots
 to fix the geographic dimension, in order to have a fair comparison
 between <em>aegypti</em> distributions.</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="fl">3L</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">PE_coord</span> <span class="op">&lt;-</span> <span class="va">aegypti</span><span class="op">[</span><span class="va">aegypti</span><span class="op">$</span><span class="va">state_code</span> <span class="op">==</span> <span class="st">"PE"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
@@ -610,8 +618,8 @@ between <em>aegypti</em> distributions.</p>
 <span><span class="va">GO_rips</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/vietoris_rips.html">vietoris_rips</a></span><span class="op">(</span><span class="va">GO_coord</span><span class="op">)</span> </span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">GO_coord</span><span class="op">$</span><span class="va">x</span>, y <span class="op">=</span> <span class="va">GO_coord</span><span class="op">$</span><span class="va">y</span>, asp <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"red"</span>,</span>
 <span>     xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">54</span>, <span class="op">-</span> <span class="fl">44</span><span class="op">)</span>, xlab <span class="op">=</span> <span class="st">"X"</span>, ylab <span class="op">=</span> <span class="st">"Y"</span>, main <span class="op">=</span> <span class="st">"Goiás"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="modeling-disease-using-PH_files/figure-html/unnamed-chunk-20-1.png" width="864"></p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<p><img src="modeling-disease-using-PH_files/figure-html/unnamed-chunk-21-1.png" class="r-plt" alt="" width="864"></p>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="fl">1L</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Distributions of <em>aegypti</em> populations serve as a guidance map
 for interpreting <code>H1ML</code>: a bigger <code>H1ML</code> comes
@@ -687,6 +695,8 @@ Retrieved from <a href="https://ftp.ibge.gov.br/Estimativas_de_Populacao/" class
 <li id="fn9"><p>Kraemer, Moritz U. G. et al. 2017. Data from: The global
 compendium of Aedes aegypti and Ae. albopictus occurrence, Dryad,
 Dataset, <a href="https://doi.org/10.5061/dryad.47v3c" class="external-link uri">https://doi.org/10.5061/dryad.47v3c</a><a href="#fnref9" class="footnote-back">↩︎</a></p></li>
+<li id="fn10"><p>The lmtest package provides the more robust function
+<code>lrtest()</code> for likelihood ratio tests.<a href="#fnref10" class="footnote-back">↩︎</a></p></li>
 </ol>
 </div>
   </div>
@@ -701,12 +711,12 @@ Dataset, <a href="https://doi.org/10.5061/dryad.47v3c" class="external-link uri"
 
       <footer><div class="copyright">
   <p></p>
-<p>Developed by Raoul R. Wadhwa, Matt Piekenbrock, Jason Cory Brunson, Xinyi Zhang, Alice Zhang, Kent Phipps, Sean Hershkowitz.</p>
+<p>Developed by Raoul R. Wadhwa, Matt Piekenbrock, Jason Cory Brunson, Xinyi Zhang, Alice Zhang, Kent Phipps, Sean Hershkowitz, Veronica Igwe.</p>
 </div>
 
 <div class="pkgdown">
   <p></p>
-<p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.3.</p>
+<p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
       </footer>

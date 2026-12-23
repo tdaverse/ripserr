@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/v4-shims.min.css" integrity="sha256-wZjR52fzng1pJHwx4aV2AO3yyTOXrcDW7jBpJtTwVxw=" crossorigin="anonymous">
 <!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js" integrity="sha256-AsUX4SJE1+yuDu5+mAVzJbuYNPHj/WroHuZ8Ir/CkE0=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- pkgdown --><link href="pkgdown.css" rel="stylesheet">
 <script src="pkgdown.js"></script><meta property="og:title" content="Calculate Persistent Homology with Ripser-Based Engines">
-<meta property="og:description" content="Ports the Ripser &lt;doi:10.48550/arXiv.1908.02518&gt; and Cubical Ripser &lt;doi:10.48550/arXiv.2005.12692&gt; persistent homology calculation engines from C++. Can be used as a rapid calculation tool in topological data analysis pipelines.">
+<meta property="og:description" content="Persistent homology is the primary statistical technique of topological data analysis and an essential component of many methods and workflows; see Otter, Porter, Tillmann, Grindrod, and Harrington &lt;doi:10.1140/epjds/s13688-017-0109-5&gt; for a computational introduction. The Ripser &lt;doi:10.1007/s41468-021-00071-5&gt; and CubicalRipser &lt;doi:10.48550/arXiv.2005.12692&gt; C++ programs compute persistent homology of Vietoris-Rips filtrations on point distances and of cubical filtrations on value arrays, using various mathematical and computational techniques to limit run time and storage. ripserr provides Rcpp bindings to both programs with user-facing arguments to control most native options and S3 methods to handle several common data formats. It is now part of the TDAverse package collection.">
 <!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
 <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
@@ -33,12 +33,15 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="index.html">ripserr</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2.0.0</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
+<li>
+  <a href="articles/ripserr.html">Get started</a>
+</li>
 <li>
   <a href="reference/index.html">Reference</a>
 </li>
@@ -50,13 +53,10 @@
   </a>
   <ul class="dropdown-menu" role="menu">
 <li>
-      <a href="articles/cubical.html">Calculating Persistent Homology with a Cubical Complex</a>
+      <a href="articles/medical-image-analysis.html">Modeling Lung Cancer Survival with Persistent Feature Curves</a>
     </li>
     <li>
       <a href="articles/modeling-disease-using-PH.html">Modeling Cases of Mosquito-Borne Disease Using Persistent Homology</a>
-    </li>
-    <li>
-      <a href="articles/vietoris-rips.html">Calculating Persistent Homology with a Vietoris-Rips Complex</a>
     </li>
   </ul>
 </li>
@@ -84,154 +84,148 @@
       </header><div class="row">
   <div class="contents col-md-9">
 <div class="section level1">
-<div class="page-header"><h1 id="ripserr-calculate-persistent-homology-of-vietoris-rips-and-cubical-complexes-using-ripser-in-r">ripserr: Calculate Persistent Homology of Vietoris-Rips and Cubical Complexes using Ripser in R<a class="anchor" aria-label="anchor" href="#ripserr-calculate-persistent-homology-of-vietoris-rips-and-cubical-complexes-using-ripser-in-r"></a>
+<div class="page-header"><h1 id="ripserr">ripserr<a class="anchor" aria-label="anchor" href="#ripserr"></a>
 </h1></div>
 <p><a href="https://www.gnu.org/licenses/gpl-3.0" class="external-link"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg" alt="License: GPL v3"></a> <a href="https://CRAN.R-project.org/package=ripserr" class="external-link"><img src="http://www.r-pkg.org/badges/version/ripserr" alt="CRAN version"></a> <a href="https://CRAN.R-project.org/package=ripserr" class="external-link"><img src="http://cranlogs.r-pkg.org/badges/grand-total/ripserr" alt="CRAN Downloads"></a></p>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>ripserr ports the <a href="https://arxiv.org/abs/1908.02518" class="external-link">Ripser</a> and <a href="https://arxiv.org/abs/2005.12692" class="external-link">Cubical Ripser</a> persistent homology calculation engines from C++ via <a href="https://CRAN.R-project.org/package=Rcpp" class="external-link">Rcpp</a>. It can be used as a convenient and rapid calculation tool in topological data analysis pipelines.</p>
+<p>ripserr provides R bindings to the <a href="https://doi.org/10.1007/s41468-021-00071-5" class="external-link">Ripser</a> and <a href="https://doi.org/10.48550/arXiv.2005.12692" class="external-link">CubicalRipser</a> C++ programs to compute persistent homology (PH) of finite metric spaces and gridded data. It serves as a convenient and rapid tool for topological data analysis pipelines.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install development version</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"tdaverse/ripserr"</span><span class="op">)</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"tdaverse/ripserr"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># install from CRAN</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"ripserr"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="sample-code">Sample code<a class="anchor" aria-label="anchor" href="#sample-code"></a>
+<h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
 </h2>
-<p>Ripser (Vietoris-Rips filtration) can be used as follows for data with dimension greater than or equal to 2.</p>
+<p>In addition to ripserr, the examples will use <a href="https://github.com/tdaverse/tdaunif/" class="external-link">tdaunif</a> for sampling, <a href="https://github.com/spatstat/spatstat.data" class="external-link">spatstat.data</a> for an example data set, and <a href="https://github.com/compTAG/r-tda" class="external-link">TDA</a> for plotting.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># load ripserr</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/tdaverse/ripserr/" class="external-link">"ripserr"</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
-<span><span class="va">SIZE</span> <span class="op">&lt;-</span> <span class="fl">100</span></span>
-<span></span>
-<span><span class="co"># 2-dimensional example</span></span>
-<span><span class="va">dataset2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">SIZE</span> <span class="op">*</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">dataset2</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">SIZE</span>, <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="va">vr_phom2</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/vietoris_rips.html">vietoris_rips</a></span><span class="op">(</span><span class="va">dataset2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">vr_phom2</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   dimension birth      death</span></span>
-<span><span class="co">#&gt; 1         0     0 0.01004861</span></span>
-<span><span class="co">#&gt; 2         0     0 0.02923702</span></span>
-<span><span class="co">#&gt; 3         0     0 0.04550504</span></span>
-<span><span class="co">#&gt; 4         0     0 0.06829826</span></span>
-<span><span class="co">#&gt; 5         0     0 0.06853393</span></span>
-<span><span class="co">#&gt; 6         0     0 0.07187663</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">vr_phom2</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     dimension     birth     death</span></span>
-<span><span class="co">#&gt; 113         1 0.3916344 0.4239412</span></span>
-<span><span class="co">#&gt; 114         1 0.3906769 0.5577989</span></span>
-<span><span class="co">#&gt; 115         1 0.3880186 0.4029842</span></span>
-<span><span class="co">#&gt; 116         1 0.3703398 0.5007011</span></span>
-<span><span class="co">#&gt; 117         1 0.3330234 0.3416054</span></span>
-<span><span class="co">#&gt; 118         1 0.2418318 0.2504820</span></span>
-<span></span>
-<span><span class="co"># 3-dimensional example</span></span>
-<span><span class="va">dataset3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">SIZE</span> <span class="op">*</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">dataset3</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">SIZE</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="va">vr_phom3</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/vietoris_rips.html">vietoris_rips</a></span><span class="op">(</span><span class="va">dataset3</span>, max_dim <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="co"># default: max_dim = 1</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">vr_phom3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   dimension birth     death</span></span>
-<span><span class="co">#&gt; 1         0     0 0.1282935</span></span>
-<span><span class="co">#&gt; 2         0     0 0.1421812</span></span>
-<span><span class="co">#&gt; 3         0     0 0.1516424</span></span>
-<span><span class="co">#&gt; 4         0     0 0.1819928</span></span>
-<span><span class="co">#&gt; 5         0     0 0.1858051</span></span>
-<span><span class="co">#&gt; 6         0     0 0.2114116</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">vr_phom3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     dimension     birth     death</span></span>
-<span><span class="co">#&gt; 133         1 0.5212961 0.5233529</span></span>
-<span><span class="co">#&gt; 134         2 1.1829207 1.1999911</span></span>
-<span><span class="co">#&gt; 135         2 1.1194324 1.3245908</span></span>
-<span><span class="co">#&gt; 136         2 1.0707409 1.0914850</span></span>
-<span><span class="co">#&gt; 137         2 0.9433034 0.9867254</span></span>
-<span><span class="co">#&gt; 138         2 0.6882204 0.6913078</span></span></code></pre></div>
-<p>Cubical Ripser (cubical filtration) can be used as follows for data with dimension equal to 2, 3, or 4.</p>
+<code class="sourceCode R"><span><span class="co"># install.packages("tdaunif")</span></span>
+<span><span class="co"># install.packages("spatstat.data")</span></span>
+<span><span class="co"># install.packages("TDA")</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tdaverse.github.io/ripserr/" class="external-link">ripserr</a></span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="vietorisrips">Vietoris–Rips<a class="anchor" aria-label="anchor" href="#vietorisrips"></a>
+</h3>
+<p><code><a href="reference/vietoris_rips.html">vietoris_rips()</a></code> calls <a href="https://github.com/Ripser/ripser" class="external-link"><code>Ripser</code></a> to compute PH using the Vietoris-Rips filtration. For example, sample a point cloud from an embedded torus:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># load ripserr</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://github.com/tdaverse/ripserr/" class="external-link">"ripserr"</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
-<span><span class="va">SIZE</span> <span class="op">&lt;-</span> <span class="fl">10</span></span>
-<span></span>
-<span><span class="co"># 2-dimensional example</span></span>
-<span><span class="va">dataset2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">SIZE</span> <span class="op">^</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">dataset2</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">SIZE</span>, <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="va">cub_phom2</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cubical.html">cubical</a></span><span class="op">(</span><span class="va">dataset2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cub_phom2</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   dimension      birth      death</span></span>
-<span><span class="co">#&gt; 1         0 -1.1943289 -0.8607926</span></span>
-<span><span class="co">#&gt; 2         0 -2.4142076 -0.8509076</span></span>
-<span><span class="co">#&gt; 3         0 -0.8113932 -0.7844590</span></span>
-<span><span class="co">#&gt; 4         0 -1.7170087 -0.7844590</span></span>
-<span><span class="co">#&gt; 5         0 -0.7272921 -0.5428288</span></span>
-<span><span class="co">#&gt; 6         0 -0.9535234 -0.5428288</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">cub_phom2</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    dimension     birth     death</span></span>
-<span><span class="co">#&gt; 22         1 0.8217731 0.9333463</span></span>
-<span><span class="co">#&gt; 23         1 0.7681787 1.0385061</span></span>
-<span><span class="co">#&gt; 24         1 0.7581632 1.5757275</span></span>
-<span><span class="co">#&gt; 25         1 0.7208782 1.3025426</span></span>
-<span><span class="co">#&gt; 26         1 0.6792888 1.4441013</span></span>
-<span><span class="co">#&gt; 27         1 0.6359504 1.8951935</span></span>
-<span></span>
-<span><span class="co"># 3-dimensional example</span></span>
-<span><span class="va">dataset3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">SIZE</span> <span class="op">^</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">dataset3</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">SIZE</span>, <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="va">cub_phom3</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cubical.html">cubical</a></span><span class="op">(</span><span class="va">dataset3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cub_phom3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   dimension     birth     death</span></span>
-<span><span class="co">#&gt; 1         0 -1.926167 -1.737728</span></span>
-<span><span class="co">#&gt; 2         0 -1.737297 -1.439229</span></span>
-<span><span class="co">#&gt; 3         0 -1.924950 -1.439229</span></span>
-<span><span class="co">#&gt; 4         0 -1.500221 -1.354600</span></span>
-<span><span class="co">#&gt; 5         0 -2.277778 -1.354600</span></span>
-<span><span class="co">#&gt; 6         0 -1.682481 -1.306676</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">cub_phom3</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     dimension     birth    death</span></span>
-<span><span class="co">#&gt; 324         2 1.2488637 1.258482</span></span>
-<span><span class="co">#&gt; 325         2 1.2009654 2.036972</span></span>
-<span><span class="co">#&gt; 326         2 1.0452759 1.199978</span></span>
-<span><span class="co">#&gt; 327         2 0.9885968 1.809382</span></span>
-<span><span class="co">#&gt; 328         2 0.9310749 1.179696</span></span>
-<span><span class="co">#&gt; 329         2 0.8447922 1.709689</span></span>
-<span></span>
-<span><span class="co"># 4-dimensional example</span></span>
-<span><span class="va">dataset4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">SIZE</span> <span class="op">^</span> <span class="fl">4</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">dataset4</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">SIZE</span>, <span class="fl">4</span><span class="op">)</span></span>
-<span><span class="va">cub_phom4</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cubical.html">cubical</a></span><span class="op">(</span><span class="va">dataset4</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cub_phom4</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   dimension     birth     death</span></span>
-<span><span class="co">#&gt; 1         0 -1.986299 -1.923519</span></span>
-<span><span class="co">#&gt; 2         0 -1.822606 -1.816506</span></span>
-<span><span class="co">#&gt; 3         0 -1.776392 -1.710786</span></span>
-<span><span class="co">#&gt; 4         0 -1.833663 -1.710387</span></span>
-<span><span class="co">#&gt; 5         0 -1.947054 -1.704791</span></span>
-<span><span class="co">#&gt; 6         0 -1.701462 -1.639160</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">cub_phom4</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      dimension    birth    death</span></span>
-<span><span class="co">#&gt; 4329         3 1.676609 2.019277</span></span>
-<span><span class="co">#&gt; 4330         3 1.675766 1.932152</span></span>
-<span><span class="co">#&gt; 4331         3 1.669449 2.149646</span></span>
-<span><span class="co">#&gt; 4332         3 1.662486 1.863734</span></span>
-<span><span class="co">#&gt; 4333         3 1.535361 1.963609</span></span>
-<span><span class="co">#&gt; 4334         3 1.349235 2.263581</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">s</span> <span class="op">&lt;-</span> <span class="fu">tdaunif</span><span class="fu">::</span><span class="fu"><a href="https://tdaverse.github.io/tdaunif/reference/sphere.html" class="external-link">sample_sphere</a></span><span class="op">(</span>dim <span class="op">=</span> <span class="fl">2</span>, n <span class="op">=</span> <span class="fl">120</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/pairs.html" class="external-link">pairs</a></span><span class="op">(</span><span class="va">s</span>, asp <span class="op">=</span> <span class="fl">1</span>, pch <span class="op">=</span> <span class="fl">19</span>, cex <span class="op">=</span> <span class="fl">.5</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-torus-1.png" alt="" width="70%" style="display: block; margin: auto;"></p>
+<p>The VR filtration recovers topological features at different scales:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">vr</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/vietoris_rips.html">vietoris_rips</a></span><span class="op">(</span><span class="va">s</span>, max_dim <span class="op">=</span> <span class="fl">2L</span><span class="op">)</span></span>
+<span><span class="va">vr</span></span>
+<span><span class="co">#&gt; PHom object containing persistence data for 158 features.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Contains:</span></span>
+<span><span class="co">#&gt; * 120 0-dim features</span></span>
+<span><span class="co">#&gt; * 36 1-dim features</span></span>
+<span><span class="co">#&gt; * 2 2-dim features</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Radius/diameter: min = 0; max = 1.6567.</span></span></code></pre></div>
+<p>A persistence barcode tracks the births and deaths of the features of each dimension:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">TDA</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/TDA/man/plot.diagram.html" class="external-link">plot.diagram</a></span><span class="op">(</span><span class="va">vr</span>, barcode <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-pd-1.png" alt="" width="70%" style="display: block; margin: auto;"></p>
 </div>
-<div class="section level2">
-<h2 id="functionality">Functionality<a class="anchor" aria-label="anchor" href="#functionality"></a>
-</h2>
-<ol style="list-style-type: decimal">
-<li>Calculation of persistent homology of Vietoris-Rips filtrations using Ripser (function named <code>vietoris_rips</code>).</li>
-<li>Calculation of persistent homology of cubical filtrations using Cubical Ripser (function named <code>cubical</code>).</li>
-</ol>
+<div class="section level3">
+<h3 id="cubical">Cubical<a class="anchor" aria-label="anchor" href="#cubical"></a>
+</h3>
+<p><code><a href="reference/cubical.html">cubical()</a></code> calls <a href="https://github.com/shizuo-kaji/CubicalRipser" class="external-link"><code>CubicalRipser</code></a> to compute PH using cubical filtrations. For example, here are elevation data for a gorilla habitat:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">hab</span> <span class="op">&lt;-</span> <span class="fu">spatstat.data</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/spatstat.data/man/gorillas.html" class="external-link">gorillas.extra</a></span><span class="op">$</span><span class="va">elevation</span><span class="op">$</span><span class="va">v</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="va">hab</span>, asp <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/gray.colors.html" class="external-link">gray.colors</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">100</span>, start <span class="op">=</span> <span class="fl">0</span>, end <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-habitat-1.png" alt="" width="70%" style="display: block; margin: auto;"></p>
+<p>The default cubical filtration takes sublevel sets, so features are born at lower elevations; for these data, we infinitize missing values so that they neither create nor destroy features:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">hab</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">hab</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">Inf</span></span>
+<span><span class="va">cub</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cubical.html">cubical</a></span><span class="op">(</span><span class="va">hab</span><span class="op">)</span></span>
+<span><span class="va">cub</span></span>
+<span><span class="co">#&gt; PHom object containing persistence data for 497 features.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Contains:</span></span>
+<span><span class="co">#&gt; * 383 0-dim features</span></span>
+<span><span class="co">#&gt; * 114 1-dim features</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Radius/diameter: min = 1165; max = 2062.</span></span></code></pre></div>
+<p>A persistence diagram helps distinguish the features with the strongest signals:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">TDA</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/TDA/man/plot.diagram.html" class="external-link">plot.diagram</a></span><span class="op">(</span><span class="va">cub</span>, asp <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-bar-1.png" alt="" width="70%" style="display: block; margin: auto;"></p>
+<p>See the documentation for more diverse examples and the titular vignette for a more detailed treatment of simple examples.</p>
+</div>
+<div class="section level3">
+<h3 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a>
+</h3>
+<p>These functions share their 3 main arguments:</p>
+<ul>
+<li>
+<code>x</code> receives the data on which PH is to be computed.</li>
+<li>
+<code>max_dim</code> specifies the highest degree of PH (dimension of topological feature) to be computed.</li>
+<li>
+<code>threshold</code> specifies the extremum (usually maximum) value of the filtration parameter in the computation; it may result in censored features.</li>
+</ul>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">randu</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          x        y        z</span></span>
+<span><span class="co">#&gt; 1 0.000031 0.000183 0.000824</span></span>
+<span><span class="co">#&gt; 2 0.044495 0.155732 0.533939</span></span>
+<span><span class="co">#&gt; 3 0.822440 0.873416 0.838542</span></span>
+<span><span class="co">#&gt; 4 0.322291 0.648545 0.990648</span></span>
+<span><span class="co">#&gt; 5 0.393595 0.826873 0.418881</span></span>
+<span><span class="co">#&gt; 6 0.309097 0.926590 0.777664</span></span>
+<span><span class="fu"><a href="reference/vietoris_rips.html">vietoris_rips</a></span><span class="op">(</span><span class="va">randu</span>, max_dim <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; PHom object containing persistence data for 576 features.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Contains:</span></span>
+<span><span class="co">#&gt; * 400 0-dim features</span></span>
+<span><span class="co">#&gt; * 176 1-dim features</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Radius/diameter: min = 0; max = 0.25631.</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="va">powehi</span>, asp <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/gray.colors.html" class="external-link">gray.colors</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">100</span>, start <span class="op">=</span> <span class="fl">0</span>, end <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-arg-cub-1.png" alt="" width="70%" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/cubical.html">cubical</a></span><span class="op">(</span><span class="va">powehi</span>, threshold <span class="op">=</span> <span class="fl">.1</span>, level_set <span class="op">=</span> <span class="st">"superlevel"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; PHom object containing persistence data for 12 features.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Contains:</span></span>
+<span><span class="co">#&gt; * 9 0-dim features (1 censored)</span></span>
+<span><span class="co">#&gt; * 3 1-dim features (1 censored)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Radius/diameter: min = 0.1098; max = 0.97647.</span></span></code></pre></div>
+<p>Other arguments, which depend on the program and method, are explained in the documentation.</p>
+</div>
+<div class="section level3">
+<h3 id="class">Class<a class="anchor" aria-label="anchor" href="#class"></a>
+</h3>
+<p>The output <code>PHom</code> class is a light wrapper around a data frame and inherits <code>data.frame</code> methods:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">vr</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   dimension birth       death</span></span>
+<span><span class="co">#&gt; 1         0     0 0.006213563</span></span>
+<span><span class="co">#&gt; 2         0     0 0.034279872</span></span>
+<span><span class="co">#&gt; 3         0     0 0.038200309</span></span>
+<span><span class="co">#&gt; 4         0     0 0.043226065</span></span>
+<span><span class="co">#&gt; 5         0     0 0.056002815</span></span>
+<span><span class="co">#&gt; 6         0     0 0.070309942</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">vr</span>, <span class="va">dimension</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; PHom object containing persistence data for 36 features.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Contains:</span></span>
+<span><span class="co">#&gt; * 36 1-dim features</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Radius/diameter: min = 0.21198; max = 0.92993.</span></span></code></pre></div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
@@ -301,6 +295,7 @@
 <li>Alice Zhang <br><small class="roles"> Author </small> <a href="https://orcid.org/0009-0001-3584-5869" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 <li>Kent Phipps <br><small class="roles"> Author </small>   </li>
 <li>Sean Hershkowitz <br><small class="roles"> Author </small>   </li>
+<li>Veronica Igwe <br><small class="roles"> Author </small>   </li>
 <li><a href="authors.html">More about authors...</a></li>
 </ul>
 </div>
@@ -313,12 +308,12 @@
 
       <footer><div class="copyright">
   <p></p>
-<p>Developed by Raoul R. Wadhwa, Matt Piekenbrock, Jason Cory Brunson, Xinyi Zhang, Alice Zhang, Kent Phipps, Sean Hershkowitz.</p>
+<p>Developed by Raoul R. Wadhwa, Matt Piekenbrock, Jason Cory Brunson, Xinyi Zhang, Alice Zhang, Kent Phipps, Sean Hershkowitz, Veronica Igwe.</p>
 </div>
 
 <div class="pkgdown">
   <p></p>
-<p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.3.</p>
+<p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
       </footer>

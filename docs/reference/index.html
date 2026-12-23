@@ -17,12 +17,15 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">ripserr</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">1.0.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="">2.0.0</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav"><li>
+  <a href="../articles/ripserr.html">Get started</a>
+</li>
+<li>
   <a href="../reference/index.html">Reference</a>
 </li>
 <li class="dropdown">
@@ -32,13 +35,10 @@
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu"><li>
-      <a href="../articles/cubical.html">Calculating Persistent Homology with a Cubical Complex</a>
+      <a href="../articles/medical-image-analysis.html">Modeling Lung Cancer Survival with Persistent Feature Curves</a>
     </li>
     <li>
       <a href="../articles/modeling-disease-using-PH.html">Modeling Cases of Mosquito-Borne Disease Using Persistent Homology</a>
-    </li>
-    <li>
-      <a href="../articles/vietoris-rips.html">Calculating Persistent Homology with a Vietoris-Rips Complex</a>
     </li>
   </ul></li>
 <li>
@@ -67,53 +67,45 @@
           <p class="section-desc"></p>
         </th>
       </tr></tbody><tbody><tr><td>
+          <p><code><a href="PHom-methods.html">print(<i>&lt;PHom&gt;</i>)</a></code> <code><a href="PHom-methods.html">head(<i>&lt;PHom&gt;</i>)</a></code> <code><a href="PHom-methods.html">tail(<i>&lt;PHom&gt;</i>)</a></code> </p>
+        </td>
+        <td><p>Print and Return First or Last Parts of <code>PHom</code> Object</p></td>
+      </tr><tr><td>
           <p><code><a href="PHom.html">PHom()</a></code> </p>
         </td>
         <td><p>Persistence Data Container</p></td>
       </tr><tr><td>
-          <p><code><a href="aegypti.html">aegypti</a></code> </p>
+          <p><code><a href="aegypti_prediction.html">aegypti_prediction</a></code> </p>
         </td>
-        <td><p><em>Aedes aegypti</em> occurrences in Brazil in 2013</p></td>
+        <td><p><em>Aedes aegypti</em> occurrences and state-level predictors in Brazil</p></td>
       </tr><tr><td>
           <p><code><a href="as.PHom.html">as.PHom()</a></code> </p>
         </td>
         <td><p>Convert to PHom Object</p></td>
       </tr><tr><td>
-          <p><code><a href="blackholes.html">blackholes</a></code> <code><a href="blackholes.html">sagAstar</a></code> <code><a href="blackholes.html">powehi</a></code> </p>
+          <p><code><a href="blackholes.html">sagAstar</a></code> <code><a href="blackholes.html">powehi</a></code> </p>
         </td>
         <td><p>Images of black holes: Sagettarius A* and Pōwehi</p></td>
       </tr><tr><td>
-          <p><code><a href="case_predictors.html">case_predictors</a></code> </p>
-        </td>
-        <td><p>State-level predictors of mosquito-borne illness in Brazil</p></td>
-      </tr><tr><td>
           <p><code><a href="cubical.html">cubical()</a></code> </p>
         </td>
-        <td><p>Calculating Persistent Homology via a Cubical Complex</p></td>
-      </tr><tr><td>
-          <p><code><a href="head.PHom.html">head(<i>&lt;PHom&gt;</i>)</a></code> </p>
-        </td>
-        <td><p>First Part of PHom Object</p></td>
+        <td><p>Cubical persistent homology via <code>CubicalRipser</code></p></td>
       </tr><tr><td>
           <p><code><a href="is.PHom.html">is.PHom()</a></code> </p>
         </td>
         <td><p>Check PHom Object</p></td>
       </tr><tr><td>
-          <p><code><a href="print.PHom.html">print(<i>&lt;PHom&gt;</i>)</a></code> </p>
+          <p><code><a href="projective_plane.html">projective_plane</a></code> </p>
         </td>
-        <td><p>Printing Persistence Data</p></td>
+        <td><p>Real projective plane distance matrix</p></td>
       </tr><tr><td>
           <p><code><a href="ripserr.html">ripserr-package</a></code> <code><a href="ripserr.html">ripserr</a></code> </p>
         </td>
         <td><p>Calculate Persistent Homology with Ripser-Based Engines</p></td>
       </tr><tr><td>
-          <p><code><a href="tail.PHom.html">tail(<i>&lt;PHom&gt;</i>)</a></code> </p>
-        </td>
-        <td><p>Last Part of PHom Object</p></td>
-      </tr><tr><td>
           <p><code><a href="vietoris_rips.html">vietoris_rips()</a></code> </p>
         </td>
-        <td><p>Calculate Persistent Homology via a Vietoris-Rips Complex</p></td>
+        <td><p>Vietoris-Rips persistent homology via <code>Ripser</code></p></td>
       </tr></tbody></table></div>
 
   <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">
@@ -123,11 +115,11 @@
 
 
       <footer><div class="copyright">
-  <p></p><p>Developed by Raoul R. Wadhwa, Matt Piekenbrock, Jason Cory Brunson, Xinyi Zhang, Alice Zhang, Kent Phipps, Sean Hershkowitz.</p>
+  <p></p><p>Developed by Raoul R. Wadhwa, Matt Piekenbrock, Jason Cory Brunson, Xinyi Zhang, Alice Zhang, Kent Phipps, Sean Hershkowitz, Veronica Igwe.</p>
 </div>
 
 <div class="pkgdown">
-  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.1.3.</p>
+  <p></p><p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
       </footer></div>
