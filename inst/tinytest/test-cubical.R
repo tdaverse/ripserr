@@ -201,23 +201,34 @@ expect_equivalent(
   data.frame(dimension = c(0L, 1L), birth = c(-Inf, 0), death = c(Inf, Inf))
 )
 expect_equivalent(
-  as.data.frame(cubical(peak, sublevel = FALSE)),
+  as.data.frame(cubical(peak, level_set = "superlevel")),
   data.frame(dimension = 0L, birth = Inf, death = -Inf)
 )
 expect_equivalent(
-  as.data.frame(cubical(trench, sublevel = FALSE)),
+  as.data.frame(cubical(trench, level_set = "superlevel")),
   data.frame(
     dimension = c(0L, 1L), birth = c(0, 0),
     death = c(-Inf, -Inf)
   )
 )
 expect_equivalent(
-  as.data.frame(cubical(both, sublevel = FALSE)),
+  as.data.frame(cubical(both, level_set = "superlevel")),
   data.frame(
     dimension = c(0L, 1L), birth = c(Inf, 0),
     death = c(-Inf, -Inf)
   )
 )
+
+# `level_set` selects sublevel vs superlevel filtration
+set.seed(42)
+test_data_ls <- rnorm(5 ^ 2)
+dim(test_data_ls) <- rep(5, 2)
+sub_res <- cubical(test_data_ls, level_set = "sublevel")
+sup_res <- cubical(test_data_ls, level_set = "superlevel")
+man_sup_res <- cubical(-test_data_ls)
+man_sup_res$birth <- -man_sup_res$birth
+man_sup_res$death <- -man_sup_res$death
+expect_equivalent(sup_res, man_sup_res)
 
 # `cubical.ts()` agrees with numeric method
 data(AirPassengers, package = "datasets")

@@ -16,8 +16,8 @@
 #'   using Alexander duality; incompatible with `max_dim`.
 #' @param embedded Logical; whether to use the embedded construction for
 #'   Alexander duality.
-#' @param sublevel Logical; whether to take the sublevel set filtration or else
-#'   the superlevel set filtration.
+#' @param level_set Character; whether to take the `"sublevel"` (default) or
+#'   `"superlevel"` set filtration.
 #' @param ... other relevant parameters
 #' @param dataset Deprecated; use `x` instead.
 #' @param method Deprecated and ignored; the upgraded C++ backend uses Link Join
@@ -34,8 +34,8 @@
 #'   [matrices][base::matrix] (in R version `<4.0.0`) and [numeric
 #'   vectors][base::numeric] are transformed during dispatch.
 #'
-#'   Note that the superlevel set filtration (`sublevel = FALSE`) will yield
-#'   persistent pairs with `death` preceding `birth`.
+#'   Note that the superlevel set filtration will yield persistent pairs with
+#'   `death` preceding `birth`.
 #'
 #' @section Limits: Arrays are limited to \eqn{2^32 - 2} entries with the planar
 #'   fast path. This is used for 1-D and 2-D arrays unless Alexander duality
@@ -79,9 +79,9 @@
 #' image(volcano, asp = 1, col = terrain.colors(n = 100))
 #' cubical(volcano)
 #' # detect peaks with superlevel set persistence
-#' cubical(volcano, sublevel = FALSE)
+#' cubical(volcano, level_set = "superlevel")
 #' # the T-construction treats array entries as cubes rather than vertices
-#' cubical(volcano, sublevel = FALSE, construction = "T")
+#' cubical(volcano, level_set = "superlevel", construction = "T")
 #'
 #' @rdname cubical
 #' @export
@@ -102,7 +102,7 @@ cubical.array <- function(
     construction = "V",
     top_dim = FALSE,
     embedded = FALSE,
-    sublevel = TRUE,
+    level_set = "sublevel",
     ...,
     dataset = NULL,
     method = NULL
@@ -110,16 +110,23 @@ cubical.array <- function(
   call <- match.call()
   
   # handle deprecated `dataset` argument
-  if (!missing(dataset)) {
+  if (! missing(dataset)) {
     warning("`dataset` has been deprecated; use `x` instead.",
             call. = FALSE)
     if (missing(x)) x <- dataset
   }
   
+  # handle removed `sublevel` argument
+  if ("sublevel" %in% names(list(...))) {
+    stop("The development-version `sublevel` argument ",
+         "has been replaced with `level_set`.", call. = FALSE)
+  }
+  
+  level_set <- match.arg(level_set, c("sublevel", "superlevel"))
+  superlevel <- identical(level_set, "superlevel")
+  
   # do this before checks since it modifies `x`
-  if (! is.logical(sublevel) || is.na(sublevel))
-    stop("`sublevel` must be `TRUE` or `FALSE`.")
-  if (! sublevel) {
+  if (superlevel) {
     x <- -x
     if (! is.null(threshold)) threshold <- -threshold
   }
@@ -168,7 +175,7 @@ cubical.array <- function(
                                    embedded = embedded,
                                    threshold = threshold)
   
-  if (! sublevel) {
+  if (superlevel) {
     birth_avail <- !is.na(ans[, 2L])
     death_avail <- !is.na(ans[, 3L])
     ans[birth_avail, 2L] <- -ans[birth_avail, 2L]

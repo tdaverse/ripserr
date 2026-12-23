@@ -161,7 +161,7 @@ image(powehi, asp = 1, col = gray.colors(n = 100, start = 0, end = 1))
 <img src="man/figures/README-arg-cub-1.png" alt="" width="70%" style="display: block; margin: auto;" />
 
 ``` r
-cubical(powehi, threshold = .1, sublevel = FALSE)
+cubical(powehi, threshold = .1, level_set = "superlevel")
 #> PHom object containing persistence data for 12 features.
 #> 
 #> Contains:

@@ -17,7 +17,7 @@ cubical(x, ..., dataset = NULL)
   construction = "V",
   top_dim = FALSE,
   embedded = FALSE,
-  sublevel = TRUE,
+  level_set = "sublevel",
   ...,
   dataset = NULL,
   method = NULL
@@ -51,8 +51,8 @@ using Alexander duality; incompatible with \code{max_dim}.}
 \item{embedded}{Logical; whether to use the embedded construction for
 Alexander duality.}
 
-\item{sublevel}{Logical; whether to take the sublevel set filtration or else
-the superlevel set filtration.}
+\item{level_set}{Character; whether to take the \code{"sublevel"} (default) or
+\code{"superlevel"} set filtration.}
 
 \item{method}{Deprecated and ignored; the upgraded C++ backend uses Link Join
 only.}
@@ -77,8 +77,8 @@ sequence of \emph{cubical complexes}.
 \code{cubical()} has one primary method: \code{\link[base:array]{array}}, to which
 \link[base:matrix]{matrices} (in R version \verb{<4.0.0}) and \link[base:numeric]{numeric vectors} are transformed during dispatch.
 
-Note that the superlevel set filtration (\code{sublevel = FALSE}) will yield
-persistent pairs with \code{death} preceding \code{birth}.
+Note that the superlevel set filtration (\code{level_set = "superlevel"}) will
+yield persistent pairs with \code{death} preceding \code{birth}.
 }
 \section{Limits}{
  Arrays are limited to \eqn{2^32 - 2} entries with the planar
@@ -124,8 +124,8 @@ as.data.frame(ld_cub)
 image(volcano, asp = 1, col = terrain.colors(n = 100))
 cubical(volcano)
 # detect peaks with superlevel set persistence
-cubical(volcano, sublevel = FALSE)
+cubical(volcano, level_set = "superlevel")
 # the T-construction treats array entries as cubes rather than vertices
-cubical(volcano, sublevel = FALSE, construction = "T")
+cubical(volcano, level_set = "superlevel", construction = "T")
 
 }

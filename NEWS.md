@@ -66,12 +66,13 @@ Previous caps on array sizes have been relaxed following the source code upgrade
 
 ### deaths before births and superlevel set filtrations
 
-A logical argument `sublevel` has been added to `cubical` that, when `FALSE`, will pre- and post-transform `dataset` (and `thershold`) in order to obtain superlevel set persistent homology.
+A character argument `level_set` has been added to `cubical` that, when passed `"superlevel"`, will pre- and post-transform `x` (and `threshold`) in order to obtain superlevel set persistent homology.
+It replaces the logical `sublevel` argument, which was long available in the development version.
 Enabling this, an assertion that all `birth < death` has been removed from checks of persistence data.
 
 ### censored and infinite features
 
-As with `vietoris_rips()`, `cubical()` now also encodes censored deaths as `NA` and the essential degree-0 feature as `Inf` (or `-Inf` if `sublevel = FALSE`).
+As with `vietoris_rips()`, `cubical()` now also encodes censored deaths as `NA` and the essential degree-0 feature as `Inf` (or `-Inf` if `level_set = "superlevel"`).
 Additionally, errors on arrays with infinite entries are fixed and new unit tests added.
 
 ## argument changes

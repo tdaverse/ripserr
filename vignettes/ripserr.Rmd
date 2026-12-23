@@ -203,11 +203,11 @@ cubical(as.numeric(c(0, 1, 0, 1, 0)))
 
 ### Options
 
-`cubical()` provides options for controlling the construction of the cubical filtration, for example `sublevel = FALSE` computes superlevel set persistent homology.
+`cubical()` provides options for controlling the construction of the cubical filtration, for example `level_set = "superlevel"` computes superlevel set persistent homology.
 
 ```{r cub-superlevel}
 # superlevel set filtration
-image_phom_sup <- cubical(sample_image, sublevel = FALSE)
+image_phom_sup <- cubical(sample_image, level_set = "superlevel")
 
 # print output
 image_phom_sup
