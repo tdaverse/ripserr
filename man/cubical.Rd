@@ -77,8 +77,8 @@ sequence of \emph{cubical complexes}.
 \code{cubical()} has one primary method: \code{\link[base:array]{array}}, to which
 \link[base:matrix]{matrices} (in R version \verb{<4.0.0}) and \link[base:numeric]{numeric vectors} are transformed during dispatch.
 
-Note that the superlevel set filtration (\code{level_set = "superlevel"}) will
-yield persistent pairs with \code{death} preceding \code{birth}.
+Note that the superlevel set filtration will yield persistent pairs with
+\code{death} preceding \code{birth}.
 }
 \section{Limits}{
  Arrays are limited to \eqn{2^32 - 2} entries with the planar
