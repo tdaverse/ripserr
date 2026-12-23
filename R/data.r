@@ -108,17 +108,15 @@ NULL
 #'   billion km / 50).
 #' 
 #' @section Pre-processing: 
-#'
-#' For both images we used the same proccess as follows.
-#' First, we obtained our images from \href{https://commons.wikimedia.org/wiki/File:EHT_Saggitarius_A_black_hole.tif}{Wikimedia Commons: Sagittarius A*}
-#' \href{https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg}{Wikimedia Commons: Pōwehi}.
-#' We then utilize \pkg{magick} to
-#' convert the images from RGB to grayscale using the default
-#' "perceptually-weighted" conversion. Next we acquired the raw 3D arrays,
-#' converted the data type to numerical, and dropped the singleton channel
-#' dimension. We then transposed the matrices and vertically flipped it to align
-#' with how \pkg{graphics} reads matrices.
-#'
+#' 
+#' For both images we used the same proccess as follows. First, we obtained our
+#' images from Wikimedia Commons. We then utilized \pkg{magick} to convert the
+#' images from RGB to grayscale using the default "perceptually-weighted"
+#' conversion. Next we acquired the raw 3D arrays, converted the data type to
+#' numerical, and dropped the singleton channel dimension. We then transposed
+#' the matrices and vertically flipped them to align with how \pkg{graphics}
+#' reads matrices.
+#' 
 #' @examples
 #' image(
 #'   powehi,
@@ -144,4 +142,29 @@ NULL
 #' axis(2L)
 #' abline(a = 0, b = 1)
 #' points(ph[ph$dim == 1L, c("birth", "death")], pch = 17L, col = "orange")
+NULL
+
+#' @title Real projective plane distance matrix
+#'
+#' @description A 13-point triangulation of the real projective plane (RP^2),
+#'   with distances 1 and 2. The data set is useful for demonstrating that
+#'   persistent homology depends on the coefficient field: over Z/2Z it has
+#'   1- and 2-dimensional features, whereas over Z/pZ for odd primes these
+#'   features vanish.
+#'
+#' @name projective_plane
+#'
+#' @usage
+#' data(projective_plane)
+#'
+#' @format A \code{dist} object of 13 unlabeled points (78 distances).
+#'
+#' @source Constructed from \code{projective_plane.csv} distributed with Ulrich
+#'   Bauer's \href{https://github.com/Ripser/ripser}{Ripser} (MIT license):
+#'   \url{https://github.com/Ripser/ripser/blob/master/examples/projective_plane.csv}.
+#'
+#' @examples
+#' data(projective_plane)
+#' vietoris_rips(projective_plane, max_dim = 2L, threshold = 2.5, modulus = 2L)
+#' vietoris_rips(projective_plane, max_dim = 2L, threshold = 2.5, modulus = 3L)
 NULL
