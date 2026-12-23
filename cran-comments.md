@@ -1,30 +1,27 @@
-## Submission comments for version 1.0.0 (2025 June ??)
+## Submission comments for version 2.0.0 (2026 Dec 23)
 
-This is the first major release increment, due to complete replacement of the outdated Ripser C++ library by its most recent version.
-To limit the number of CRAN submissions, v0.4.0 (black hole data sets) is subsumed into this release.
+This is the second major release. It updates the CubicalRipser C++ library,
+modifies the Ripser C++ library, and makes many changes on the R side.
 
 ### Test environments
 
-The submission version is being tested using the following tools:
+The package is routinely tested with the `R-CMD-check` GitHub workflow.
 
-* local OS X install, R v4.2.3
-  * `devtools::check()`
-  * `devtools::check(env_vars = c('_R_CHECK_SUGGESTS_ONLY_' = "true"))`
-* local OS X install, R v4.4.2
-  * `devtools::check()`
+Additional manual tests include the following:
+
+* local OS X install, R v4.5.3
   * `devtools::check(env_vars = c('_R_CHECK_SUGGESTS_ONLY_' = "true"))`
   * `devtools::check(env_vars = c('_R_CHECK_DEPENDS_ONLY_' = "true"), vignettes = FALSE)`
   * `devtools::check(remote = TRUE, manual = TRUE)`
 * Win-Builder
   * `devtools::check_win_oldrelease()`
-  * `devtools::check_win_release()`
   * `devtools::check_win_devel()`
 
 The results are as follows.
-Alerts (ERRORs, WARNINGs, or NOTEs) that appeared in previous checks are not mentioned in the results of subsequent checks.
-Only tests that produced alerts not produced by previous alerts are reported and discussed.
 
-#### local OS X installs, R v4.2.3 and v4.4.2
+
+
+#### local OS X installs, R v4.4.2
 
 There were no ERRORs or WARNINGs. An occasional NOTE was presumably due to Internet connection speeds.
 

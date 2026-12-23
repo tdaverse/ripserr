@@ -1,6 +1,6 @@
 Package: ripserr
 Title: Calculate Persistent Homology with Ripser-Based Engines
-Version: 1.0.0.0400
+Version: 2.0.0
 Authors@R:
     c(person(given = "Raoul R.",
              family = "Wadhwa",

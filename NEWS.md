@@ -1,6 +1,6 @@
-# next version
+# ripserr 2.0.0
 
-Almost all changes in this version are breaking in that code produces different output under certain conditions.
+Most changes in this version are breaking in that code produces different output under certain conditions.
 
 ## Vietoris-Rips PH
 
