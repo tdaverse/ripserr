@@ -19,7 +19,7 @@ vietoris_rips(x, ..., dataset = NULL)
   x,
   max_dim = 1L,
   threshold = NULL,
-  ratio = 1,
+  min_ratio = 1,
   modulus = 2L,
   ...,
   dataset = NULL
@@ -29,7 +29,7 @@ vietoris_rips(x, ..., dataset = NULL)
   x,
   max_dim = 1L,
   threshold = NULL,
-  ratio = 1,
+  min_ratio = 1,
   modulus = 2L,
   ...,
   dataset = NULL
@@ -74,8 +74,8 @@ vietoris_rips(x, ..., dataset = NULL)
 
 \item{threshold}{Numeric; diameter at which to censor the filtration.}
 
-\item{ratio}{Numeric; value \eqn{r} at which to include only persistent pairs
-with death-to-birth ratio greater than \eqn{r}.}
+\item{min_ratio}{Numeric; value \eqn{r} at which to include only persistent
+pairs with death-to-birth ratio \emph{strictly} greater than \eqn{r}.}
 
 \item{modulus}{Integer; modulus of coefficient field (must be prime).}
 
@@ -152,7 +152,7 @@ cbind(
 plot(quakes[, 1:2], asp = 1)
 quake_vr <- vietoris_rips(
   subset(quakes, select = c(lat, long)),
-  ratio = 1.2
+  min_ratio = 1.2
 )
 quake_vr
 quake_vr1 <- subset(quake_vr, dimension == 1L)

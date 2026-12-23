@@ -35,11 +35,12 @@ expect_equal(
 )
 expect_equal(length(which(is.infinite(euro_vr$death))), 1L)
 
-euro_loops <- subset(vietoris_rips(eurodist, ratio = 1.), dimension == 1)
-euro_loops_cut <- subset(vietoris_rips(eurodist, ratio = 1.2), dimension == 1)
+euro_loops <- subset(vietoris_rips(eurodist, min_ratio = 1.), dimension == 1)
+euro_loops_cut <-
+  subset(vietoris_rips(eurodist, min_ratio = 1.2), dimension == 1)
 expect_equal(nrow(euro_loops), 3L)
 expect_equal(nrow(euro_loops_cut), 1L)
-expect_error(vietoris_rips(eurodist, ratio = Inf))
+expect_error(vietoris_rips(eurodist, min_ratio = Inf))
 
 # consistency across generic methods for tidy data
 set.seed(42)

@@ -11,8 +11,8 @@
 #' @param ... Arguments passed to methods.
 #' @param max_dim Integer; maximum dimension of persistent pairs to compute.
 #' @param threshold Numeric; diameter at which to censor the filtration.
-#' @param ratio Numeric; value \eqn{r} at which to include only persistent pairs
-#'   with death-to-birth ratio greater than \eqn{r}.
+#' @param min_ratio Numeric; value \eqn{r} at which to include only persistent
+#'   pairs with death-to-birth ratio _strictly_ greater than \eqn{r}.
 #' @param modulus Integer; modulus of coefficient field (must be prime).
 #' @param dataset Deprecated; use `x` instead.
 #' @param embed_dim Integer; dimension of the embedding space (defaults to
@@ -73,7 +73,7 @@
 #' plot(quakes[, 1:2], asp = 1)
 #' quake_vr <- vietoris_rips(
 #'   subset(quakes, select = c(lat, long)),
-#'   ratio = 1.2
+#'   min_ratio = 1.2
 #' )
 #' quake_vr
 #' quake_vr1 <- subset(quake_vr, dimension == 1L)
@@ -156,7 +156,7 @@ vietoris_rips.matrix <- function(
     x,
     max_dim = 1L,
     threshold = NULL,
-    ratio = 1.,
+    min_ratio = 1.,
     modulus = 2L,
     ...,
     dataset = NULL
@@ -197,7 +197,7 @@ vietoris_rips.matrix <- function(
   validate_params_vr(
     max_dim = max_dim,
     threshold = threshold,
-    ratio = ratio,
+    min_ratio = min_ratio,
     modulus = modulus
   )
   validate_mat_vr(x = x)
@@ -206,7 +206,7 @@ vietoris_rips.matrix <- function(
   x <- stats::dist(x)
   
   # calculate persistent homology
-  ans <- ripser_cpp_dist(x, max_dim, threshold, ratio, modulus)
+  ans <- ripser_cpp_dist(x, max_dim, threshold, min_ratio, modulus)
   
   # coerce to 'PHom' class
   ans <- new_PHom(ripser_ans_to_df(ans))
@@ -222,7 +222,7 @@ vietoris_rips.dist <- function(
     x,
     max_dim = 1L,
     threshold = NULL,
-    ratio = 1.,
+    min_ratio = 1.,
     modulus = 2L,
     ...,
     dataset = NULL
@@ -256,13 +256,13 @@ vietoris_rips.dist <- function(
   validate_params_vr(
     max_dim = max_dim,
     threshold = threshold,
-    ratio = ratio,
+    min_ratio = min_ratio,
     modulus = modulus
   )
   validate_dist_vr(x = x)
   
   # calculate persistent homology
-  ans <- ripser_cpp_dist(x, max_dim, threshold, ratio, modulus)
+  ans <- ripser_cpp_dist(x, max_dim, threshold, min_ratio, modulus)
   
   # coerce to 'PHom' class
   ans <- new_PHom(ripser_ans_to_df(ans))

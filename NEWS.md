@@ -33,7 +33,7 @@ Two character-valued methods may be passed to `embed_delay`, which also now defa
 
 ### new arguments
 
-The newly exposed `vietoris_rips(ratio)` parameter limits the collection of persistent pairs to those above a given death-to-birth ratio.
+The newly exposed `vietoris_rips(min_ratio)` parameter limits the collection of persistent pairs to those above a given death-to-birth ratio.
 
 ## cubical PH
 
