@@ -19,23 +19,43 @@ Additional manual tests include the following:
 
 The results are as follows.
 
+#### local OS X install, R v4.5.3
 
+The remote/manual check produced this NOTE:
 
-#### local OS X installs, R v4.4.2
+```
+    URL: https://www.ibge.gov.br/geociencias/organizacao-do-territorio/estrutura-territorial/15761-areas-dos-municipios.html?edicao=30133&t=acesso-ao-produto
+      From: inst/doc/modeling-disease-using-PH.html
+      Status: 403
+      Message: Forbidden
+```
 
-There were no ERRORs or WARNINGs. An occasional NOTE was presumably due to Internet connection speeds.
+I don't know why; the URL loads without redirection.
+
+The same note includes the ORCID URLs, for example this one:
+
+```
+    URL: https://orcid.org/0000-0003-3126-9494
+      From: man/ripserr.Rd
+      Status: 403
+      Message: Forbidden
+```
+
+The `DESCRIPTION` file is formatted as prescribed in "Writing R Extensions"; this may be a roxygen2 error, but i have not found it documented.
 
 #### Win-Builder
 
-The old release check produced the following extra component to the "incoming feasibility" NOTE:
+Both Win-Builder checks produced this NOTE:
 
 ```
-Found the following (possibly) invalid URLs:
-  URL: http://www.ipeadata.gov.br/Default.aspx
-    From: man/case_predictors.Rd
-          inst/doc/modeling-disease-using-PH.html
-    Status: Error
-    Message: Timeout was reached [www.ipeadata.gov.br]: Failed to connect to www.ipeadata.gov.br port 80 after 42105 ms: Could not connect to server
+Possibly misspelled words in DESCRIPTION:
+  CubicalRipser (75:53)
+  Grindrod (73:45)
+  Tillmann (73:35)
+  Vietoris (77:8)
+  filtrations (77:22, 77:68)
 ```
 
-This is a different URL than was flagged in a previous submission, but it is also valid, though it triggers security flags on some browsers.
+These words/names are all spelled correctly.
+
+(One Win-Builder check additionally flagged the URLs above.)
