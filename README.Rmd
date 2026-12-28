@@ -46,6 +46,8 @@ In addition to ripserr, the examples will use [tdaunif](https://github.com/tdave
 library(ripserr)
 ```
 
+See the documentation for more diverse examples and the titular vignette for a more detailed treatment of simple examples.
+
 ### Vietoris--Rips
 
 `vietoris_rips()` calls [`Ripser`](https://github.com/Ripser/ripser) to compute PH using the Vietoris-Rips filtration.
@@ -68,6 +70,8 @@ A persistence barcode tracks the births and deaths of the features of each dimen
 ```{r pd}
 TDA::plot.diagram(vr, barcode = TRUE)
 ```
+
+The sphere itself is detected as the highly persistent degree-0 feature (connected component), while its spatial enclosure is detected as the persistent degree-2 feature.
 
 ### Cubical
 
@@ -93,7 +97,7 @@ A persistence diagram helps distinguish the features with the strongest signals:
 TDA::plot.diagram(cub, asp = 1)
 ```
 
-See the documentation for more diverse examples and the titular vignette for a more detailed treatment of simple examples.
+The highly persistent features represent the two valleys shaded black in the image.
 
 ### Arguments
 

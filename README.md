@@ -44,6 +44,9 @@ plotting.
 library(ripserr)
 ```
 
+See the documentation for more diverse examples and the titular vignette
+for a more detailed treatment of simple examples.
+
 ### Vietoris–Rips
 
 `vietoris_rips()` calls [`Ripser`](https://github.com/Ripser/ripser) to
@@ -62,14 +65,14 @@ The VR filtration recovers topological features at different scales:
 ``` r
 vr <- vietoris_rips(s, max_dim = 2L)
 vr
-#> PHom object containing persistence data for 158 features.
+#> PHom object containing persistence data for 156 features.
 #> 
 #> Contains:
 #> * 120 0-dim features
-#> * 36 1-dim features
-#> * 2 2-dim features
+#> * 35 1-dim features
+#> * 1 2-dim feature
 #> 
-#> Radius/diameter: min = 0; max = 1.6567.
+#> Filtration parameter: min = 0; max = 1.6639.
 ```
 
 A persistence barcode tracks the births and deaths of the features of
@@ -80,6 +83,10 @@ TDA::plot.diagram(vr, barcode = TRUE)
 ```
 
 <img src="man/figures/README-pd-1.png" alt="" width="70%" style="display: block; margin: auto;" />
+
+The sphere itself is detected as the highly persistent degree-0 feature
+(connected component), while its spatial enclosure is detected as the
+persistent degree-2 feature.
 
 ### Cubical
 
@@ -109,7 +116,7 @@ cub
 #> * 383 0-dim features
 #> * 114 1-dim features
 #> 
-#> Radius/diameter: min = 1165; max = 2062.
+#> Filtration parameter: min = 1165; max = 2062.
 ```
 
 A persistence diagram helps distinguish the features with the strongest
@@ -121,8 +128,8 @@ TDA::plot.diagram(cub, asp = 1)
 
 <img src="man/figures/README-bar-1.png" alt="" width="70%" style="display: block; margin: auto;" />
 
-See the documentation for more diverse examples and the titular vignette
-for a more detailed treatment of simple examples.
+The highly persistent features represent the two valleys shaded black in
+the image.
 
 ### Arguments
 
@@ -151,7 +158,7 @@ vietoris_rips(randu, max_dim = 1)
 #> * 400 0-dim features
 #> * 176 1-dim features
 #> 
-#> Radius/diameter: min = 0; max = 0.25631.
+#> Filtration parameter: min = 0; max = 0.25631.
 ```
 
 ``` r
@@ -168,7 +175,7 @@ cubical(powehi, threshold = .1, level_set = "superlevel")
 #> * 9 0-dim features (1 censored)
 #> * 3 1-dim features (1 censored)
 #> 
-#> Radius/diameter: min = 0.1098; max = 0.97647.
+#> Filtration parameter: min = 0.1098; max = 0.97647.
 ```
 
 Other arguments, which depend on the program and method, are explained
@@ -181,20 +188,20 @@ inherits `data.frame` methods:
 
 ``` r
 head(vr)
-#>   dimension birth       death
-#> 1         0     0 0.006213563
-#> 2         0     0 0.034279872
-#> 3         0     0 0.038200309
-#> 4         0     0 0.043226065
-#> 5         0     0 0.056002815
-#> 6         0     0 0.070309942
+#>   dimension birth      death
+#> 1         0     0 0.02722359
+#> 2         0     0 0.02754448
+#> 3         0     0 0.02869079
+#> 4         0     0 0.03129249
+#> 5         0     0 0.03777558
+#> 6         0     0 0.04913761
 subset(vr, dimension == 1)
-#> PHom object containing persistence data for 36 features.
+#> PHom object containing persistence data for 35 features.
 #> 
 #> Contains:
-#> * 36 1-dim features
+#> * 35 1-dim features
 #> 
-#> Radius/diameter: min = 0.21198; max = 0.92993.
+#> Filtration parameter: min = 0.23094; max = 0.72693.
 ```
 
 ## Citation
