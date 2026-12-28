@@ -250,7 +250,7 @@ print.PHom <- function(x, ...) {
   }
   
   ans3 <- ifelse(nrow(x) > 0,
-                 paste0("Radius/diameter: min = ",
+                 paste0("Filtration parameter: min = ",
                         signif(min(x$birth[is.finite(x$birth)], na.rm = TRUE),
                                digits = 5),
                         "; max = ",
