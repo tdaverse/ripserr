@@ -104,12 +104,12 @@ if (at_home()) {
   expect_error(cubical(test_data_small))
 }
 
-# `construction` selects V- vs T-construction
+# `construction` selects vertex vs top-dimension construction
 checkerboard <- matrix(c(0, 1, 1, 0), nrow = 2, ncol = 2)
-res_t <- cubical(checkerboard, construction = "t")
-res_v <- cubical(checkerboard, construction = "V")
+res_t <- cubical(checkerboard, construction = "top")
+res_v <- cubical(checkerboard, construction = "vertex")
 expect_true(!identical(res_t, res_v))
-expect_error(cubical(checkerboard, construction = "X"))
+expect_error(cubical(checkerboard, construction = "edge"))
 
 # `max_dim`, `top_dim`, `embedded` behave as documented
 set.seed(42)

@@ -14,7 +14,7 @@ cubical(x, ..., dataset = NULL)
   x,
   max_dim = 3L,
   threshold = NULL,
-  construction = "V",
+  construction = "vertex",
   top_dim = FALSE,
   embedded = FALSE,
   level_set = "sublevel",
@@ -42,8 +42,8 @@ a negative value is an error.}
 
 \item{threshold}{Numeric; value at which to censor the filtration.}
 
-\item{construction}{Character, case-insensitive; whether to use the \code{"V"}
-(vertex; default) or \code{"T"} (top-dimensional) construction.}
+\item{construction}{Character, case-insensitive; whether to use the
+\code{"vertex"} (default) or \code{"top_dimension"} construction.}
 
 \item{top_dim}{Logical; whether to compute only the top homology dimension
 using Alexander duality; incompatible with \code{max_dim}.}
@@ -126,6 +126,6 @@ cubical(volcano)
 # detect peaks with superlevel set persistence
 cubical(volcano, level_set = "superlevel")
 # the T-construction treats array entries as cubes rather than vertices
-cubical(volcano, level_set = "superlevel", construction = "T")
+cubical(volcano, level_set = "superlevel", construction = "top_dimension")
 
 }

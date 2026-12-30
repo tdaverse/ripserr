@@ -10,8 +10,8 @@
 #'   greater than the dimension of the complex minus one are ignored (no error);
 #'   a negative value is an error.
 #' @param threshold Numeric; value at which to censor the filtration.
-#' @param construction Character, case-insensitive; whether to use the `"V"`
-#'   (vertex; default) or `"T"` (top-dimensional) construction.
+#' @param construction Character, case-insensitive; whether to use the
+#'   `"vertex"` (default) or `"top_dimension"` construction.
 #' @param top_dim Logical; whether to compute only the top homology dimension
 #'   using Alexander duality; incompatible with `max_dim`.
 #' @param embedded Logical; whether to use the embedded construction for
@@ -81,7 +81,7 @@
 #' # detect peaks with superlevel set persistence
 #' cubical(volcano, level_set = "superlevel")
 #' # the T-construction treats array entries as cubes rather than vertices
-#' cubical(volcano, level_set = "superlevel", construction = "T")
+#' cubical(volcano, level_set = "superlevel", construction = "top_dimension")
 #'
 #' @rdname cubical
 #' @export
@@ -99,7 +99,7 @@ cubical.array <- function(
     x,
     max_dim = 3L,
     threshold = NULL,
-    construction = "V",
+    construction = "vertex",
     top_dim = FALSE,
     embedded = FALSE,
     level_set = "sublevel",
@@ -152,8 +152,8 @@ cubical.array <- function(
   }
   
   # validate and normalize `construction` (mirrors cubicalripserq's API)
-  construction <- match.arg(toupper(construction), c("V", "T"))
-  tconstruction <- identical(construction, "T")
+  construction <- match.arg(toupper(construction), c("vertex", "top_dimension"))
+  tconstruction <- identical(construction, "top_dimension")
   
   # ensure valid arguments passed
   validate_params_cub(threshold = threshold)

@@ -49,7 +49,7 @@ Features with death at the threshold are filtered from the return value and reco
 
 #### new arguments
 
-The newly exposed `cubical(construction)` parameter takes `"V"` (the default) or `"T"`.
+The newly exposed `cubical(construction)` parameter takes `"vertex"` (the default) or `"top_dimension"`.
 The newly exposed `cubical(max_dim)` parameter caps the homology dimensions computed.
 The newly exposed `cubical(top_dim)` and `cubical(embedded)` parameters control Alexander-duality top-dimension computation and the embedded construction, respectively.
 
