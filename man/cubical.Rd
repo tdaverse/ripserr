@@ -42,8 +42,9 @@ a negative value is an error.}
 
 \item{threshold}{Numeric; value at which to censor the filtration.}
 
-\item{construction}{Character, case-insensitive; whether to use the
-\code{"vertex"} (default) or \code{"top_dimension"} construction.}
+\item{construction}{Character; whether to use the \code{"vertex"} (default) or
+\code{"top_dimension"} construction. Case-insensitive, so that \code{"V"} and \code{"T"}
+are accepted.}
 
 \item{top_dim}{Logical; whether to compute only the top homology dimension
 using Alexander duality; incompatible with \code{max_dim}.}

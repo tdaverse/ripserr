@@ -10,8 +10,9 @@
 #'   greater than the dimension of the complex minus one are ignored (no error);
 #'   a negative value is an error.
 #' @param threshold Numeric; value at which to censor the filtration.
-#' @param construction Character, case-insensitive; whether to use the
-#'   `"vertex"` (default) or `"top_dimension"` construction.
+#' @param construction Character; whether to use the `"vertex"` (default) or
+#'   `"top_dimension"` construction. Case-insensitive, so that `"V"` and `"T"`
+#'   are accepted.
 #' @param top_dim Logical; whether to compute only the top homology dimension
 #'   using Alexander duality; incompatible with `max_dim`.
 #' @param embedded Logical; whether to use the embedded construction for
@@ -152,7 +153,7 @@ cubical.array <- function(
   }
   
   # validate and normalize `construction` (mirrors cubicalripserq's API)
-  construction <- match.arg(toupper(construction), c("vertex", "top_dimension"))
+  construction <- match.arg(tolower(construction), c("vertex", "top_dimension"))
   tconstruction <- identical(construction, "top_dimension")
   
   # ensure valid arguments passed
